@@ -1,6 +1,5 @@
 import { Fragment } from 'react'
 import Link from 'next/link'
-import Image from 'next/image'
 import { ChevronRight, Star, Phone, MapPin } from 'lucide-react'
 import Navbar from '@/components/navbar'
 import Footer from '@/components/footer'
@@ -12,25 +11,12 @@ import SupportTip from '@/components/support-tip'
 import { getReviewSlug, hasReviewPage } from '@/lib/reviews'
 import { phoCityParam } from '@/lib/pho'
 import { pickStockPhoto } from '@/lib/stock-photos'
-import { slugifyAuthor } from '@/lib/perfect-for'
 import { buildRestaurantReview, getContextualLinks } from '@/lib/city-listicle-content'
 import type { CityListicle } from '@/lib/city-listicles'
 import { splitLongParagraphList } from '@/lib/split-paragraphs'
 import { isRetiredPage } from '@/lib/retired-pages'
 import { CTR_UPDATED_LABEL, getBlogCtrForCity } from '@/lib/ctr-pages'
 import { CtrGuide } from '@/components/ctr-guide'
-
-const AUTHORS = [
-  { name: 'Marcus Rivera', avatar: '/authors/marcus-rivera.svg' },
-  { name: 'Maya Chen', avatar: '/authors/maya-chen.svg' },
-  { name: 'Jackson Hewitt', avatar: '/authors/jackson-hewitt.svg' },
-] as const
-
-function pickAuthor(seed: string) {
-  let hash = 0
-  for (let i = 0; i < seed.length; i++) hash = (hash * 31 + seed.charCodeAt(i)) >>> 0
-  return AUTHORS[hash % AUTHORS.length]
-}
 
 function StarRating({ rating }: { rating: number }) {
   const full = Math.floor(rating)
@@ -51,7 +37,6 @@ export default function CityRamenListicle({ city }: { city: CityListicle }) {
   const { citySlug, stateSlug, stateCode, cityName, stateName, top5, totalCount, hasPho } = city
   const ctr = getBlogCtrForCity(citySlug, stateCode)
   const title = ctr?.h1 ?? `5 Best Ramen Restaurants in ${cityName}, ${stateCode}`
-  const author = pickAuthor(`${citySlug}-${stateCode}`)
   const headerImage = top5[0]?.photo || pickStockPhoto(`${citySlug}-${stateCode}-listicle`)
   const findParam = `${citySlug}-${stateCode.toLowerCase()}`
 
@@ -85,18 +70,12 @@ export default function CityRamenListicle({ city }: { city: CityListicle }) {
                 )}
 
                 <p className="text-ink-soft text-lg leading-relaxed mb-5">
-                  We looked at every ramen restaurant we track in {cityName}, {stateName}, and ranked the five with
-                  the strongest Google ratings and review volume. Here&apos;s exactly where to go, and why each one
-                  made the list.
+                  These are the five ramen listings in {cityName}, {stateName} with the highest public Google
+                  ratings and review counts in this directory. Each note uses only those ratings, the hours,
+                  and the description on file.
                 </p>
 
-                <Link href={`/authors/${slugifyAuthor(author.name)}`} className="inline-flex items-center gap-2.5 group">
-                  <Image src={author.avatar} alt={author.name} width={36} height={36} className="rounded-full border border-line/8" unoptimized />
-                  <div>
-                    <p className="text-sm font-medium text-ink group-hover:text-brand-ink transition-colors">{author.name}</p>
-                    <p className="text-xs text-ink-soft/60">Contributor profile →</p>
-                  </div>
-                </Link>
+                <p className="text-sm text-ink-soft">RamenNearYou directory</p>
               </header>
 
               <div className="relative w-full h-56 sm:h-72 rounded-xl overflow-hidden mb-8 bg-sunken">

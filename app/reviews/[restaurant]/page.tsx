@@ -22,6 +22,7 @@ import { resolveFindCity } from '@/lib/find-city'
 import RestaurantReviewsClient from '@/components/restaurant-reviews-client'
 import OwnerCtaCard from '@/components/owner-cta-card'
 import { isRetiredPage } from '@/lib/retired-pages'
+import { NOINDEX_ROBOTS } from '@/lib/thin-pages'
 
 interface Props {
   params: Promise<{ restaurant: string }>
@@ -52,11 +53,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { restaurant: slug } = await params
   const r = getRestaurantByReviewSlug(slug)
   if (!r) return {}
-  const title = `${r.name} Reviews | Taste, Noodle Size, Bowl Size and More`
+  const title = `${r.name} — public Google rating`
   const url = `https://www.ramennearyou.com/reviews/${slug}`
   return {
     title,
-    description: `Read reviews of ${r.name} in ${r.city}, ${r.stateCode} — rated on taste, noodle size, bowl size, broth, and value. See ratings and read diner feedback.`,
+    description: `Public Google rating and review count for ${r.name} in ${r.city}, ${r.stateCode}. RamenNearYou does not publish diner quotes. Read the original reviews on Google.`,
+    robots: NOINDEX_ROBOTS,
     alternates: { canonical: url },
     openGraph: { title, url, images: r.photo ? [{ url: r.photo, alt: r.name }] : [] },
   }
@@ -89,7 +91,7 @@ export default async function RestaurantReviewsPage({ params }: Props) {
   const r = getRestaurantByReviewSlug(slug)
   if (!r || !hasReviewPage(slug)) notFound()
 
-  const reviews = generateReviews(r)
+  const reviews = generateReviews(r) // always empty — invented quotes are not rendered
   const url = `https://www.ramennearyou.com/reviews/${slug}`
   const listingPath = `/${r.citySlug}/${r.stateSlug}/${r.slug}`
   const listingUrl = isRetiredPage(listingPath) ? null : listingPath
@@ -151,13 +153,6 @@ export default async function RestaurantReviewsPage({ params }: Props) {
           },
         }
       : {}),
-    review: reviews.map((rev) => ({
-      '@type': 'Review',
-      author: { '@type': 'Person', name: rev.author },
-      datePublished: rev.date,
-      reviewRating: { '@type': 'Rating', ratingValue: rev.rating, bestRating: 5, worstRating: 1 },
-      reviewBody: rev.body,
-    })),
   }
 
   const breadcrumbSchema = {
@@ -190,8 +185,11 @@ export default async function RestaurantReviewsPage({ params }: Props) {
           {/* Header */}
           <header className="mb-8">
             <h1 className="font-serif text-3xl sm:text-4xl font-bold text-ink leading-tight mb-2">
-              {r.name} Reviews | Taste, Noodle Size, Bowl Size and More
+              {r.name} — public rating
             </h1>
+            <p className="text-ink-soft text-sm leading-relaxed mb-3 max-w-2xl">
+              The stars and counts on this page are Google&apos;s public rating for {r.name}. RamenNearYou does not write diner quotes, aspect scores, or first-person reviews.
+            </p>
 
             <a
               href={directionsUrl}
@@ -270,7 +268,7 @@ export default async function RestaurantReviewsPage({ params }: Props) {
 
           {/* Review summary */}
           <section className="bg-surface rounded-2xl border border-line/5 p-6 sm:p-8 mb-8">
-            <h2 className="font-serif text-xl font-bold text-ink mb-3">Review Summary</h2>
+            <h2 className="font-serif text-xl font-bold text-ink mb-3">What is on file</h2>
             <p className="text-ink-deep text-sm leading-relaxed mb-8">{summaryParagraph}</p>
 
             <h3 className="text-sm font-bold text-ink mb-3">Pros &amp; Cons</h3>
@@ -319,13 +317,14 @@ export default async function RestaurantReviewsPage({ params }: Props) {
             />
           </section>
 
-          {/* Reviews */}
-          <section className="mb-10">
-            <h2 className="font-serif text-2xl font-bold text-ink mb-5">What Diners Are Saying</h2>
-            <RestaurantReviewsClient reviews={reviews} />
-          </section>
+          {reviews.length > 0 && (
+            <section className="mb-10">
+              <h2 className="font-serif text-2xl font-bold text-ink mb-5">What Diners Are Saying</h2>
+              <RestaurantReviewsClient reviews={reviews} />
+            </section>
+          )}
 
-          {/* More reviews — keeps every review page linked to others */}
+          {/* More ratings — keeps every rating page linked to others */}
           {related.length > 0 && (
             <section>
               <h2 className="font-serif text-xl font-bold text-ink mb-4">

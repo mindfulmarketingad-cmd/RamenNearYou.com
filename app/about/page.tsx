@@ -4,14 +4,16 @@ import Link from 'next/link'
 import Image from 'next/image'
 import { MapPin, Star, Utensils, Phone } from 'lucide-react'
 import type { Metadata } from 'next'
+import { getSiteStats } from '@/lib/restaurants'
 
 export const metadata: Metadata = {
   title: 'About RamenNearYou',
-  description: 'Meet John Jackson, the founder and author of RamenNearYou — the most trusted ramen restaurant directory in the United States. Find top-rated ramen near you by city, broth type, and more.',
+  description: 'Who runs RamenNearYou, where listing facts come from, and how to correct a restaurant page. Contact hello@ramennearyououtreach.com.',
   alternates: { canonical: 'https://www.ramennearyou.com/about' },
 }
 
 export default function AboutPage() {
+  const stats = getSiteStats()
   return (
     <main className="min-h-screen bg-surface">
       <Navbar />
@@ -24,8 +26,9 @@ export default function AboutPage() {
             The Ramen Directory Built for Ramen Lovers
           </h1>
           <p className="text-ink-soft text-lg leading-relaxed max-w-2xl mx-auto">
-            I built RamenNearYou to be the most comprehensive directory of ramen restaurants in the United States —
-            helping food lovers like me find their perfect bowl, one city at a time.
+            RamenNearYou is a directory of ramen restaurants in the United States. It lists public business
+            facts — address, hours, price range, and Google&apos;s star rating — so you can compare shops
+            before you go.
           </p>
         </div>
       </section>
@@ -53,14 +56,13 @@ export default function AboutPage() {
                 Hi, I&apos;m John Jackson
               </h2>
               <p className="text-ink-soft leading-relaxed mb-4">
-                I&apos;m the founder and author behind RamenNearYou. My obsession with ramen started years ago,
-                slurping my way through tiny shops and big-city institutions — and getting frustrated every time
-                I landed in a new town and couldn&apos;t quickly find a great bowl.
+                I run RamenNearYou. The site started because finding a bowl in a new city meant scrolling a
+                generic map with no hours and no way to filter by broth.
               </p>
               <p className="text-ink-soft leading-relaxed">
-                So I decided to build the resource I always wished existed. Everything you read on this site,
-                I write and curate myself — from the city guides to the broth breakdowns to the recipes on the blog.
-                If ramen is your thing too, you&apos;re in good company.
+                I maintain the directory and the practical guides. I do not visit every restaurant, and the
+                site does not publish diner quotes, star ratings, or shop names that are not in the listing
+                data. If a page is about a specific restaurant, the facts on it come from that record.
               </p>
             </div>
           </div>
@@ -82,17 +84,17 @@ export default function AboutPage() {
                 the right bowl is out there.
               </p>
               <p className="text-ink-soft leading-relaxed">
-                I built RamenNearYou to cut through the noise. No generic food blogs. No outdated lists.
-                Just a clean, focused directory of real ramen restaurants — organized by city, broth type,
-                amenities, and ratings — so you can find what you&apos;re looking for fast.
+                Listings are organized by city, state, and the details on file — broth words that appear in
+                the restaurant&apos;s own listing text, amenities, price range, and the public Google rating.
+                The map and filters use those same fields.
               </p>
             </div>
             <div className="grid grid-cols-2 gap-4">
               {[
-                { icon: MapPin, label: 'Cities Covered', value: '100+' },
-                { icon: Utensils, label: 'Restaurants Listed', value: '500+' },
-                { icon: Star, label: 'Reviews Indexed', value: '50K+' },
-                { icon: Phone, label: 'Catering Requests', value: 'Growing' },
+                { icon: MapPin, label: 'Cities Covered', value: stats.cities.toLocaleString() },
+                { icon: Utensils, label: 'Restaurants Listed', value: stats.restaurants.toLocaleString() },
+                { icon: Star, label: 'States', value: stats.states.toLocaleString() },
+                { icon: Phone, label: 'Corrections', value: 'Email us' },
               ].map(({ icon: Icon, label, value }) => (
                 <div key={label} className="bg-sunken rounded-xl border border-line/5 p-5 text-center">
                   <Icon className="w-6 h-6 text-brand-ink mx-auto mb-2" />
@@ -127,7 +129,7 @@ export default function AboutPage() {
               {
                 step: '03',
                 title: 'Find Your Bowl',
-                description: 'Visit the restaurant and enjoy. Ramen owners can claim and manage their listings.',
+                description: 'Open the listing for the address, posted hours, and the public Google rating. Owners can claim a listing to correct those details.',
               },
             ].map(({ step, title, description }) => (
               <div key={step} className="flex flex-col gap-3">
@@ -143,18 +145,34 @@ export default function AboutPage() {
       {/* Data disclaimer */}
       <section className="py-16 px-4 sm:px-6 lg:px-8">
         <div className="max-w-4xl mx-auto">
-          <p className="text-brand-ink text-xs font-medium uppercase tracking-widest mb-3">Data &amp; Accuracy</p>
-          <h2 className="font-serif text-3xl font-bold text-ink mb-4">Our Data</h2>
-          <p className="text-ink-soft leading-relaxed mb-4">
-            I compile restaurant information on RamenNearYou from publicly available sources and verified
-            owner submissions. I work hard to keep listings accurate, but hours, menus, and contact details
-            can change — so I always recommend confirming directly with the restaurant before your visit.
-          </p>
-          <p className="text-ink-soft leading-relaxed">
-            Restaurant owners can{' '}
-            <Link href="/cities" className="text-brand-ink hover:underline">claim their listing</Link>
-            {' '}to update their information, add photos, and keep their page current at no cost.
-          </p>
+          <p className="text-brand-ink text-xs font-medium uppercase tracking-widest mb-3">How listings are sourced and updated</p>
+          <h2 className="font-serif text-3xl font-bold text-ink mb-4">Editorial policy</h2>
+          <div className="space-y-4 text-ink-soft leading-relaxed">
+            <p>
+              Restaurant name, street address, phone, website, hours, price range, photos, and the star
+              rating with its review count come from public business records, including Google place data.
+              When a listing has a description from that source, the page shows it. When it does not, the
+              page summarizes only the fields on file — it does not invent a menu, a broth program, or a visit.
+            </p>
+            <p>
+              Google ratings are reported as Google ratings. RamenNearYou does not create reviewer names,
+              quotes, or scores for taste, noodles, or value. Older pages that did that have been taken down
+              or replaced with this policy.
+            </p>
+            <p>
+              Hours and menus change. Confirm with the restaurant before you go. To report a wrong address,
+              a closure, or any other error, email{' '}
+              <a href="mailto:hello@ramennearyououtreach.com" className="text-brand-ink hover:underline">hello@ramennearyououtreach.com</a>.
+              That is the public contact for the directory.
+            </p>
+            <p>
+              Owners who want a verified badge and the ability to edit hours, phone, menu link, and
+              description can{' '}
+              <Link href="/claim-your-listing" className="text-brand-ink hover:underline">claim their listing</Link>
+              {' '}for $49.99 a month. A correction email does not require a claim. Claimed edits appear on
+              the next site update.
+            </p>
+          </div>
         </div>
       </section>
 

@@ -236,6 +236,23 @@ export default async function StatePage({ params }: { params: Promise<{ city: st
 
       {spotlight && <CtrLinkBox intro={spotlight.intro} links={spotlight.links} />}
 
+      <section className="bg-surface">
+        <div className="max-w-3xl mx-auto px-4 sm:px-6 py-12">
+          <h2 className="font-serif text-2xl font-bold text-ink mb-3">
+            What this {state} directory includes
+          </h2>
+          <p className="text-ink-soft text-sm leading-relaxed mb-4">
+            RamenNearYou tracks {allRestaurants.length.toLocaleString()} ramen {allRestaurants.length === 1 ? 'listing' : 'listings'} in {state}, across {cityCount} {cityCount === 1 ? 'city' : 'cities'}.
+            {ranked[0] ? ` The highest public Google rating on file is ${ranked[0].name} in ${ranked[0].city}${ranked[0].rating != null ? ` at ${ranked[0].rating.toFixed(1)} stars` : ''}${ranked[0].reviewCount ? ` from ${ranked[0].reviewCount.toLocaleString()} reviews` : ''}.` : ''}
+            {' '}Those stars are Google&apos;s. This page does not add diner quotes. Open a city for hours, addresses, and the same rating.
+          </p>
+          <p className="text-ink-soft text-sm leading-relaxed">
+            To report a closed shop or a wrong address, email{' '}
+            <a href="mailto:hello@ramennearyououtreach.com" className="text-brand-ink hover:underline">hello@ramennearyououtreach.com</a>.
+          </p>
+        </div>
+      </section>
+
       <BrothStyleLinks place={state} />
       <Footer />
     </main>

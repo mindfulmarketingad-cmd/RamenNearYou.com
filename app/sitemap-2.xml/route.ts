@@ -1,9 +1,9 @@
 import { restaurants, getStates, getTonkotsuCities, getCitiesForBroth } from '@/lib/restaurants'
 import { getCityFilterStaticParams } from '@/lib/city-filter-pages'
 import { getAllComparisons } from '@/lib/broth-comparisons'
-import { getReviewRestaurants, getReviewSlug } from '@/lib/reviews'
 import { getAllRecipes } from '@/lib/recipes'
 import { blogPosts } from '@/lib/blog-posts'
+import { claimsUnverifiedVisit } from '@/lib/unverified-visit'
 import { getAllPhoSlugs } from '@/lib/pho'
 import { getAllMiscPartnerSlugs } from '@/lib/misc-partners'
 import { getCityListicleParams, getCityPhoListicleParams } from '@/lib/city-listicles'
@@ -97,12 +97,9 @@ export async function GET() {
   }))
 
   // /reviews hub + one page per restaurant
-  const reviewPages: SitemapEntry[] = getReviewRestaurants().map((r) => ({
-    url: `${SITEMAP_BASE_URL}/reviews/${getReviewSlug(r)}`,
-    lastModified: LAST_CONTENT,
-    changeFrequency: 'monthly',
-    priority: 0.6,
-  }))
+  // Per-restaurant /reviews pages repeat the listing and used to carry
+  // generated quotes. They stay built (no 404s) but are noindex, so they
+  // are not listed here. The /reviews hub remains in staticPages.
 
   // /recipes hub + individual recipes
   const recipePages: SitemapEntry[] = getAllRecipes().map((r) => ({
@@ -116,6 +113,7 @@ export async function GET() {
   // to a city guide page)
   const blogPostPages: SitemapEntry[] = blogPosts
     .filter((post) => !CITY_GUIDE_REDIRECTS[post.slug])
+    .filter((post) => !claimsUnverifiedVisit(`${post.content} ${post.outroContent ?? ''} ${post.description}`, post.category))
     .map((post) => ({
       url: `${SITEMAP_BASE_URL}/blog/${post.slug}`,
       lastModified: blogPostLastModified(post.lastModified ?? post.date),
@@ -175,7 +173,6 @@ export async function GET() {
     ...spicyCityPages,
     ...veganCityPages,
     ...restaurantPages,
-    ...reviewPages,
     ...recipePages,
     ...blogPostPages,
     ...cityListiclePages,

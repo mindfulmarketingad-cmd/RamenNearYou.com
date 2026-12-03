@@ -74,12 +74,13 @@ export default function HomepageAbout() {
           How RamenNearYou Helps You Decide
         </h3>
         <p className="text-ink-deep text-[15px] leading-relaxed mb-4">
-          A star rating alone doesn&apos;t tell you much — a 4.6 built on a rich, hours-simmered broth is a
-          completely different restaurant than a 4.6 known for fast service and a thin soup. That&apos;s why
-          every restaurant on RamenNearYou links out to a full <Link href="/reviews" className="link-underline text-brand-ink font-medium">review breakdown</Link> covering
-          taste, noodle size, bowl size, broth, and value, plus recent diner comments, so you can judge a
-          place on what actually matters to you before you get in the car. Combine that with real-time hours,
-          distance sorting, and broth filters, and finding ramen near you stops being a guessing game.
+          A star rating is the public Google score stored with the listing, next to how many reviews that
+          score comes from. RamenNearYou does not turn that number into a tasting note or a diner quote.
+          Each listing also shows the address, posted hours, price range, and amenity flags on file, and
+          links out to Google when you want the original reviews. Combine that with distance sorting and
+          the broth, hours, and price filters, and you can narrow the map to the bowl you want tonight.
+          Read <Link href="/about" className="link-underline text-brand-ink font-medium">how listings are sourced</Link> before
+          you rely on a page.
         </p>
         <h3 className="font-serif text-xl font-bold text-ink mt-8 mb-3 flex items-center gap-2.5">
           <span className="w-1.5 h-5 rounded-full bg-brand" />

@@ -14,7 +14,7 @@ import LiveListingPerks from '@/components/live-listing-perks'
 import PageViewTracker from '@/components/page-view-tracker'
 import OpenNowBadge from '@/components/open-now-badge'
 import { expandDescription } from '@/lib/expand-description'
-import { getReviewSlug, hasReviewPage, generateReviews, generateReviewSummary } from '@/lib/reviews'
+import { getReviewSlug, hasReviewPage, generateReviewSummary } from '@/lib/reviews'
 import { isRetiredPage } from '@/lib/retired-pages'
 import { jsonLdString } from '@/lib/json-ld'
 import { getRelatedGroups, getNearbyCityLinks } from '@/lib/related-listings'
@@ -151,16 +151,12 @@ export default function RestaurantListingPage({ r, city, state, nearby, isVerifi
   const reviewSlug = getReviewSlug(r)
   const hasLiveReview = hasReviewPage(reviewSlug) && !isRetiredPage(`/reviews/${reviewSlug}`)
 
-  // Deterministic per-listing review digest — unique editorial copy for this
-  // restaurant (same generator the /reviews pages use), so every listing
-  // page carries substantive, listing-specific text beyond the raw facts.
+  // Factual notes from the public rating and listing fields. Not diner quotes.
   let dinersSay: { paragraph: string; pros: string[]; cons: string[] } | null = null
-  if (r.rating && (r.reviewCount ?? 0) > 0) {
-    try {
-      dinersSay = generateReviewSummary(r, generateReviews(r))
-    } catch {
-      dinersSay = null
-    }
+  try {
+    dinersSay = generateReviewSummary(r)
+  } catch {
+    dinersSay = null
   }
 
   const features = [
@@ -448,11 +444,12 @@ export default function RestaurantListingPage({ r, city, state, nearby, isVerifi
                 </div>
               )}
 
-              {/* What diners say — per-listing review digest, unique to this
-                  restaurant, with a link to the full review page */}
               {dinersSay && (
                 <div className="mt-6 pt-5 border-t border-line/8">
-                  <p className="text-sm font-bold text-ink mb-3">What Diners Say</p>
+                  <p className="text-sm font-bold text-ink mb-1">Public rating</p>
+                  <p className="text-ink-soft text-[11px] leading-relaxed mb-3">
+                    Star ratings and review counts are Google&apos;s. This site does not write diner quotes.
+                  </p>
                   <p className="text-ink-deep leading-relaxed text-[13px] mb-3">{dinersSay.paragraph}</p>
                   {dinersSay.pros.length > 0 && (
                     <ul className="space-y-1.5 mb-3">
@@ -466,7 +463,7 @@ export default function RestaurantListingPage({ r, city, state, nearby, isVerifi
                   )}
                   {hasLiveReview && (
                     <Link href={`/reviews/${reviewSlug}`} className="text-xs text-brand-ink font-medium hover:underline">
-                      Read the full {r.name} review breakdown →
+                      See the public rating for {r.name} →
                     </Link>
                   )}
                 </div>

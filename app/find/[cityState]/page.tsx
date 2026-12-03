@@ -33,6 +33,7 @@ import { isThinFindPage, NOINDEX_ROBOTS } from '@/lib/thin-pages'
 import { isRetiredPage, isLiveFindModifier, getLiveFindModifierParams, getLiveFindSmallCityParams } from '@/lib/retired-pages'
 import { getFindModifierCtr, citySpotlightLinks } from '@/lib/ctr-pages'
 import { CtrLinkBox } from '@/components/ctr-guide'
+import { claimsUnverifiedVisit } from '@/lib/unverified-visit'
 
 function parseParam(cityState: string): { citySlug: string; stateCode: string } | null {
   const lastHyphen = cityState.lastIndexOf('-')
@@ -274,8 +275,8 @@ export default async function CityFindPage(
     {
       q: `What is the best ramen restaurant in ${cityName}, ${stateCode}?`,
       a: topName
-        ? `By rating, ${topName} is currently the top ramen spot in ${cityName}${topRating ? ` at ${topRating.toFixed(1)} stars` : ''}. I still recommend opening a couple of listings to skim recent reviews and photos, then sorting the map by rating or distance to pick your bowl.`
-        : `Use the map above to find ramen restaurants near ${cityName}, ${stateCode}, sorted by rating and distance, then check recent reviews and photos to choose.`,
+        ? `By the public Google rating stored here, ${topName} is the highest-rated ramen listing in ${cityName}${topRating ? ` at ${topRating.toFixed(1)} stars` : ''}${topSpot && 'reviewCount' in topSpot && topSpot.reviewCount ? ` from ${topSpot.reviewCount.toLocaleString()} reviews` : ''}. Open a couple of listings for hours and address, then sort the map by rating or distance.`
+        : `Use the map above to find ramen restaurants near ${cityName}, ${stateCode}, sorted by rating and distance, then confirm hours on the listing.`,
     },
     {
       q: `How many ramen restaurants are in ${cityName}, ${stateCode}?`,
@@ -326,6 +327,12 @@ export default async function CityFindPage(
     </ErrorBoundary>
   )
 
+  const deliveryCount = dbRestaurants.filter(r => r.amenities?.delivery).length
+  const veganCount = dbRestaurants.filter(r => r.amenities?.veganOptions).length
+  const withHours = dbRestaurants.filter(r => r.hours && Object.keys(r.hours).length > 0).length
+  const topReviewCount = topSpot && 'reviewCount' in topSpot ? topSpot.reviewCount ?? 0 : 0
+  const showCityGuide = !!cityGuidePost && !claimsUnverifiedVisit(`${cityGuidePost.content} ${cityGuidePost.outroContent ?? ''}`, cityGuidePost.category)
+
   const spotlight = citySpotlightLinks(cityState)
 
   return (
@@ -364,59 +371,54 @@ export default async function CityFindPage(
           <section className="max-w-3xl mx-auto px-4 sm:px-6 py-12">
 
             {/* Preserved editorial guide content, if this city has one */}
-            {cityGuidePost && (
+            {showCityGuide && cityGuidePost && (
               <div className="prose-ramen mb-10 pb-8 border-b border-line/8" dangerouslySetInnerHTML={{ __html: splitLongParagraphs(cityGuidePost.content) }} />
             )}
 
-            {/* SEO content — first-person, data-driven so each city reads uniquely */}
             <h2 className="font-serif text-xl font-bold text-ink mb-3">
-              Finding Great Ramen in {cityName}, {stateName}
+              Ramen listings in {cityName}, {stateName}
             </h2>
             <p className="text-ink-soft text-sm leading-relaxed mb-4">
-              Whenever I am hunting for a bowl in {cityName}, I start with the list above — it shows every
-              ramen spot I can find near {cityName}, {stateCode}, and you can tap &quot;Show distance from me&quot;
-              or switch to the map to sort by distance so the closest bowl is right at the top.
               {count > 0
-                ? ` Right now I am tracking ${count} ramen ${count === 1 ? 'spot' : 'spots'} in and around ${cityName}, so there is plenty to work with.`
-                : ` ${cityName} is still filling in, so I have the map pull in the nearest ramen spots around it too.`}
+                ? `This page lists ${count} ramen ${count === 1 ? 'restaurant' : 'restaurants'} RamenNearYou tracks in ${cityName}, ${stateCode}. The list is ranked by the public Google rating and review count stored with each listing. Switch to the map or use “Show distance from me” to sort by where you are.`
+                : `${cityName} does not have ramen listings in this directory yet. The map can still show the nearest restaurants around it.`}
+              {withHours > 0 ? ` ${withHours} of these listings include posted hours.` : ''}
+              {deliveryCount > 0 ? ` ${deliveryCount} ${deliveryCount === 1 ? 'is' : 'are'} flagged for delivery.` : ''}
+              {veganCount > 0 ? ` ${veganCount} ${veganCount === 1 ? 'is' : 'are'} flagged for vegan options.` : ''}
             </p>
             {topName && (
               <p className="text-ink-soft text-sm leading-relaxed mb-4">
-                If you just want my quick steer, {topName}
-                {topRating ? ` is the highest-rated ramen in ${cityName} right now at ${topRating.toFixed(1)} stars` : ` is one of the best-reviewed spots in ${cityName}`}
-                {runnerUp ? `, with ${runnerUp} close behind` : ''}. That said, I always check a couple of
-                listings myself — skim the recent reviews and the photos, since the bowl that looks carefully
-                made usually is.
+                By that public rating, {topName}
+                {topRating ? ` is the highest-rated listing in ${cityName} at ${topRating.toFixed(1)} stars` : ` leads the ${cityName} list`}
+                {topReviewCount ? ` from ${topReviewCount.toLocaleString()} Google reviews` : ''}
+                {runnerUp ? `. ${runnerUp} is next` : ''}.
+                Ratings are Google&apos;s. This page does not add a tasting note or a quote. Open the listing for the address and hours, and confirm both before you go.
               </p>
             )}
-            <h3 className="text-ink font-semibold text-base mb-2 mt-6">How I pick a ramen spot in {cityName}</h3>
+            <h3 className="text-ink font-semibold text-base mb-2 mt-6">How to use the {cityName} filters</h3>
             <p className="text-ink-soft text-sm leading-relaxed mb-4">
-              My rule of thumb is to favor shops that focus on one or two broths and do them obsessively well,
-              and to trust a strong rating that holds up across a lot of reviews over a perfect score from only
-              a handful. Then I match the bowl to the moment — something rich and creamy when it is cold out,
-              something light and clean for lunch. You can do the same right on the map: filter by broth style
-              like{' '}
+              The map filters use the fields on each listing. Broth filters match words in the restaurant&apos;s
+              name or listing text, not a menu this site tasted. Start with{' '}
               <Link href="/find/tonkotsu-ramen" className="text-brand-ink hover:underline">tonkotsu</Link>,{' '}
               <Link href="/find/miso-ramen" className="text-brand-ink hover:underline">miso</Link>,{' '}
               <Link href="/find/shoyu-ramen" className="text-brand-ink hover:underline">shoyu</Link>, or{' '}
-              <Link href="/find/shio-ramen" className="text-brand-ink hover:underline">shio</Link>, then layer on
-              what matters that day.
+              <Link href="/find/shio-ramen" className="text-brand-ink hover:underline">shio</Link>, then add hours or price.
             </p>
-            <h3 className="text-ink font-semibold text-base mb-2 mt-6">Narrowing down what you are craving</h3>
+            <h3 className="text-ink font-semibold text-base mb-2 mt-6">Hours, heat, and dietary flags</h3>
             <p className="text-ink-soft text-sm leading-relaxed mb-4">
-              Some nights I just need a bowl that is open this minute; other times I am planning ahead. The
-              filters handle both. In {cityName} you can jump straight to{' '}
+              For {cityName}, the same map can show{' '}
               <Link href="/find/ramen-open-now" className="text-brand-ink hover:underline">ramen open now</Link>,{' '}
               <Link href="/find/ramen-open-late" className="text-brand-ink hover:underline">ramen open late</Link>,{' '}
               <Link href="/find/spicy-ramen" className="text-brand-ink hover:underline">spicy ramen</Link>,{' '}
-              <Link href="/find/vegan-ramen" className="text-brand-ink hover:underline">vegan ramen</Link>, or the{' '}
-              <Link href="/find/top-rated-ramen" className="text-brand-ink hover:underline">top-rated ramen near you</Link>.
-              If you are driving in, the &quot;Free Parking&quot; and &quot;Delivers&quot; filters save a lot of hassle too.
+              <Link href="/find/vegan-ramen" className="text-brand-ink hover:underline">vegan ramen</Link>, or{' '}
+              <Link href="/find/top-rated-ramen" className="text-brand-ink hover:underline">top-rated ramen</Link>.
+              “Open now” compares the clock to the hours on file. If hours are missing, the listing says so.
             </p>
             <p className="text-ink-soft text-sm leading-relaxed mb-8">
-              When you have exhausted {cityName}, it is easy to keep going — explore{' '}
-              <Link href={`/${stateSlug}`} className="text-brand-ink hover:underline">all ramen restaurants in {stateName}</Link> or{' '}
-              <Link href="/cities" className="text-brand-ink hover:underline">browse every city and state</Link> in the directory.
+              More places: <Link href={`/${stateSlug}`} className="text-brand-ink hover:underline">ramen restaurants in {stateName}</Link> or{' '}
+              <Link href="/cities" className="text-brand-ink hover:underline">every city and state</Link>.
+              To correct a listing, email{' '}
+              <a href="mailto:hello@ramennearyououtreach.com" className="text-brand-ink hover:underline">hello@ramennearyououtreach.com</a>.
             </p>
 
             {/* Nearby cities — keyword-rich internal links */}
@@ -527,7 +529,7 @@ export default async function CityFindPage(
             </div>
             )}
 
-            {cityGuidePost?.outroContent && (
+            {showCityGuide && cityGuidePost?.outroContent && (
               <div className="prose-ramen mb-10 pt-2" dangerouslySetInnerHTML={{ __html: splitLongParagraphs(cityGuidePost.outroContent) }} />
             )}
 

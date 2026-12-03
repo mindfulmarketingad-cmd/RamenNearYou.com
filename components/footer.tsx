@@ -71,7 +71,7 @@ export default function Footer() {
               <span className="font-serif text-base font-bold text-ink">RamenNearYou</span>
             </Link>
             <p className="text-ink-soft text-sm leading-relaxed">
-              The most trusted ramen restaurant directory. Find top-rated ramen near you — searched by city, broth type, or name.
+              A ramen restaurant directory. Compare listings by city, posted hours, and the public Google rating.
             </p>
             <a href="mailto:hello@ramennearyououtreach.com" className="inline-block mt-3 text-xs text-brand-ink hover:underline">
               hello@ramennearyououtreach.com

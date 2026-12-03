@@ -7,6 +7,7 @@ import { pickStockPhoto } from '@/lib/stock-photos'
 import BlogSearch from './blog-search'
 import { blogPosts } from '@/lib/blog-posts'
 import { CITY_GUIDE_REDIRECTS } from '@/lib/city-guide-migration'
+import { claimsUnverifiedVisit } from '@/lib/unverified-visit'
 import { getCityListicleEntries, getCityPhoListicleEntries } from '@/lib/city-listicles'
 
 export const metadata: Metadata = {
@@ -40,6 +41,7 @@ function getGroups() {
 
   for (const post of blogPosts) {
     if (CITY_GUIDE_REDIRECTS[post.slug]) continue
+    if (claimsUnverifiedVisit(`${post.content} ${post.outroContent ?? ''} ${post.description}`, post.category)) continue
     const label = post.h1 ?? post.title
     const href = `/blog/${post.slug}`
     const cat = post.category ?? 'General'

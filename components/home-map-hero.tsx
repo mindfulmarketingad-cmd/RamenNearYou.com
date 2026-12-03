@@ -1584,7 +1584,7 @@ export default function HomeMapHero({
 
           <div className="px-3 py-2.5 border-b border-line/8 flex items-center justify-between gap-2">
             <p className="text-ink font-semibold text-sm">
-              {dataLoading ? 'Loading ramen spots…' : (
+              {dataLoading ? 'Ramen directory' : (
                 <>
                   {displayList.length} ramen spot{displayList.length !== 1 ? 's' : ''}
                   {(activeCount > 0 || selectedRegion) && <span className="text-ink-soft font-normal"> (filtered)</span>}
@@ -1609,8 +1609,16 @@ export default function HomeMapHero({
           <div className="flex-1 overflow-y-auto">
             {dataLoading ? (
               <div className="p-6 flex flex-col items-center text-center gap-3">
-                <Loader2 className="w-7 h-7 text-brand-ink animate-spin" />
-                <p className="text-ink-soft text-sm">Loading the ramen map…</p>
+                <Utensils className="w-8 h-8 text-brand-ink/40" />
+                <p className="text-ink font-semibold text-sm">The map loads in your browser</p>
+                <p className="text-ink-soft text-sm leading-relaxed max-w-xs">
+                  Search by ZIP or city once it opens. Until then, browse the directory by place.
+                </p>
+                <div className="flex flex-wrap justify-center gap-3 text-sm">
+                  <Link href="/cities" className="text-brand-ink font-medium hover:underline">Cities</Link>
+                  <Link href="/find" className="text-brand-ink font-medium hover:underline">Find ramen</Link>
+                  <Link href="/about" className="text-brand-ink font-medium hover:underline">How listings work</Link>
+                </div>
               </div>
             ) : dataError ? (
               <div className="p-6 flex flex-col items-center text-center gap-3">

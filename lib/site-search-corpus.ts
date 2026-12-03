@@ -10,6 +10,7 @@ import { getAllRecipes } from './recipes'
 import { getSupplementListingParams, findSupplementListing, supplementToRestaurant } from './places-supplements'
 import { FIND_PAGES } from '@/components/find-cross-links'
 import { CITY_GUIDE_REDIRECTS } from './city-guide-migration'
+import { claimsUnverifiedVisit } from './unverified-visit'
 import { getCityListicleEntries, getCityPhoListicleEntries } from './city-listicles'
 import { CAPITAL_CITIES } from './capital-cities'
 import { MAJOR_CITIES } from './major-cities-list'
@@ -65,6 +66,7 @@ export function buildSearchCorpus(): SearchCorpus {
     })),
     blog: blogPosts
       .filter((p) => !CITY_GUIDE_REDIRECTS[p.slug])
+      .filter((p) => !claimsUnverifiedVisit(`${p.content} ${p.outroContent ?? ''} ${p.description}`, p.category))
       .map((p) => ({ slug: p.slug, title: p.h1 ?? p.title, description: p.description, category: p.category, readTime: p.readTime })),
     listicles: [...getCityListicleEntries(), ...getCityPhoListicleEntries()].filter((e) => !isRetiredPage(e.href)),
     findPages: FIND_PAGES.map((p) => ({ href: p.href, label: p.label })),
