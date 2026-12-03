@@ -8,7 +8,6 @@ import SearchMapShowcase from '@/components/searchmap-showcase'
 import ServiceDirectory from '@/components/service-directory'
 import CityStateDirectory from '@/components/city-state-directory'
 import UgcGrid from '@/components/ugc-grid'
-import HomepageReviews from '@/components/homepage-reviews'
 import HomepageAbout from '@/components/homepage-about'
 import HomepageFAQ from '@/components/homepage-faq'
 import FindCrossLinks from '@/components/find-cross-links'
@@ -148,7 +147,6 @@ export default function HomePage() {
             </div>
           </section>
 
-          <HomepageReviews />
           <ServiceDirectory />
           <CityStateDirectory />
 

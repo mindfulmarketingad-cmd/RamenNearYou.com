@@ -7,6 +7,7 @@ import {
 import { getRestaurantBySlug, type Restaurant } from '@/lib/restaurants'
 import { getAllVerifiedSlugs } from '@/lib/verified-listings'
 import { priceRangeLabel } from '@/lib/ramen-taxonomy'
+import { isThinSourceDescription } from '@/lib/expand-description'
 
 // Real amenity flags -> a small line-icon each, reusing the restaurant's own
 // `amenities` data (nothing fabricated) so the row only ever shows what the
@@ -102,9 +103,11 @@ export default async function ClaimedShowcase() {
                   </div>
                 )}
 
-                {r.description && (
-                  <p className="text-ink-soft text-sm leading-relaxed mb-6">{r.description}</p>
-                )}
+                <p className="text-ink-soft text-sm leading-relaxed mb-6">
+                  {r.description && !isThinSourceDescription(r.description)
+                    ? r.description
+                    : `${r.name} is listed at ${r.address || `${r.city}, ${r.stateCode}`}.${r.rating != null ? ` Google rating ${r.rating.toFixed(1)} from ${r.reviewCount.toLocaleString()} reviews.` : ''}`}
+                </p>
 
                 <Link
                   href={href}

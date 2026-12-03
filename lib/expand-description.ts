@@ -1,4 +1,4 @@
-import type { Restaurant } from './restaurants'
+import { getRestaurantsByCity, type Restaurant } from './restaurants'
 
 const BROTH_KEYWORDS: { label: string; terms: string[] }[] = [
   { label: 'tonkotsu', terms: ['tonkotsu','pork bone broth','hakata ramen','hakata style','jinya ramen','tatsu-ya','tatsuya ramen','ramen tatsu'] },
@@ -10,17 +10,18 @@ const BROTH_KEYWORDS: { label: string; terms: string[] }[] = [
   { label: 'spicy', terms: ['spicy','tantanmen','volcano','chili ramen','fire ramen','spicy miso'] },
 ]
 
-const BROTH_PROSE: Record<string, string> = {
-  tonkotsu: 'The kitchen is known for its tonkotsu broth — a rich, milky pork bone stock that simmers for hours until it develops that signature deep, creamy umami flavor. Tonkotsu fans know that great ramen starts with great bones, and the commitment to long-simmered stock shows in every bowl. Topped with chashu pork, soft-boiled eggs, and thin straight noodles, a classic tonkotsu bowl here is a benchmark for the style.',
-  tsukemen: 'The specialty here is tsukemen — a dipping-style ramen where thick, chewy noodles are served separately from a concentrated, intensely flavored dipping broth. Diners dip each bite into the deep, rich broth rather than submerging the noodles, which lets you control the broth-to-noodle ratio with every mouthful. It\'s a uniquely interactive way to eat ramen, and one that rewards slow, intentional dining.',
-  miso: 'Miso ramen is the star of the menu — hearty, warming bowls built on a bold fermented soybean paste base that adds depth, earthiness, and a gentle sweetness. The kitchen typically blends red and white miso for a balanced flavor profile, then enriches the broth with aromatics, garlic, and toasted sesame. Topped with corn, butter, and thick-cut chashu, the bowls here lean into classic Hokkaido-style tradition.',
-  shoyu: 'The house specialty is shoyu ramen — a clear, amber-tinted soy sauce-seasoned broth that represents the original Tokyo style. Light yet deeply savory, the broth is carefully crafted from chicken and dashi stock, seasoned with a house tare that balances salt, sweetness, and umami. Served with wavy noodles, sliced chashu, and bamboo shoots, it\'s an approachable and satisfying bowl that works for both ramen newcomers and seasoned enthusiasts.',
-  shio: 'The specialty is shio ramen — a light, delicate salt-based broth that is often considered the most refined of all ramen styles. The clear golden broth showcases the quality of the underlying stock: clean, nuanced, and deeply savory without the weight of a pork or soy-heavy base. Shio ramen demands excellent technique and high-quality ingredients, and the results speak for themselves.',
-  chicken: 'The kitchen focuses on tori paitan — a creamy, opaque chicken bone broth that offers all the richness of tonkotsu with a lighter, cleaner flavor profile. Long-simmered chicken bones create a silky, collagen-rich stock that is then seasoned with a house tare and finished with aromatics. It\'s a style that has gained a devoted following for being indulgent but not overpowering.',
-  spicy: 'Spice lovers will find plenty to love here — the menu features bold, heat-forward bowls that range from a gentle tingle to full-on fire. Think tantanmen-style broths loaded with chili oil and ground sesame, or volcanic ramen topped with blazing-hot chili pastes and pickled peppers. The heat is always balanced against a deep, satisfying broth base, so you never sacrifice flavor for burn.',
+// One factual sentence per style. Used only when the restaurant's own
+// name, description, or subtypes mention that style — never as a claim
+// that this kitchen simmers a particular broth.
+const STYLE_NOTE: Record<string, string> = {
+  tonkotsu: 'Tonkotsu is a pork-bone broth style.',
+  tsukemen: 'Tsukemen is dipping ramen: noodles served beside a concentrated broth.',
+  miso: 'Miso ramen is seasoned with fermented soybean paste.',
+  shoyu: 'Shoyu ramen is seasoned with soy sauce.',
+  shio: 'Shio ramen is a salt-seasoned broth style.',
+  chicken: 'Chicken paitan is a chicken-bone broth style.',
+  spicy: 'The listing text mentions a spicy broth or tantanmen-style bowl.',
 }
-
-const GENERIC_BROTH = 'The menu covers a range of ramen styles, from rich tonkotsu and earthy miso to clean shoyu and delicate shio broths. Whether you prefer a creamy, opaque broth or a clear, savory one, there\'s a bowl to suit every palate. The noodles are cooked to order, and toppings — including chashu pork, soft-boiled eggs, nori, and bamboo shoots — complete each bowl with thoughtful balance.'
 
 export function detectBrothType(r: Restaurant): string | null {
   const text = `${r.name} ${r.description ?? ''} ${r.subtypes ?? ''}`.toLowerCase()
@@ -34,89 +35,116 @@ export function detectBrothType(r: Restaurant): string | null {
   return null
 }
 
-// Simple hash from string for stable variation
-function hashStr(s: string): number {
-  let h = 0
-  for (let i = 0; i < s.length; i++) h = (Math.imul(31, h) + s.charCodeAt(i)) | 0
-  return Math.abs(h)
+const DAY_ORDER = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
+
+// Generated blurbs that were written to sound like a review. Short Google
+// place descriptions that do not match these patterns are kept.
+const FORMULA_BLURB =
+  /is a ramen restaurant|stands out as|\bcome for\b|\bstay for\b|top-rated|popular ramen|highest-rated|well-loved|fan-favorite|prized for|delivering consistently|rotating menu of ramen|classic and creative ramen|comfort and flavor|guests enjoy|well-regarded ramen|standout japanese|solid japanese restaurant|asian destination/i
+
+/** Source blurbs that are a templated sentence, not a place description. */
+export function isThinSourceDescription(text: string): boolean {
+  const trimmed = text.trim()
+  if (!trimmed) return true
+  if (FORMULA_BLURB.test(trimmed)) return true
+  return trimmed.split(/\s+/).length < 12
 }
 
-function pick<T>(arr: T[], seed: number): T {
-  return arr[seed % arr.length]
+function mentionedStyles(r: Restaurant): string[] {
+  const text = `${r.name} ${r.description ?? ''} ${r.subtypes ?? ''}`.toLowerCase()
+  const found: string[] = []
+  for (const { label, terms } of BROTH_KEYWORDS) {
+    // Skip the bare "miso" token so a stray word doesn't invent a house style.
+    const hits = terms.filter((t) => t !== 'miso' && text.includes(t))
+    if (hits.length > 0) found.push(label)
+  }
+  return found
 }
 
+function hoursLine(hours: Record<string, string[]> | null): string | null {
+  if (!hours || Object.keys(hours).length === 0) return null
+  const openDays = DAY_ORDER.filter((d) => hours[d] && hours[d][0] && hours[d][0] !== 'Closed')
+  if (openDays.length === 0) return 'The hours on file list the restaurant as closed every day. Confirm before you go.'
+  const sig = (d: string) => hours[d].join(', ')
+  const first = sig(openDays[0])
+  const same = openDays.every((d) => sig(d) === first)
+  if (same && openDays.length === 7) return `Posted hours are ${first}, seven days a week.`
+  if (same) {
+    const closed = DAY_ORDER.filter((d) => !openDays.includes(d))
+    const closedBit = closed.length ? ` Closed ${closed.join(', ')}.` : ''
+    return `Posted hours are ${first} on ${openDays.join(', ')}.${closedBit}`
+  }
+  return `Posted hours: ${openDays.map((d) => `${d.slice(0, 3)} ${sig(d)}`).join('; ')}.`
+}
+
+function amenityLine(r: Restaurant): string | null {
+  const parts: string[] = []
+  if (r.amenities.dineIn) parts.push('dine-in')
+  if (r.amenities.takeout) parts.push('takeout')
+  if (r.amenities.delivery) parts.push('delivery')
+  if (r.amenities.outdoorSeating) parts.push('outdoor seating')
+  if (r.amenities.acceptsReservations) parts.push('reservations')
+  if (r.amenities.alcohol) parts.push('alcohol service')
+  if (r.amenities.parking) parts.push('parking')
+  if (r.amenities.wheelchairAccessible) parts.push('wheelchair access')
+  if (r.amenities.veganOptions) parts.push('vegan options')
+  else if (r.amenities.vegetarianOptions) parts.push('vegetarian options')
+  if (parts.length === 0) return null
+  return `The listing flags ${parts.join(', ')}.`
+}
+
+/** Factual profile built only from fields stored for this restaurant. */
 export function expandDescription(r: Restaurant): string {
   const existing = r.description?.trim() ?? ''
-  const wordCount = existing ? existing.split(/\s+/).length : 0
-  if (wordCount >= 300) return existing
-
-  const hash = hashStr(r.slug)
-  const brothType = detectBrothType(r)
-  const brothParagraph = brothType && BROTH_PROSE[brothType] ? BROTH_PROSE[brothType] : GENERIC_BROTH
-
-  // Amenities sentences
-  const amenityParts: string[] = []
-  if (r.amenities.dineIn)               amenityParts.push('dine-in seating')
-  if (r.amenities.takeout)              amenityParts.push('takeout')
-  if (r.amenities.delivery)             amenityParts.push('delivery')
-  if (r.amenities.outdoorSeating)       amenityParts.push('outdoor seating')
-  if (r.amenities.acceptsReservations)  amenityParts.push('reservations')
-  if (r.amenities.alcohol)              amenityParts.push('a full bar')
-  if (r.amenities.parking)              amenityParts.push('on-site parking')
-
-  const amenitySentence = amenityParts.length > 0
-    ? `${r.name} offers ${amenityParts.slice(0, -1).join(', ')}${amenityParts.length > 1 ? ' and ' : ''}${amenityParts[amenityParts.length - 1]}, making it easy to enjoy a great bowl however works best for you.`
-    : `${r.name} is conveniently located in ${r.city}, ${r.stateCode} and welcomes guests looking for a satisfying ramen experience.`
-
-  const veganSentence = (r.amenities.veganOptions || r.amenities.vegetarianOptions)
-    ? `The menu also includes ${r.amenities.veganOptions ? 'vegan' : ''}${r.amenities.veganOptions && r.amenities.vegetarianOptions ? ' and ' : ''}${r.amenities.vegetarianOptions ? 'vegetarian' : ''} options, so everyone at the table can find something delicious.`
-    : ''
-
-  const ratingSentence = r.rating && r.reviewCount > 0
-    ? `${r.name} has earned a ${r.rating.toFixed(1)}-star rating from ${r.reviewCount.toLocaleString()} reviews, reflecting a consistent track record of quality and hospitality. Guests frequently highlight the depth of the broth, the quality of the toppings, and the welcoming atmosphere as standout elements of the experience.`
-    : `${r.name} has built a loyal following in ${r.city} thanks to its commitment to quality ingredients and carefully crafted broths.`
-
-  const priceSentence = r.priceRange
-    ? pick([
-        `With a price range of ${r.priceRange}, it offers solid value for a sit-down ramen experience.`,
-        `Priced at ${r.priceRange}, the restaurant hits a sweet spot between quality and accessibility.`,
-        `At ${r.priceRange}, it's an approachable option for both a casual weeknight bowl and a more intentional ramen outing.`,
-      ], hash)
-    : 'Pricing is reasonable for the quality and portion size you receive.'
-
-  const locationIntros = [
-    `${r.name} is a ramen restaurant located in ${r.city}, ${r.stateCode}.`,
-    `Situated in ${r.city}, ${r.stateCode}, ${r.name} has become a go-to destination for ramen lovers in the area.`,
-    `In the heart of ${r.city}, ${r.stateCode}, ${r.name} serves up some of the most satisfying ramen bowls in the region.`,
-    `${r.name} brings serious ramen craftsmanship to ${r.city}, ${r.stateCode}, offering a menu built around quality broths and fresh ingredients.`,
-  ]
-
-  const closingParas = [
-    `Whether you're a longtime ramen devotee or just discovering the world of Japanese noodle soups, ${r.name} is well worth a visit. The combination of thoughtfully crafted broths, quality toppings, and genuine hospitality makes it a standout in the ${r.city} dining scene. Come hungry, come curious, and expect to leave satisfied.`,
-    `If you're searching for great ramen in ${r.city}, ${r.stateCode}, ${r.name} is a strong contender. The attention to detail in every bowl — from the broth to the noodle cook time to the toppings — reflects a kitchen that takes ramen seriously. It's the kind of place you'll want to return to, trying a different bowl each time.`,
-    `${r.name} is the kind of ramen spot that earns repeat visits. The menu rewards exploration, and the kitchen's commitment to the craft is evident in every bowl that comes out. For anyone in ${r.city} craving a proper ramen experience, this is a place to know.`,
-  ]
-
-  const intro = pick(locationIntros, hash)
-  const closing = pick(closingParas, hash + 1)
-
-  // Build paragraphs
   const paragraphs: string[] = []
 
-  if (existing) {
-    paragraphs.push(existing)
-  } else {
-    paragraphs.push(intro)
+  if (r.businessStatus === 'CLOSED_PERMANENTLY') {
+    paragraphs.push(`${r.name} is marked permanently closed in this directory. Confirm with the restaurant before visiting.`)
   }
 
-  paragraphs.push(brothParagraph)
-  paragraphs.push(ratingSentence + (priceSentence ? ' ' + priceSentence : ''))
+  const place = r.address?.trim() || `${r.city}, ${r.stateCode}`
+  const area = r.county && r.county !== r.city ? ` The area on file is ${r.county}.` : ''
+  paragraphs.push(`${r.name} is listed at ${place}.${area}`)
 
-  const practicalParts = [amenitySentence, veganSentence].filter(Boolean).join(' ')
-  if (practicalParts) paragraphs.push(practicalParts)
+  if (existing && !isThinSourceDescription(existing)) {
+    paragraphs.push(existing)
+  }
 
-  paragraphs.push(closing)
+  const styles = mentionedStyles(r)
+  if (styles.length > 0) {
+    const notes = styles.map((s) => STYLE_NOTE[s]).filter(Boolean)
+    paragraphs.push(
+      `The restaurant's own name or listing text mentions ${styles.join(', ')}. ${notes.join(' ')} That is a label from the listing, not a menu we tasted.`
+    )
+  }
 
-  const full = paragraphs.join('\n\n')
-  return full
+  if (r.rating != null && r.reviewCount > 0) {
+    paragraphs.push(
+      `Google shows ${r.rating.toFixed(1)} stars from ${r.reviewCount.toLocaleString()} reviews. RamenNearYou reports that public rating and does not write diner quotes for this restaurant.`
+    )
+  } else {
+    paragraphs.push('This listing does not have a public star rating on file.')
+  }
+
+  if (r.priceRange) {
+    paragraphs.push(`The price range on file is ${r.priceRange}.`)
+  }
+
+  const hours = hoursLine(r.hours)
+  if (hours) paragraphs.push(`${hours} Hours change, so check before you go.`)
+  else paragraphs.push('Hours are not on file for this listing. Check the restaurant or Google before you go.')
+
+  const amenities = amenityLine(r)
+  if (amenities) paragraphs.push(amenities)
+
+  const peers = getRestaurantsByCity(r.citySlug, r.stateSlug).length
+  if (peers > 1) {
+    paragraphs.push(
+      `RamenNearYou tracks ${peers} ramen listings in ${r.city}, ${r.stateCode}, including this one. Use the city page to compare ratings, hours, and distance.`
+    )
+  }
+
+  if (r.phone) paragraphs.push(`Phone on file: ${r.phone}.`)
+
+  return paragraphs.join('\n\n')
 }

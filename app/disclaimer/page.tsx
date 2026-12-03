@@ -108,7 +108,7 @@ export default function DisclaimerPage() {
               </p>
               <div className="mt-3 p-4 bg-sunken rounded-xl border border-line/5 text-sm">
                 <p className="text-ink font-medium">RamenNearYou</p>
-                <p>Email: <a href="mailto:hello@ramennearyou.com" className="text-brand-ink hover:underline">hello@ramennearyou.com</a></p>
+                <p>Email: <a href="mailto:hello@ramennearyououtreach.com" className="text-brand-ink hover:underline">hello@ramennearyououtreach.com</a></p>
                 <p>Website: <a href="https://www.ramennearyou.com/contact" className="text-brand-ink hover:underline">www.ramennearyou.com/contact</a></p>
               </div>
             </section>

@@ -12,12 +12,12 @@ import { isRetiredPage } from '@/lib/retired-pages'
 
 const FAQS = [
   {
-    q: 'How are these ramen restaurant reviews put together?',
-    a: 'Each restaurant page pulls in its real Google rating and review count, then breaks the experience down by the things that actually matter for a bowl of ramen — taste, noodle size, bowl size, broth, and value — so you can scan what a place is actually good at instead of just a single star average.',
+    q: 'How are these ramen restaurant ratings put together?',
+    a: 'Each page shows the restaurant\'s public Google star rating and review count, plus the hours, address, and amenities stored in this directory. RamenNearYou does not write diner quotes or score taste, noodles, or broth on the restaurant\'s behalf. Use the link on each page to read the original Google reviews.',
   },
   {
-    q: 'Why should I check reviews before picking a ramen spot?',
-    a: 'A star rating alone hides a lot. A 4.6 built on rich broth and huge portions is a very different restaurant than a 4.6 known for fast service but small bowls. Reading the aspect breakdown before you go means you order somewhere that matches what you actually want that night.',
+    q: 'Why should I check the rating before picking a ramen spot?',
+    a: 'A star average is one signal, not a review from this site. Compare the rating with the number of reviews, the posted hours, and the price range on the listing, then open Google if you want the words diners actually wrote.',
   },
   {
     q: 'I own a ramen restaurant. How do I get more Google reviews?',
@@ -46,7 +46,7 @@ const faqSchema = {
 export const metadata: Metadata = {
   title: 'Ramen Restaurant Reviews | Taste, Noodle Size, Bowl Size & More',
   description:
-    'Browse honest ramen restaurant reviews from across the country — rated on taste, noodle size, bowl size, broth, and value. Find the best ramen near you.',
+    'Public Google star ratings and review counts for ramen restaurants in this directory. RamenNearYou does not publish diner quotes.',
   alternates: { canonical: 'https://www.ramennearyou.com/reviews' },
 }
 
@@ -76,11 +76,11 @@ export default function ReviewsIndexPage() {
           <div className="relative w-full h-40 sm:h-48 rounded-2xl overflow-hidden mb-6">
             <RestaurantImage src={pickStockPhoto('reviews-hub')} alt="A bowl of ramen" fill className="object-cover" sizes="672px" priority />
           </div>
-          <h1 className="font-serif text-3xl font-bold text-ink mb-2">Ramen Restaurant Reviews</h1>
+          <h1 className="font-serif text-3xl font-bold text-ink mb-2">Ramen Restaurant Ratings</h1>
 
           <p className="text-ink-soft text-sm mb-6">
-            Reviews for all {reviewRestaurants.length.toLocaleString()} ramen restaurants in our directory — rated on
-            taste, noodle size, bowl size, broth, and value. Pick a restaurant to read what diners are saying.
+            Public Google ratings for {reviewRestaurants.length.toLocaleString()} ramen restaurants in this directory.
+            These pages do not include diner quotes written by RamenNearYou. Open a restaurant to see the star count, then read the original reviews on Google.
           </p>
 
           <ReviewsHubSearch listings={listings} total={reviewRestaurants.length} />
@@ -88,20 +88,17 @@ export default function ReviewsIndexPage() {
           {/* SEO content + owner CTA */}
           <div className="mt-16 pt-12 border-t border-line/8">
             <h2 className="font-serif text-2xl font-bold text-ink mb-4">
-              How to Read Ramen Reviews the Right Way
+              How to read a rating on this site
             </h2>
             <p className="text-ink-soft text-sm leading-relaxed mb-4">
-              A single star average hides a lot of useful information. Two restaurants can both sit at 4.6 stars
-              and still be completely different experiences — one built on a rich, hours-simmered broth and huge
-              portions, the other known for speed and a smaller bowl. That is why every restaurant page here
-              breaks the rating down by taste, noodle size, bowl size, broth, and value instead of stopping at a
-              single number. Skim the aspect breakdown before you go, not just the star count, and you will end
-              up ordering somewhere that actually matches what you are craving that night.
+              A star average is the public Google score stored with the listing, along with how many reviews
+              that score is based on. Two restaurants can share a 4.6 and still be different places. This
+              directory does not turn that number into a tasting note. Use the hours, price range, and amenity
+              flags on the listing, then open Google when you want the words people actually wrote.
             </p>
             <p className="text-ink-soft text-sm leading-relaxed mb-10">
-              I also always check the most recent reviews first rather than the top-voted ones. A kitchen can
-              slip or improve over time, and the last few weeks of feedback tell you far more about what to
-              expect tonight than a glowing review from two years ago.
+              Recent reviews matter more than an old average. Google&apos;s own review page, linked from each
+              listing, is where those comments live. RamenNearYou does not copy them onto these pages.
             </p>
 
             <h2 className="font-serif text-2xl font-bold text-ink mb-4">

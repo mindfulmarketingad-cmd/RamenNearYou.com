@@ -7,7 +7,6 @@ import Navbar from '@/components/navbar'
 import Footer from '@/components/footer'
 import AdLayout from '@/components/ads/ad-layout'
 import { getAllComparisons, getComparison } from '@/lib/broth-comparisons'
-import { slugifyAuthor } from '@/lib/perfect-for'
 import { splitLongParagraphs } from '@/lib/split-paragraphs'
 
 interface Props {
@@ -52,7 +51,7 @@ export default async function ComparisonPage({ params }: Props) {
     '@type': 'Article',
     headline: cmp.h1,
     description: cmp.description,
-    author: { '@type': 'Person', name: cmp.author.name },
+    author: { '@type': 'Organization', name: 'RamenNearYou', url: 'https://www.ramennearyou.com' },
     publisher: {
       '@type': 'Organization',
       name: 'RamenNearYou',
@@ -112,23 +111,7 @@ export default async function ComparisonPage({ params }: Props) {
               </h1>
               <p className="text-ink-soft text-lg leading-relaxed mb-5">{cmp.description}</p>
 
-              <Link
-                href={`/authors/${slugifyAuthor(cmp.author.name)}`}
-                className="inline-flex items-center gap-2.5 group mb-8"
-              >
-                <Image
-                  src={cmp.author.avatar}
-                  alt={cmp.author.name}
-                  width={36}
-                  height={36}
-                  className="rounded-full border border-line/8"
-                  unoptimized
-                />
-                <div>
-                  <p className="text-sm font-medium text-ink group-hover:text-brand-ink transition-colors">{cmp.author.name}</p>
-                  <p className="text-xs text-ink-soft/60">Contributor profile →</p>
-                </div>
-              </Link>
+              <p className="text-sm text-ink-soft mb-8">RamenNearYou directory</p>
 
               {/* Featured image */}
               <div className="relative w-full h-64 sm:h-80 rounded-2xl overflow-hidden bg-[#D6D4CE]">

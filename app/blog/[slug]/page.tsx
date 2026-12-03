@@ -21,6 +21,8 @@ import CityRamenListicle from './city-ramen-listicle'
 import CityPhoListicle from './city-pho-listicle'
 import { splitLongParagraphs } from '@/lib/split-paragraphs'
 import { isRetiredPage } from '@/lib/retired-pages'
+import { claimsUnverifiedVisit } from '@/lib/unverified-visit'
+import { NOINDEX_ROBOTS } from '@/lib/thin-pages'
 import { getBlogCtr } from '@/lib/ctr-pages'
 import PremiumPartnerBox from '@/components/premium-partner-box'
 import ProductsCarousel from '@/components/products-carousel'
@@ -84,9 +86,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const post = getBlogPost(slug)
   if (!post) return {}
   const url = `https://www.ramennearyou.com/blog/${post.slug}`
+  const unverifiedVisit = claimsUnverifiedVisit(`${post.content} ${post.outroContent ?? ''} ${post.description}`, post.category)
   return {
     title: post.title,
     description: post.description,
+    ...(unverifiedVisit ? { robots: NOINDEX_ROBOTS } : {}),
     alternates: { canonical: url },
     openGraph: {
       title: post.title,
@@ -274,6 +278,31 @@ export default async function BlogPostPage({ params }: Props) {
 
   const post = getBlogPost(slug)
   if (!post) notFound()
+
+  if (claimsUnverifiedVisit(`${post.content} ${post.outroContent ?? ''} ${post.description}`, post.category)) {
+    return (
+      <>
+        <Navbar />
+        <main className="min-h-screen bg-page pt-24 pb-20 px-4 sm:px-6">
+          <article className="max-w-2xl mx-auto">
+            <p className="text-brand-ink text-xs font-semibold uppercase tracking-widest mb-3">Guide removed</p>
+            <h1 className="font-serif text-3xl font-bold text-ink mb-4">{post.h1 ?? post.title}</h1>
+            <p className="text-ink-soft leading-relaxed mb-4">
+              This page used to describe a visit, a tasting, or a phone survey that RamenNearYou cannot source.
+              That copy has been removed. Restaurant pages on this site show the address, posted hours, price
+              range, and public Google rating stored with each listing. They do not add diner quotes.
+            </p>
+            <p className="text-sm flex flex-wrap gap-x-4 gap-y-2">
+              <Link href="/about" className="text-brand-ink font-medium hover:underline">How listings are sourced</Link>
+              <Link href="/cities" className="text-brand-ink font-medium hover:underline">Browse cities</Link>
+              <Link href="/find" className="text-brand-ink font-medium hover:underline">Find ramen</Link>
+            </p>
+          </article>
+        </main>
+        <Footer />
+      </>
+    )
+  }
 
   // Every post needs a featured image — fall back to a deterministic stock
   // photo for the handful of posts that don't have a real headerImage set.
@@ -481,7 +510,7 @@ export default async function BlogPostPage({ params }: Props) {
                   How we ranked these restaurants
                 </h2>
                 <p className="text-ink-soft text-sm leading-relaxed">
-                  {post.rankingNote ?? `We ranked these ${enrichedCards.length} spots by analyzing the sentiment of their Google reviews — reading what real diners said about the broth, noodles, service, and overall experience, not just star averages. Restaurants that consistently drew praise for ramen quality across hundreds of reviews ranked highest. Review count, recency, and recurring criticism (long waits, watery broth, inconsistent service) were all factored in to surface the spots locals actually keep coming back to.`}
+                  {post.rankingNote ?? `These ${enrichedCards.length} listings are ordered using the public Google rating and review count stored in the directory. RamenNearYou does not read or rewrite the review text behind that score.`}
                 </p>
               </section>
             )}

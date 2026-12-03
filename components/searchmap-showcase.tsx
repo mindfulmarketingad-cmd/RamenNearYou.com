@@ -1,50 +1,53 @@
 import Link from 'next/link'
-import { Search, MapPin, SlidersHorizontal, Bookmark, Navigation, Heart, Plus, Minus, Layers } from 'lucide-react'
+import { Search, MapPin, SlidersHorizontal, Navigation, Heart, Plus, Minus, Layers } from 'lucide-react'
+import { restaurants, getSiteStats } from '@/lib/restaurants'
+import { getFeaturedSlugSet } from '@/lib/paid-listings'
+import { priceRangeLabel } from '@/lib/ramen-taxonomy'
 
-// A faithful static recreation of the live search map UI — used as a homepage
-// showcase under the filters section. Mirrors the real /#map experience:
-// a results sidebar (search, count, listing cards) beside a map with rating pins.
-//
-// Names/cities/ratings below are illustrative placeholders, not real
-// businesses — this is a static mockup that can't reflect a restaurant's
-// actual current rating, hours, or featured status, so it must never use a
-// real restaurant's name or it will end up silently misrepresenting them
-// (e.g. showing "Featured" long after a real listing's promotion ended).
-const LISTINGS = [
-  { name: 'Sakura Ramen House', city: 'Riverdale, NY', rating: '4.7', price: '$$', open: true, dist: '1.2 mi', featured: true },
-  { name: 'Noodle & Broth Co.', city: 'Maple Heights, FL', rating: '3.8', price: '$$', open: false, dist: '', featured: false },
-  { name: 'Umami Ramen Bar', city: 'Lakeview, FL', rating: '3.8', price: '$$', open: false, dist: '', featured: false },
+// Static preview of the map UI. Cards are real listings from the directory
+// (name, city, public rating, price). Pins are unlabeled so this illustration
+// does not invent ratings or shops.
+const featuredSlugs = getFeaturedSlugSet()
+const LISTINGS = [...restaurants]
+  .filter((r) => r.businessStatus !== 'CLOSED_PERMANENTLY' && r.rating != null && r.reviewCount > 0)
+  .sort((a, b) => b.reviewCount - a.reviewCount || (b.rating ?? 0) - (a.rating ?? 0))
+  .slice(0, 3)
+  .map((r) => ({
+    href: `/${r.citySlug}/${r.stateSlug}/${r.slug}`,
+    name: r.name,
+    city: `${r.city}, ${r.stateCode}`,
+    rating: r.rating!.toFixed(1),
+    reviews: r.reviewCount.toLocaleString(),
+    price: priceRangeLabel(r.priceRange) || r.priceRange || '',
+    featured: featuredSlugs.has(r.slug),
+  }))
+
+const PIN_SPOTS = [
+  { top: '11%', left: '54%' }, { top: '11%', left: '85%' },
+  { top: '36%', left: '49%' }, { top: '35%', left: '74%' },
+  { top: '46%', left: '50%' }, { top: '45%', left: '61%' },
+  { top: '47%', left: '70%' }, { top: '53%', left: '66%' },
+  { top: '53%', left: '83%' }, { top: '60%', left: '47%' },
+  { top: '59%', left: '54%' }, { top: '61%', left: '72%' },
+  { top: '65%', left: '49%' }, { top: '66%', left: '64%' },
+  { top: '70%', left: '54%' }, { top: '76%', left: '61%' },
+  { top: '82%', left: '58%' }, { top: '87%', left: '43%' },
+  { top: '87%', left: '50%' }, { top: '88%', left: '57%' },
+  { top: '92%', left: '49%' },
 ]
 
-// Rating pins scattered across the faux map (percent positions).
-const PINS = [
-  { r: '4.9', top: '11%', left: '54%' }, { r: '4.7', top: '11%', left: '85%' },
-  { r: '5.0', top: '36%', left: '49%' }, { r: '4.7', top: '35%', left: '74%' },
-  { r: '4.8', top: '46%', left: '50%' }, { r: '4.8', top: '45%', left: '61%' },
-  { r: '4.4', top: '47%', left: '70%' }, { r: '4.9', top: '53%', left: '66%' },
-  { r: '4.6', top: '53%', left: '83%' }, { r: '4.9', top: '60%', left: '47%' },
-  { r: '4.8', top: '59%', left: '54%' }, { r: '4.8', top: '61%', left: '72%' },
-  { r: '4.9', top: '65%', left: '49%' }, { r: '4.5', top: '66%', left: '64%' },
-  { r: '4.4', top: '70%', left: '54%' }, { r: '4.2', top: '76%', left: '61%' },
-  { r: '4.9', top: '82%', left: '58%' }, { r: '4.5', top: '87%', left: '43%' },
-  { r: '4.7', top: '87%', left: '50%' }, { r: '4.7', top: '88%', left: '57%' },
-  { r: '4.9', top: '92%', left: '49%' },
-]
-
-function Pin({ r, top, left }: { r: string; top: string; left: string }) {
+function Pin({ top, left }: { top: string; left: string }) {
   return (
     <span
-      className="absolute -translate-x-1/2 -translate-y-1/2 inline-flex items-center gap-0.5 px-2 py-1 rounded-full bg-brand text-white text-[11px] font-bold shadow-md ring-2 ring-white whitespace-nowrap"
+      className="absolute -translate-x-1/2 -translate-y-1/2 w-3 h-3 rounded-full bg-brand shadow-md ring-2 ring-white"
       style={{ top, left }}
-    >
-      <span className="text-[9px] leading-none">★</span>{r}
-    </span>
+    />
   )
 }
 
 function ListingCard({ l }: { l: typeof LISTINGS[number] }) {
   return (
-    <div className={`p-3 ${l.featured ? 'bg-raised border-b border-brand/20' : 'border-b border-line/5'}`}>
+    <Link href={l.href} className={`block p-3 ${l.featured ? 'bg-raised border-b border-brand/20' : 'border-b border-line/5'} hover:bg-sunken`}>
       <div className="flex gap-3">
         <div className="w-12 h-12 rounded-lg bg-gradient-to-br from-[#2a2722] to-[#0f0d0b] flex-shrink-0 flex items-center justify-center text-lg">🍜</div>
         <div className="flex-1 min-w-0">
@@ -58,34 +61,29 @@ function ListingCard({ l }: { l: typeof LISTINGS[number] }) {
           <div className="flex items-center gap-1.5 text-[11px] mt-0.5">
             <span className="text-[#F4C430]">★</span>
             <span className="font-semibold text-ink">{l.rating}</span>
-            <span className="text-ink-soft">{l.price}</span>
-            {l.open && <span className="text-green-600 dark:text-green-400 font-semibold">Open</span>}
-            {l.dist && <span className="text-ink-soft">{l.dist}</span>}
+            <span className="text-ink-soft">({l.reviews})</span>
+            {l.price && <span className="text-ink-soft">{l.price}</span>}
           </div>
         </div>
         <Heart className="w-4 h-4 text-[#C9C4BD] flex-shrink-0" />
       </div>
-      <div className="flex flex-wrap gap-1.5 mt-2 pl-[60px]">
-        <span className="text-[10px] text-ink-soft border border-line/10 rounded-full px-2 py-0.5">View Menu</span>
-        <span className="text-[10px] text-ink-soft border border-line/10 rounded-full px-2 py-0.5">Get Directions</span>
-        <span className="text-[10px] text-white bg-brand rounded-full px-2 py-0.5">Order Now</span>
-        <span className="text-[10px] text-ink-soft border border-line/10 rounded-full px-2 py-0.5">Claim Listing</span>
-      </div>
-    </div>
+      <p className="text-[10px] text-ink-soft mt-2 pl-[60px]">Open listing</p>
+    </Link>
   )
 }
 
 export default function SearchMapShowcase() {
+  const { restaurants: restaurantCount } = getSiteStats()
   return (
     <section className="bg-sunken">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-12">
         <div className="mb-8">
-          <p className="text-brand-ink text-xs font-semibold uppercase tracking-widest mb-1">Live Interactive Map</p>
+          <p className="text-brand-ink text-xs font-semibold uppercase tracking-widest mb-1">Map preview</p>
           <h2 className="font-serif text-2xl sm:text-3xl font-bold text-ink mb-2">
             Search ramen on the map
           </h2>
           <p className="text-ink-soft text-sm max-w-xl">
-            Pan the map, filter by what you crave, and see top-rated bowls near you in real time — complete with ratings, hours, menus, and directions.
+            This preview uses three real listings from the directory, with the public rating stored for each one. The pins are a picture of the interface, not live results. Open the map to search by ZIP, broth, hours, and distance.
           </p>
         </div>
 
@@ -106,11 +104,7 @@ export default function SearchMapShowcase() {
             </div>
             <div className="hidden sm:flex items-center gap-3">
               <span className="flex items-center gap-1.5 text-xs text-ink-soft">
-                <span className="w-2 h-2 rounded-full bg-green-500" />
-                <span className="font-semibold text-ink">21</span> members searching now
-              </span>
-              <span className="flex items-center gap-1.5 text-xs font-semibold text-ink border border-line/10 rounded-full px-3 py-1.5">
-                <Bookmark className="w-3.5 h-3.5" /> Save Search
+                <span className="font-semibold text-ink">{restaurantCount.toLocaleString()}</span> listings in the directory
               </span>
             </div>
           </div>
@@ -123,7 +117,7 @@ export default function SearchMapShowcase() {
                   <Search className="w-3.5 h-3.5 text-ink-soft" />
                   <span className="text-xs text-ink-soft">Search restaurants…</span>
                 </div>
-                <p className="text-sm font-bold text-ink mt-3">300 ramen spots</p>
+                <p className="text-sm font-bold text-ink mt-3">{restaurantCount.toLocaleString()} ramen listings</p>
               </div>
               <div className="flex-1 overflow-hidden">
                 {LISTINGS.map((l, i) => <ListingCard key={i} l={l} />)}
@@ -166,7 +160,7 @@ export default function SearchMapShowcase() {
               </div>
 
               {/* rating pins */}
-              {PINS.map((p, i) => <Pin key={i} {...p} />)}
+              {PIN_SPOTS.map((p, i) => <Pin key={i} {...p} />)}
             </div>
           </div>
         </div>

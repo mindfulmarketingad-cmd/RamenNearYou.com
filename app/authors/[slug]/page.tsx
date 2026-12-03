@@ -9,16 +9,13 @@ import Footer from '@/components/footer'
 import AdLayout from '@/components/ads/ad-layout'
 import { blogPosts } from '@/lib/blog-posts'
 import { slugifyAuthor } from '@/lib/perfect-for'
+import { NOINDEX_ROBOTS } from '@/lib/thin-pages'
 
 interface Props {
   params: Promise<{ slug: string }>
 }
 
-const AUTHOR_BIOS: Record<string, string> = {
-  'jackson-hewitt': 'Jackson is a longtime ramen obsessive who travels the country in search of the perfect bowl. He covers regional ramen styles, new openings, and the chefs behind them.',
-  'maya-chen': 'Maya is a food writer focused on Japanese cuisine and noodle culture. She digs into the techniques, ingredients, and stories that make each ramen shop unique.',
-  'marcus-rivera': 'Marcus is a chef-turned-writer who breaks down what separates a great bowl from a forgettable one — from broth clarity to noodle texture to the perfect chashu.',
-}
+const AUTHOR_BIOS: Record<string, string> = {}
 
 function getAuthorPosts(slug: string) {
   return blogPosts.filter((p) => p.author && slugifyAuthor(p.author.name) === slug)
@@ -31,7 +28,7 @@ function getAuthorInfo(slug: string) {
   return {
     name: first.author!.name,
     avatar: first.author!.avatar,
-    bio: AUTHOR_BIOS[slug] ?? `${first.author!.name} is a contributor at RamenNearYou, writing about the best ramen restaurants across the country.`,
+    bio: AUTHOR_BIOS[slug] ?? `${first.author!.name} is a byline on older RamenNearYou guides. Those guides are not verified restaurant visits. For who runs the directory and how listings are sourced, see the About page.`,
     posts,
   }
 }
@@ -56,6 +53,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: `${info.name} — Contributor Profile | RamenNearYou`,
     description: info.bio,
+    robots: NOINDEX_ROBOTS,
     alternates: { canonical: url },
     openGraph: { title: info.name, description: info.bio, url },
   }

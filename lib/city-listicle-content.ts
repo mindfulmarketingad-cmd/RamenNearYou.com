@@ -10,6 +10,7 @@
 import type { Restaurant } from './restaurants'
 import type { PhoRestaurant } from './pho'
 import { isOpenLate, isOpenPastMidnight } from './hours'
+import { isThinSourceDescription } from './expand-description'
 
 export type ContextLink = { href: string; label: string }
 
@@ -34,14 +35,12 @@ export function buildRestaurantReview(r: Restaurant, rank: number): string[] {
         ? ', a solid sample size for a neighborhood ramen shop.'
         : '.'
   } else {
-    lead += `${r.name} is one of the highest-rated ramen spots we found in the area.`
+    lead += `${r.name} does not have a public star rating on file.`
   }
   paras.push(lead)
 
-  // Google's own description, when present — the closest thing to an
-  // objective "what is this place" line we have without inventing one.
-  if (desc) {
-    paras.push(`Google describes it as: &ldquo;${desc}&rdquo;`)
+  if (desc && !isThinSourceDescription(desc)) {
+    paras.push(`Description on file: &ldquo;${desc}&rdquo;`)
   }
 
   // Rating breakdown, when we have it — same honesty-first approach as the
@@ -51,10 +50,8 @@ export function buildRestaurantReview(r: Restaurant, rank: number): string[] {
     const total = Object.values(rps).reduce((a, b) => a + (b || 0), 0)
     if (total > 0) {
       const topTwo = pct((rps['5'] ?? 0) + (rps['4'] ?? 0), total)
-      if (topTwo >= 90) {
-        paras.push(`${topTwo}% of its reviews land at 4 or 5 stars — a strongly positive spread with very little polarization, which usually points to a kitchen that's consistent night to night rather than one riding a single standout dish.`)
-      } else if (topTwo >= 75) {
-        paras.push(`${topTwo}% of reviews are 4 stars or higher. That's a healthy spread for a working restaurant; worth skimming the lower-starred reviews yourself to see whether the complaints cluster around food or around service and wait times.`)
+      if (topTwo >= 75) {
+        paras.push(`${topTwo}% of the scored public ratings are 4 or 5 stars. That is the star distribution on file, not a read of the review text.`)
       }
     }
   }
@@ -76,9 +73,9 @@ export function buildRestaurantReview(r: Restaurant, rank: number): string[] {
   // Hours callout.
   if (r.hours) {
     if (isOpenPastMidnight(r.hours)) {
-      paras.push(`It's also one of the later-running kitchens on this list, staying open past midnight on at least one night — worth knowing if you're the type to want ramen at an hour most restaurants have already closed.`)
+      paras.push('Posted hours include at least one night past midnight.')
     } else if (isOpenLate(r.hours)) {
-      paras.push(`It keeps evening hours later than most of the competition, which matters if you're planning a post-work or late dinner.`)
+      paras.push('Posted hours run until 10pm or later on at least one night.')
     }
   }
 
@@ -86,9 +83,9 @@ export function buildRestaurantReview(r: Restaurant, rank: number): string[] {
   // elsewhere — but also worth a line here if it's a distinctive format.
   const blob = `${desc} ${subtypes.join(' ')}`.toLowerCase()
   if (blob.includes('tsukemen')) {
-    paras.push(`Its tsukemen (dipping ramen) is specifically worth seeking out if that's a style you enjoy — it's a different, more deliberate way to eat ramen than a standard bowl.`)
-  } else if (blob.includes('vegan') && am?.veganOptions) {
-    paras.push(`For a plant-based bowl done well rather than as an afterthought, this is one of the stronger options in ${r.city}.`)
+    paras.push('The listing text mentions tsukemen (dipping ramen).')
+  } else if (am?.veganOptions) {
+    paras.push('The listing is flagged for vegan options.')
   }
 
   return paras
@@ -138,16 +135,16 @@ export function buildPhoRestaurantReview(p: PhoRestaurant, rank: number): string
         ? ', a solid sample size for a neighborhood pho shop.'
         : '.'
   } else {
-    lead += `${p.name} is one of the highest-rated pho spots we found in the area.`
+    lead += `${p.name} does not have a public star rating on file.`
   }
   paras.push(lead)
 
-  if (desc) {
-    paras.push(`Google describes it as: &ldquo;${desc}&rdquo;`)
+  if (desc && !isThinSourceDescription(desc)) {
+    paras.push(`Description on file: &ldquo;${desc}&rdquo;`)
   }
 
   if (p.reviewTags && p.reviewTags.length > 0) {
-    paras.push(`Reviewers most often mention ${p.reviewTags.slice(0, 4).join(', ')} — a decent proxy for what regulars actually order.`)
+    paras.push(`Public review topics on file: ${p.reviewTags.slice(0, 4).join(', ')}.`)
   }
 
   const rps = p.reviewsPerScore
@@ -155,10 +152,8 @@ export function buildPhoRestaurantReview(p: PhoRestaurant, rank: number): string
     const total = Object.values(rps).reduce((a, b) => a + (b || 0), 0)
     if (total > 0) {
       const topTwo = pct((rps['5'] ?? 0) + (rps['4'] ?? 0), total)
-      if (topTwo >= 90) {
-        paras.push(`${topTwo}% of its reviews land at 4 or 5 stars — a strongly positive spread with very little polarization.`)
-      } else if (topTwo >= 75) {
-        paras.push(`${topTwo}% of reviews are 4 stars or higher, a healthy spread for a working restaurant.`)
+      if (topTwo >= 75) {
+        paras.push(`${topTwo}% of the scored public ratings are 4 or 5 stars.`)
       }
     }
   }
@@ -178,9 +173,9 @@ export function buildPhoRestaurantReview(p: PhoRestaurant, rank: number): string
 
   if (p.hours) {
     if (isOpenPastMidnight(p.hours)) {
-      paras.push(`It's also one of the later-running kitchens on this list, staying open past midnight on at least one night.`)
+      paras.push('Posted hours include at least one night past midnight.')
     } else if (isOpenLate(p.hours)) {
-      paras.push(`It keeps evening hours later than most of the competition, which matters for a post-work or late dinner.`)
+      paras.push('Posted hours run until 10pm or later on at least one night.')
     }
   }
 

@@ -1,8 +1,7 @@
 import type { Metadata } from 'next'
-import Image from 'next/image'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { ChevronRight, Star, CheckCircle2 } from 'lucide-react'
+import { ChevronRight, CheckCircle2 } from 'lucide-react'
 import Navbar from '@/components/navbar'
 import Footer from '@/components/footer'
 import AdLayout from '@/components/ads/ad-layout'
@@ -10,17 +9,6 @@ import RecipeCard from '@/components/recipe-card'
 import ProductsCarousel from '@/components/products-carousel'
 import RestaurantImage from '@/components/restaurant-image'
 import { RECIPES, getRecipe } from '@/lib/recipes'
-
-function StarRow({ rating }: { rating: number }) {
-  const full = Math.round(rating)
-  return (
-    <span className="flex items-center gap-0.5">
-      {[1, 2, 3, 4, 5].map((i) => (
-        <Star key={i} className={`w-3.5 h-3.5 ${i <= full ? 'text-amber-400 fill-amber-400' : 'text-black/15'}`} />
-      ))}
-    </span>
-  )
-}
 
 interface Props {
   params: Promise<{ slug: string }>
@@ -75,7 +63,7 @@ export default async function RecipePage({ params }: Props) {
     name: recipe.cardTitle,
     description: recipe.description,
     image: [recipe.image.startsWith('http') ? recipe.image : `https://www.ramennearyou.com${recipe.image}`],
-    author: { '@type': 'Person', name: recipe.author.name },
+    author: { '@type': 'Organization', name: 'RamenNearYou', url: 'https://www.ramennearyou.com' },
     datePublished: recipe.date,
     prepTime: `PT${minutesFrom(recipe.prepTime)}M`,
     cookTime: `PT${minutesFrom(recipe.cookTime)}M`,
@@ -83,18 +71,6 @@ export default async function RecipePage({ params }: Props) {
     recipeYield: `${recipe.baseServings} servings`,
     recipeCategory: 'Main Course',
     recipeCuisine: 'Japanese',
-    aggregateRating: {
-      '@type': 'AggregateRating',
-      ratingValue: recipe.rating,
-      reviewCount: recipe.reviewCount,
-    },
-    review: recipe.reviews.map((r) => ({
-      '@type': 'Review',
-      author: { '@type': 'Person', name: r.name },
-      datePublished: r.date,
-      reviewBody: r.text,
-      reviewRating: { '@type': 'Rating', ratingValue: r.rating, bestRating: 5 },
-    })),
     nutrition: {
       '@type': 'NutritionInformation',
       calories: `${recipe.nutrition.calories} calories`,
@@ -149,22 +125,9 @@ export default async function RecipePage({ params }: Props) {
 
           {/* Author + rating + save — byline row */}
           <div className="flex items-center justify-between flex-wrap gap-3 mb-5 print:hidden">
-            <div className="flex items-center gap-3">
-              <Image
-                src={recipe.author.avatar}
-                alt={recipe.author.name}
-                width={36}
-                height={36}
-                className="rounded-full border border-line/8 shrink-0"
-                unoptimized
-              />
-              <div>
-                <p className="text-sm font-medium text-ink">By {recipe.author.name}</p>
-                <div className="flex items-center gap-1.5">
-                  <StarRow rating={recipe.rating} />
-                  <span className="text-xs text-ink-soft">{recipe.rating.toFixed(1)} ({recipe.reviewCount.toLocaleString()} reviews)</span>
-                </div>
-              </div>
+            <div>
+              <p className="text-sm font-medium text-ink">RamenNearYou recipe</p>
+              <p className="text-xs text-ink-soft">A home recipe. Not a restaurant review.</p>
             </div>
           </div>
 
@@ -267,29 +230,6 @@ export default async function RecipePage({ params }: Props) {
               disclosure line (rendered by ProductsCarousel). */}
           <section className="mb-12 print:hidden">
             <ProductsCarousel variant="inline" />
-          </section>
-
-          {/* Reviews */}
-          <section className="mb-12 print:hidden">
-            <div className="flex items-center justify-between flex-wrap gap-2 mb-4">
-              <h2 className="font-serif text-2xl font-bold text-ink">Reviews</h2>
-              <div className="flex items-center gap-1.5">
-                <StarRow rating={recipe.rating} />
-                <span className="text-sm text-ink-soft">{recipe.rating.toFixed(1)} ({recipe.reviewCount.toLocaleString()} reviews)</span>
-              </div>
-            </div>
-            <div className="space-y-4">
-              {recipe.reviews.map((review, i) => (
-                <div key={i} className="rounded-xl border border-line/8 bg-surface p-4">
-                  <div className="flex items-center justify-between gap-2 mb-1.5">
-                    <p className="font-semibold text-ink text-sm">{review.name}</p>
-                    <span className="text-xs text-ink-soft/70">{review.date}</span>
-                  </div>
-                  <StarRow rating={review.rating} />
-                  <p className="text-ink-soft text-sm leading-relaxed mt-2">{review.text}</p>
-                </div>
-              ))}
-            </div>
           </section>
 
           {/* Printable summary card */}
