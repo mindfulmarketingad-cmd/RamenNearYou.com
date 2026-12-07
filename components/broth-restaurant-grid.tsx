@@ -231,7 +231,7 @@ export default function BrothRestaurantGrid({ restaurants, brothType }: Props) {
                 </div>
               </div>
             </Link>
-            {shouldPlaceListAd(i, visible.length, 8, 2, true) && <AdUnit placement="feed" />}
+            {shouldPlaceListAd(i, visible.length, 5, 2, true) && <AdUnit placement="feed" />}
             </Fragment>
           ))}
         </div>

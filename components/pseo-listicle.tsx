@@ -319,10 +319,6 @@ export default function PseoListicle({
         </div>
       </div>
 
-      <div className="max-w-4xl lg:max-w-ad-page mx-auto px-4 sm:px-6">
-        <AdUnit placement="lead" />
-      </div>
-
       <AdLayout className="max-w-4xl lg:max-w-ad-page mx-auto px-4 sm:px-6 py-6">
         {/* Toolbar: count + List/Map */}
         <div className="flex items-center justify-between gap-3 mb-4">
@@ -462,7 +458,7 @@ export default function PseoListicle({
                 return (
                 <Fragment key={it.key}>
                 <ListicleCard item={it} rank={i + 1} distanceLabel={distanceLabel(it)} noun={noun} />
-                {shouldPlaceListAd(i, pagedRest.length, 8, 2, true) && <AdUnit placement="feed" />}
+                {shouldPlaceListAd(i, pagedRest.length, 5, 2, true) && <AdUnit placement="feed" />}
                 {i + 1 === productCarouselAt && (
                   <div className="my-3">
                     <ProductsCarousel variant="inline" />

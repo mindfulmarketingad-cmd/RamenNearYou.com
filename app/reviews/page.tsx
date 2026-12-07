@@ -4,6 +4,7 @@ import { QrCode, Star, Printer, TrendingUp } from 'lucide-react'
 import Navbar from '@/components/navbar'
 import Footer from '@/components/footer'
 import AdLayout from '@/components/ads/ad-layout'
+import ShopRamenIntent from '@/components/shop-ramen-intent'
 import RestaurantImage from '@/components/restaurant-image'
 import { pickStockPhoto } from '@/lib/stock-photos'
 import { getReviewSlug, getReviewRestaurants } from '@/lib/reviews'
@@ -46,7 +47,7 @@ const faqSchema = {
 export const metadata: Metadata = {
   title: 'Ramen Restaurant Reviews | Taste, Noodle Size, Bowl Size & More',
   description:
-    'Public Google star ratings and review counts for ramen restaurants in this directory. RamenNearYou does not publish diner quotes.',
+    'Public Google star ratings and review counts for ramen restaurants in this directory. Compare ratings before you visit or order. RamenNearYou does not publish diner quotes.',
   alternates: { canonical: 'https://www.ramennearyou.com/reviews' },
 }
 
@@ -84,6 +85,8 @@ export default function ReviewsIndexPage() {
           </p>
 
           <ReviewsHubSearch listings={listings} total={reviewRestaurants.length} />
+
+          <ShopRamenIntent />
 
           {/* SEO content + owner CTA */}
           <div className="mt-16 pt-12 border-t border-line/8">

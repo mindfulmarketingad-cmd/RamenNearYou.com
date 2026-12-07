@@ -69,8 +69,6 @@ export default function CityPhoListicle({ city }: { city: CityPhoListicle }) {
                 <p className="text-sm text-ink-soft">RamenNearYou directory</p>
               </header>
 
-              <AdUnit placement="lead" />
-
               <div className="relative w-full h-56 sm:h-72 rounded-xl overflow-hidden mb-8 bg-sunken">
                 <RestaurantImage src={headerImage} alt={`Pho in ${cityName}, ${stateCode}`} fill className="object-cover" sizes="(max-width: 1024px) 100vw, 900px" priority />
               </div>

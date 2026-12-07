@@ -1,3 +1,4 @@
+import { Fragment } from 'react'
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
@@ -20,7 +21,7 @@ import { pickStockPhoto } from '@/lib/stock-photos'
 import { getCityListicleParams, matchCityListicle, getCityPhoListicleParams, matchCityPhoListicle } from '@/lib/city-listicles'
 import CityRamenListicle from './city-ramen-listicle'
 import CityPhoListicle from './city-pho-listicle'
-import { splitLongParagraphs, splitAfterParagraphs } from '@/lib/split-paragraphs'
+import { splitLongParagraphs, splitEveryParagraphs } from '@/lib/split-paragraphs'
 import { isRetiredPage } from '@/lib/retired-pages'
 import { claimsUnverifiedVisit } from '@/lib/unverified-visit'
 import { NOINDEX_ROBOTS } from '@/lib/thin-pages'
@@ -395,7 +396,7 @@ export default async function BlogPostPage({ params }: Props) {
   })()
 
   const bodyHtml = splitLongParagraphs(tocHtml)
-  const [articleLead, articleRest] = hasCards ? [bodyHtml, ''] : splitAfterParagraphs(bodyHtml, 3)
+  const articleChunks = hasCards ? [bodyHtml] : splitEveryParagraphs(bodyHtml, 4, 3)
 
   return (
     <>
@@ -507,15 +508,18 @@ export default async function BlogPostPage({ params }: Props) {
                 a restaurant list — then the intro is a few paragraphs and the
                 cards below are the content (BlogScrollMap adList). */}
             {hasCards ? (
-              <div className="prose-ramen" dangerouslySetInnerHTML={{ __html: articleLead }} />
+              <div className="prose-ramen" dangerouslySetInnerHTML={{ __html: articleChunks[0] }} />
             ) : (
-              <>
-                <div id="page-list-view" className="prose-ramen" dangerouslySetInnerHTML={{ __html: articleLead }} />
-                {articleRest ? <AdUnit placement="content" /> : null}
-                {articleRest ? (
-                  <div className="prose-ramen" dangerouslySetInnerHTML={{ __html: articleRest }} />
-                ) : null}
-              </>
+              articleChunks.map((chunk, i) => (
+                <Fragment key={i}>
+                  {i > 0 ? <AdUnit placement="content" /> : null}
+                  <div
+                    id={i === 0 ? 'page-list-view' : undefined}
+                    className="prose-ramen"
+                    dangerouslySetInnerHTML={{ __html: chunk }}
+                  />
+                </Fragment>
+              ))
             )}
 
             {hasCards && (

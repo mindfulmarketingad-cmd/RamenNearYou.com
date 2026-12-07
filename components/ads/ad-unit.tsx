@@ -58,14 +58,37 @@ export default function AdUnit({
       return
     }
     const box = ins.closest('.rny-ad') as HTMLElement | null
-    if (box && window.getComputedStyle(box).display === 'none') return
     const sidebar = ins.closest('.ad-sidebar') as HTMLElement | null
-    if (sidebar && window.getComputedStyle(sidebar).display === 'none') return
-    try {
-      ;(window.adsbygoogle = window.adsbygoogle || []).push({})
-    } catch {
-      // Script not ready, or this <ins> was already filled.
+    const isHidden = () => {
+      if (box && window.getComputedStyle(box).display === 'none') return true
+      if (sidebar && window.getComputedStyle(sidebar).display === 'none') return true
+      return false
     }
+    // Hidden units (mobile sidebar, extra leads) are never pushed.
+    if (isHidden()) return
+
+    const push = () => {
+      if (ins.getAttribute('data-adsbygoogle-status') || isHidden()) return
+      try {
+        ;(window.adsbygoogle = window.adsbygoogle || []).push({})
+      } catch {
+        // Script not ready, or this <ins> was already filled.
+      }
+    }
+
+    // Load only as the unit nears the viewport so off-screen slots
+    // do not inflate unviewed impressions.
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          push()
+          io.disconnect()
+        }
+      },
+      { root: null, rootMargin: '320px 0px', threshold: 0 },
+    )
+    io.observe(box ?? ins)
+    return () => io.disconnect()
   }, [])
 
   return (

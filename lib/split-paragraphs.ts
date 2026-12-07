@@ -144,6 +144,38 @@ export function splitLongParagraphList(paras: string[]): string[] {
 }
 
 
+/** Split HTML into chunks after every `every` closing </p> tags, with at
+ *  most `maxParts` chunks (so at most maxParts-1 in-article ads can sit
+ *  between them). A trailing cut at EOF is dropped so an ad never hangs
+ *  off the end of the article with no copy after it. */
+export function splitEveryParagraphs(html: string, every = 4, maxParts = 3): string[] {
+  if (!html) return ['']
+  if (every < 1 || maxParts < 2) return [html]
+  const re = /<\/p>/gi
+  const cuts: number[] = []
+  let count = 0
+  let match: RegExpExecArray | null
+  while ((match = re.exec(html))) {
+    count += 1
+    if (count % every === 0) {
+      const at = match.index + match[0].length
+      if (at < html.length && html.slice(at).replace(/<[^>]+>/g, '').trim()) {
+        cuts.push(at)
+      }
+      if (cuts.length >= maxParts - 1) break
+    }
+  }
+  if (cuts.length === 0) return [html]
+  const parts: string[] = []
+  let start = 0
+  for (const cut of cuts) {
+    parts.push(html.slice(start, cut))
+    start = cut
+  }
+  parts.push(html.slice(start))
+  return parts.filter((p) => p.trim())
+}
+
 /** Split HTML after the Nth closing </p> so an in-article ad can sit
  *  between the lead and the rest. If there are fewer than N paragraphs,
  *  the second part is empty. */

@@ -4,6 +4,8 @@ import Link from 'next/link'
 import Navbar from '@/components/navbar'
 import Footer from '@/components/footer'
 import AdLayout from '@/components/ads/ad-layout'
+import AdUnit from '@/components/ads/ad-unit'
+import ShopRamenIntent from '@/components/shop-ramen-intent'
 import { getStates } from '@/lib/restaurants'
 import { getSupplementCitiesByState, getSupplementStateStats } from '@/lib/places-supplements'
 
@@ -68,11 +70,13 @@ export default function StateIndexPage() {
       </div>
 
       <AdLayout className="max-w-5xl lg:max-w-ad-page-5xl mx-auto px-4 sm:px-6 py-8">
-        <p className="text-sm text-ink-soft mb-6">
+        <p className="text-sm text-ink-soft mb-0">
           Currently tracking <strong className="text-ink">{totalRestaurants.toLocaleString()}</strong> ramen
           restaurants across <strong className="text-ink">{allStates.length}</strong> states and{' '}
           <strong className="text-ink">{totalTowns.toLocaleString()}</strong> towns.
         </p>
+
+        <AdUnit placement="content" />
 
         {/* Journey content selector; injected ads span the full row. */}
         <div id="page-list-view" className="ad-grid grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-3">
@@ -88,6 +92,8 @@ export default function StateIndexPage() {
             </Fragment>
           ))}
         </div>
+
+        <ShopRamenIntent />
 
         <div className="mt-12 pt-8 border-t border-line/8">
           <h2 className="font-serif text-xl font-bold text-ink mb-3">

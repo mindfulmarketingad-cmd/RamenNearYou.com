@@ -26,11 +26,11 @@ export const metadata: Metadata = {
     template: '%s | Ramen Near You',
   },
   description:
-    'Looking for the best ramen near me? Browse top-rated ramen restaurants near you by city, broth type, or name. Tonkotsu, miso, shoyu, shio, spicy & vegan ramen.',
+    'Looking for the best ramen near me? Browse top-rated ramen restaurants near you by city, broth type, or name — then visit, order nearby, or cook a bowl at home. Tonkotsu, miso, shoyu, shio, spicy and vegan ramen.',
   keywords: ['ramen near me', 'ramen restaurants', 'best ramen', 'tonkotsu ramen', 'miso ramen', 'shoyu ramen', 'ramen near me Atlanta', 'local ramen'],
   openGraph: {
     title: 'Best Ramen Near Me — Find Top-Rated Ramen Restaurants Near You',
-    description: 'Looking for the best ramen near me? Browse top-rated ramen restaurants near you by city, broth type, or name.',
+    description: 'Looking for the best ramen near me? Browse top-rated ramen restaurants near you by city, broth type, or name — then visit, order nearby, or cook a bowl at home.',
     type: 'website',
     url: 'https://www.ramennearyou.com',
     siteName: 'Ramen Near You',
@@ -47,7 +47,7 @@ export const metadata: Metadata = {
   twitter: {
     card: 'summary_large_image',
     title: 'Best Ramen Near Me — Find Top-Rated Ramen Restaurants Near You',
-    description: 'Looking for the best ramen near me? Browse top-rated ramen restaurants near you by city, broth type, or name.',
+    description: 'Looking for the best ramen near me? Browse top-rated ramen restaurants near you by city, broth type, or name — then visit, order nearby, or cook a bowl at home.',
     images: ['/images/hero-ramen.jpg'],
   },
   alternates: {

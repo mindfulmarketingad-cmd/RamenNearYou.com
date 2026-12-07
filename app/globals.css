@@ -667,10 +667,8 @@ html.dark .leaflet-container a.leaflet-popup-close-button:focus {
   .ad-layout { display: block; }
   .ad-sidebar { display: none !important; }
   .rny-ad-lead { display: block; }
-  /* One in-feed unit on small screens so ads aren't denser than about
-     one per viewport of scrolling. Lead + footer can still appear. */
-  .rny-ad-feed ~ .rny-ad-feed { display: none; }
-  /* Never stack two manual units back to back. */
+  /* In-feed units are already spaced about one screen apart (every 4–6
+     listings, capped). Never stack two manual units back to back. */
   .rny-ad + .rny-ad { display: none; }
   .rny-ad { margin: 1.5rem 0; padding: 1.5rem 0; }
 }
