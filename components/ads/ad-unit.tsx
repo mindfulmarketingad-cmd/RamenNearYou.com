@@ -8,14 +8,26 @@ declare global {
   }
 }
 
-const AD_CLIENT = 'ca-pub-9332749804326149'
+export const AD_CLIENT = 'ca-pub-9332749804326149'
 
+/** AdSense display units created for this publisher. */
+export const AD_SLOTS = {
+  square: '6149087205',
+  vertical: '4836005533',
+} as const
+
+export type AdSlotName = keyof typeof AD_SLOTS
 export type AdPlacement = 'content' | 'feed' | 'lead' | 'filter' | 'footer' | 'sidebar'
+
+export function slotForPlacement(placement: AdPlacement): string {
+  return placement === 'sidebar' ? AD_SLOTS.vertical : AD_SLOTS.square
+}
 
 /**
  * Responsive display unit for ca-pub-9332749804326149.
- * No data-ad-slot: Auto ads fills these in-page units. Add a slot ID later
- * if a specific ad unit is created in the AdSense dashboard.
+ * Every unit gets a real slot: Vertical (4836005533) in the desktop
+ * sidebar, Square (6149087205) for in-feed, in-article, filter-bar,
+ * lead, and footer. Pass `slot` to override the placement default.
  *
  * placement:
  * - content — mid-page / in-article (all viewports)
@@ -23,16 +35,20 @@ export type AdPlacement = 'content' | 'feed' | 'lead' | 'filter' | 'footer' | 's
  * - lead — mobile-only, high in the content, below the H1
  * - filter — directly under a listing filter bar (all viewports)
  * - footer — just above the site footer
- * - sidebar — desktop column only
+ * - sidebar — desktop column only (Vertical unit)
  */
 export default function AdUnit({
   className = '',
   placement = 'content',
+  slot,
 }: {
   className?: string
   placement?: AdPlacement
+  /** AdSense data-ad-slot. Defaults from placement when omitted. */
+  slot?: string
 }) {
   const insRef = useRef<HTMLModElement>(null)
+  const resolvedSlot = slot ?? slotForPlacement(placement)
 
   useEffect(() => {
     const ins = insRef.current
@@ -60,6 +76,7 @@ export default function AdUnit({
         className="adsbygoogle"
         style={{ display: 'block' }}
         data-ad-client={AD_CLIENT}
+        data-ad-slot={resolvedSlot}
         data-ad-format="auto"
         data-full-width-responsive="true"
       />

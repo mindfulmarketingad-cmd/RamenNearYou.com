@@ -21,19 +21,23 @@ live in the footer bottom bar).
 ## Google AdSense ad rules
 
 - Auto ads stay enabled (loader in `app/layout.tsx`). Manual responsive units
-  (`components/ads/ad-unit.tsx`, no slot IDs yet) sit in policy-safe spots:
-  below the homepage hero, directly under listing filter bars (all viewports,
-  20px from the controls), between directory listings (every ~8, cap 1 when
-  a filter-bar ad is present), in-article after the first 3 paragraphs, in
-  the desktop sidebar, and just above the footer. On small screens (<768px)
-  the sidebar is hidden, a single mobile lead unit sits below the H1/intro,
-  only the first in-feed unit shows,
-  and back-to-back manual units are suppressed. Do not place ads above the H1,
-  in the nav, or next to buttons; stay at about 3–4 units per page (fewer on
-  mobile). No custom sticky/anchor units — Auto ads can place those. Claimed
-  listings and `.rny-pass` hide them via CSS. The `#page-list-view` /
-  `<aside id="sidebar">` structure is leftover from Journey and still wraps
-  those pages.
+  (`components/ads/ad-unit.tsx`) use real AdSense slot IDs: Square
+  (`6149087205`) for in-feed, in-article, filter-bar, lead, and footer;
+  Vertical (`4836005533`) in the desktop sidebar (sticky within the column,
+  ~600px reserved height at ≥1024px only, including wide blog/article
+  layouts). Both use `data-ad-format="auto"` and `data-full-width-responsive`.
+  Units sit in policy-safe spots: below the homepage hero, directly under
+  listing filter bars (all viewports, 20px from the controls), between
+  directory listings (every ~8, cap 1 when a filter-bar ad is present),
+  in-article after the first 3 paragraphs, in the desktop sidebar, and just
+  above the footer. On small screens (<768px) the sidebar is hidden, a
+  single mobile lead unit sits below the H1/intro, only the first in-feed
+  unit shows, and back-to-back manual units are suppressed. Do not place
+  ads above the H1, in the nav, or next to buttons; stay at about 3–4 units
+  per page (fewer on mobile). No custom sticky/anchor units on mobile —
+  Auto ads can place those. Claimed listings and `.rny-pass` hide them via
+  CSS. The `#page-list-view` / `<aside id="sidebar">` structure is leftover
+  from Journey and still wraps those pages.
 - `/ads.txt` is static `public/ads.txt` (`google.com, pub-9332749804326149, DIRECT, f08c47fec0942fa0`).
 - CSP in `scripts/generate-vercel-json.ts` must allow AdSense hosts.
 

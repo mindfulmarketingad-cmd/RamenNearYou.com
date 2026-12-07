@@ -638,12 +638,20 @@ html.dark .leaflet-container a.leaflet-popup-close-button:focus {
    place ads; it adds no ad units. */
 
 /* Desktop sidebar: exactly 300px wide. Hidden below 1024px (including all
-   mobile widths) so the unit never stacks under the main column. */
+   mobile widths) so the unit never stacks under the main column. The
+   Vertical unit is sticky inside the column and reserves ~600px height
+   on desktop only, so it can travel with the article without CLS. */
 .ad-sidebar { display: none !important; }
 @media (min-width: 1024px) {
   .ad-layout { display: flex; align-items: stretch; gap: 2rem; }
   .ad-layout-main { flex: 1 1 auto; min-width: 0; }
-  .ad-sidebar { display: block !important; flex: 0 0 300px; width: 300px; min-height: 280px; }
+  .ad-sidebar { display: block !important; flex: 0 0 300px; width: 300px; min-height: 600px; }
+  .ad-sidebar .rny-ad-sidebar {
+    position: sticky;
+    top: calc(var(--total-header-h, 64px) + 1rem);
+    margin-top: 0;
+  }
+  .ad-sidebar .rny-ad-sidebar ins.adsbygoogle { min-height: 600px; }
 }
 
 /* Manual AdSense units. At least 24px of vertical space from nearby
