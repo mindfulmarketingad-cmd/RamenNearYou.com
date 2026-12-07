@@ -12,6 +12,7 @@ import HomepageAbout from '@/components/homepage-about'
 import HomepageFAQ from '@/components/homepage-faq'
 import FindCrossLinks from '@/components/find-cross-links'
 import Footer from '@/components/footer'
+import AdUnit from '@/components/ads/ad-unit'
 
 const organizationSchema = {
   '@context': 'https://schema.org',
@@ -50,6 +51,9 @@ export default function HomePage() {
         <HomeNearbySection />
 
         <div className="relative z-10 bg-surface">
+          <div className="max-w-4xl mx-auto px-4 sm:px-6">
+            <AdUnit />
+          </div>
           {/* Journey content selector: in-content ads are auto-placed
               between these full-width sections. No ad sidebar on the home
               page: every section is a full-bleed band. */}
@@ -92,6 +96,10 @@ export default function HomePage() {
           </section>
 
           <FeaturedListings />
+
+          <div className="max-w-4xl mx-auto px-4 sm:px-6">
+            <AdUnit />
+          </div>
 
           {/* Photo grid — every bowl tells a story */}
           <section className="bg-sunken py-12">

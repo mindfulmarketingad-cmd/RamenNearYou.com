@@ -4,6 +4,7 @@ import { ChevronRight, Star, Phone, MapPin } from 'lucide-react'
 import Navbar from '@/components/navbar'
 import Footer from '@/components/footer'
 import AdLayout from '@/components/ads/ad-layout'
+import AdUnit, { shouldPlaceListAd } from '@/components/ads/ad-unit'
 import RestaurantImage from '@/components/restaurant-image'
 import CityGuideCta from '@/components/city-guide-cta'
 import { phoCityParam } from '@/lib/pho'
@@ -158,6 +159,7 @@ export default function CityPhoListicle({ city }: { city: CityPhoListicle }) {
                         </div>
                       </div>
                     </article>
+                    {shouldPlaceListAd(i, top5.length) && <AdUnit />}
                     </Fragment>
                   )
                 })}

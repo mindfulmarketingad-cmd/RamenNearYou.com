@@ -6,6 +6,7 @@ import { Star, MapPin, Phone, ChevronRight } from 'lucide-react'
 import Navbar from '@/components/navbar'
 import Footer from '@/components/footer'
 import AdLayout from '@/components/ads/ad-layout'
+import AdUnit from '@/components/ads/ad-unit'
 import { getBlogPost, blogPosts } from '@/lib/blog-posts'
 import type { RestaurantCard } from '@/lib/blog-posts'
 import { getRestaurantBySlug } from '@/lib/restaurants'
@@ -19,7 +20,7 @@ import { pickStockPhoto } from '@/lib/stock-photos'
 import { getCityListicleParams, matchCityListicle, getCityPhoListicleParams, matchCityPhoListicle } from '@/lib/city-listicles'
 import CityRamenListicle from './city-ramen-listicle'
 import CityPhoListicle from './city-pho-listicle'
-import { splitLongParagraphs } from '@/lib/split-paragraphs'
+import { splitLongParagraphs, splitAfterParagraphs } from '@/lib/split-paragraphs'
 import { isRetiredPage } from '@/lib/retired-pages'
 import { claimsUnverifiedVisit } from '@/lib/unverified-visit'
 import { NOINDEX_ROBOTS } from '@/lib/thin-pages'
@@ -393,6 +394,9 @@ export default async function BlogPostPage({ params }: Props) {
     return top && top.n * 2 > post.restaurantCards!.length ? top : null
   })()
 
+  const bodyHtml = splitLongParagraphs(tocHtml)
+  const [articleLead, articleRest] = hasCards ? [bodyHtml, ''] : splitAfterParagraphs(bodyHtml, 3)
+
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(articleSchema) }} />
@@ -502,7 +506,17 @@ export default async function BlogPostPage({ params }: Props) {
             {/* Journey content selector: the article body, unless the post is
                 a restaurant list — then the intro is a few paragraphs and the
                 cards below are the content (BlogScrollMap adList). */}
-            <div id={hasCards ? undefined : 'page-list-view'} className="prose-ramen" dangerouslySetInnerHTML={{ __html: splitLongParagraphs(tocHtml) }} />
+            {hasCards ? (
+              <div className="prose-ramen" dangerouslySetInnerHTML={{ __html: articleLead }} />
+            ) : (
+              <>
+                <div id="page-list-view" className="prose-ramen" dangerouslySetInnerHTML={{ __html: articleLead }} />
+                {articleRest ? <AdUnit /> : null}
+                {articleRest ? (
+                  <div className="prose-ramen" dangerouslySetInnerHTML={{ __html: articleRest }} />
+                ) : null}
+              </>
+            )}
 
             {hasCards && (
               <section className="mt-10 mb-6 bg-sunken border border-line/5 rounded-2xl p-6 sm:p-8">

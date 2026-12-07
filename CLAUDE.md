@@ -20,8 +20,14 @@ live in the footer bottom bar).
 
 ## Google AdSense ad rules
 
-- Auto ads place themselves; the `#page-list-view` / `<aside id="sidebar">` structure is
-  leftover from Journey and harmless — keep it simple, no manual units needed.
+- Auto ads stay enabled (loader in `app/layout.tsx`). Manual responsive units
+  (`components/ads/ad-unit.tsx`, no slot IDs yet) sit in policy-safe spots:
+  below the homepage hero, between directory listings (every ~8, cap 2),
+  in-article after the first 3 paragraphs, in the desktop sidebar, and just
+  above the footer. Do not place ads above the H1, in the nav, or next to
+  buttons; stay at about 3–4 units per page. Claimed listings and `.rny-pass`
+  hide them via CSS. The `#page-list-view` / `<aside id="sidebar">` structure
+  is leftover from Journey and still wraps those pages.
 - `/ads.txt` is static `public/ads.txt` (`google.com, pub-9332749804326149, DIRECT, f08c47fec0942fa0`).
 - CSP in `scripts/generate-vercel-json.ts` must allow AdSense hosts.
 

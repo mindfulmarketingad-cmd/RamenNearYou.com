@@ -6,6 +6,7 @@ import Image from 'next/image'
 import { Star, MapPin, Utensils, Search, X, LocateFixed } from 'lucide-react'
 import RestaurantImage from '@/components/restaurant-image'
 import AdLayout from '@/components/ads/ad-layout'
+import AdUnit, { shouldPlaceListAd } from '@/components/ads/ad-unit'
 
 export interface GridRestaurant {
   slug: string
@@ -227,6 +228,7 @@ export default function BrothRestaurantGrid({ restaurants, brothType }: Props) {
                 </div>
               </div>
             </Link>
+            {shouldPlaceListAd(i, visible.length) && <AdUnit />}
             </Fragment>
           ))}
         </div>

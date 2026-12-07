@@ -5,6 +5,7 @@ import Link from 'next/link'
 import Image from 'next/image'
 import { MapPin, Phone, ChevronRight, Star, BadgeCheck, Map as MapIcon } from 'lucide-react'
 import RestaurantImage from '@/components/restaurant-image'
+import AdUnit, { shouldPlaceListAd } from '@/components/ads/ad-unit'
 import { STATE_SLUG_TO_CODE } from '@/lib/state-lookups'
 // Leaflet touches `window` when it loads, so it's imported lazily in the map
 // effect. That keeps this component server-renderable: the card list ships in
@@ -359,6 +360,7 @@ export default function BlogScrollMap({
                 </div>
               </div>
             </article>
+            {shouldPlaceListAd(i, cards.length) && <AdUnit />}
             </Fragment>
           ))}
         </div>

@@ -142,3 +142,24 @@ export function splitLongParagraphList(paras: string[]): string[] {
     return chunks.length < 2 ? [p] : chunks
   })
 }
+
+
+/** Split HTML after the Nth closing </p> so an in-article ad can sit
+ *  between the lead and the rest. If there are fewer than N paragraphs,
+ *  the second part is empty. */
+export function splitAfterParagraphs(html: string, n = 3): [string, string] {
+  if (!html) return ['', '']
+  const re = /<\/p>/gi
+  let count = 0
+  let idx = -1
+  let match: RegExpExecArray | null
+  while ((match = re.exec(html))) {
+    count += 1
+    if (count === n) {
+      idx = match.index + match[0].length
+      break
+    }
+  }
+  if (idx === -1) return [html, '']
+  return [html.slice(0, idx), html.slice(idx)]
+}

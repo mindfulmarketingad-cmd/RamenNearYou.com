@@ -8,6 +8,7 @@ import ListicleCard from '@/components/listicle-card'
 import ProductsCarousel from '@/components/products-carousel'
 import CityGuideCta from '@/components/city-guide-cta'
 import AdLayout from '@/components/ads/ad-layout'
+import AdUnit, { shouldPlaceListAd } from '@/components/ads/ad-unit'
 import { trackEvent } from '@/lib/analytics-client'
 import { STATE_CODE_TO_NAME } from '@/lib/state-lookups'
 
@@ -454,6 +455,7 @@ export default function PseoListicle({
                 return (
                 <Fragment key={it.key}>
                 <ListicleCard item={it} rank={i + 1} distanceLabel={distanceLabel(it)} noun={noun} />
+                {shouldPlaceListAd(i, pagedRest.length) && <AdUnit />}
                 {i + 1 === productCarouselAt && (
                   <div className="my-3">
                     <ProductsCarousel variant="inline" />

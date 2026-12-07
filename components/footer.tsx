@@ -3,6 +3,7 @@ import Image from 'next/image'
 import { Instagram, Facebook, Twitter, Utensils, MapPin, Landmark } from 'lucide-react'
 import { getSiteStats } from '@/lib/restaurants'
 import { SUPPORT_TIP_URL } from '@/lib/paid-listings'
+import AdUnit from '@/components/ads/ad-unit'
 
 const SOCIAL_LINKS = [
   { label: 'Instagram', href: 'https://instagram.com/ramennearyou', Icon: Instagram },
@@ -38,6 +39,10 @@ export default function Footer() {
   const stats = getSiteStats()
 
   return (
+    <>
+    <div className="max-w-4xl mx-auto px-4 sm:px-6">
+      <AdUnit />
+    </div>
     <footer id="footer" className="bg-sunken border-t border-line/5 relative">
       {/* Thin copper accent line — a small signature so the footer doesn't
           just look like the page ran out of content. */}
@@ -144,5 +149,6 @@ export default function Footer() {
         </div>
       </div>
     </footer>
+    </>
   )
 }
