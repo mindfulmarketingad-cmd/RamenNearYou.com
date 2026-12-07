@@ -41,7 +41,7 @@ export default function Footer() {
   return (
     <>
     <div className="max-w-4xl mx-auto px-4 sm:px-6">
-      <AdUnit />
+      <AdUnit placement="footer" />
     </div>
     <footer id="footer" className="bg-sunken border-t border-line/5 relative">
       {/* Thin copper accent line — a small signature so the footer doesn't

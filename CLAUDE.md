@@ -24,10 +24,14 @@ live in the footer bottom bar).
   (`components/ads/ad-unit.tsx`, no slot IDs yet) sit in policy-safe spots:
   below the homepage hero, between directory listings (every ~8, cap 2),
   in-article after the first 3 paragraphs, in the desktop sidebar, and just
-  above the footer. Do not place ads above the H1, in the nav, or next to
-  buttons; stay at about 3–4 units per page. Claimed listings and `.rny-pass`
-  hide them via CSS. The `#page-list-view` / `<aside id="sidebar">` structure
-  is leftover from Journey and still wraps those pages.
+  above the footer. On small screens (<768px) the sidebar is hidden, a single
+  mobile lead unit sits below the H1/intro, only the first in-feed unit shows,
+  and back-to-back manual units are suppressed. Do not place ads above the H1,
+  in the nav, or next to buttons; stay at about 3–4 units per page (fewer on
+  mobile). No custom sticky/anchor units — Auto ads can place those. Claimed
+  listings and `.rny-pass` hide them via CSS. The `#page-list-view` /
+  `<aside id="sidebar">` structure is leftover from Journey and still wraps
+  those pages.
 - `/ads.txt` is static `public/ads.txt` (`google.com, pub-9332749804326149, DIRECT, f08c47fec0942fa0`).
 - CSP in `scripts/generate-vercel-json.ts` must allow AdSense hosts.
 

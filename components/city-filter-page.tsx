@@ -3,6 +3,7 @@ import { MapPin, ChevronRight, Map, Navigation, Info } from 'lucide-react'
 import Navbar from '@/components/navbar'
 import Footer from '@/components/footer'
 import AdLayout from '@/components/ads/ad-layout'
+import AdUnit from '@/components/ads/ad-unit'
 import BlogScrollMapWrapper from '@/components/blog-scroll-map-wrapper'
 import type { MapCard } from '@/components/blog-scroll-map'
 import { getNearbyCities, type Restaurant } from '@/lib/restaurants'
@@ -189,6 +190,10 @@ export default function CityFilterPage({
           </Link>
         </div>
       </section>
+
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <AdUnit placement="lead" />
+      </div>
 
       {/* Listings */}
       <section className="py-8 px-4 sm:px-6 lg:px-8">

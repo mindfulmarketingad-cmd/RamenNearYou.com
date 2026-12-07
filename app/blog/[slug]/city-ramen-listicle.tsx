@@ -80,6 +80,8 @@ export default function CityRamenListicle({ city }: { city: CityListicle }) {
                 <p className="text-sm text-ink-soft">RamenNearYou directory</p>
               </header>
 
+              <AdUnit placement="lead" />
+
               <div className="relative w-full h-56 sm:h-72 rounded-xl overflow-hidden mb-8 bg-sunken">
                 <RestaurantImage src={headerImage} alt={`Ramen in ${cityName}, ${stateCode}`} fill className="object-cover" sizes="(max-width: 1024px) 100vw, 900px" priority />
               </div>
@@ -187,7 +189,7 @@ export default function CityRamenListicle({ city }: { city: CityListicle }) {
                         </div>
                       </div>
                     </article>
-                    {shouldPlaceListAd(i, top5.length) && <AdUnit />}
+                    {shouldPlaceListAd(i, top5.length) && <AdUnit placement="feed" />}
                     </Fragment>
                   )
                 })}

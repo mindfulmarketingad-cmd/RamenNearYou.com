@@ -637,24 +637,39 @@ html.dark .leaflet-container a.leaflet-popup-close-button:focus {
    #sidebar, footer #footer. This only shapes the page so Journey's script can
    place ads; it adds no ad units. */
 
-/* Desktop sidebar: exactly 300px wide, hidden on mobile. min-height covers
-   a responsive display unit so the first ad doesn't shift the layout. */
-.ad-sidebar { display: none; }
+/* Desktop sidebar: exactly 300px wide. Hidden below 1024px (including all
+   mobile widths) so the unit never stacks under the main column. */
+.ad-sidebar { display: none !important; }
 @media (min-width: 1024px) {
   .ad-layout { display: flex; align-items: stretch; gap: 2rem; }
   .ad-layout-main { flex: 1 1 auto; min-width: 0; }
-  .ad-sidebar { display: block; flex: 0 0 300px; width: 300px; min-height: 280px; }
+  .ad-sidebar { display: block !important; flex: 0 0 300px; width: 300px; min-height: 280px; }
 }
 
-/* Manual AdSense units. Generous vertical space keeps them off nearby CTAs. */
-.rny-ad { width: 100%; margin: 1.75rem 0; padding: 0.75rem 0; overflow: hidden; text-align: center; }
+/* Manual AdSense units. At least 24px of vertical space from nearby
+   tap targets (listing cards, call/directions, map controls). */
+.rny-ad { width: 100%; max-width: 100%; margin: 1.75rem 0; padding: 1.5rem 0; overflow: hidden; text-align: center; }
 .rny-ad-label { font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-soft); margin: 0 0 0.5rem; }
-.rny-ad ins.adsbygoogle { display: block; min-height: 90px; }
+.rny-ad ins.adsbygoogle { display: block; width: 100%; min-height: 250px; }
+.rny-ad-lead { display: none; }
+
+@media (max-width: 767px) {
+  .ad-layout { display: block; }
+  .ad-sidebar { display: none !important; }
+  .rny-ad-lead { display: block; }
+  /* One in-feed unit on small screens so ads aren't denser than about
+     one per viewport of scrolling. Lead + footer can still appear. */
+  .rny-ad-feed ~ .rny-ad-feed { display: none; }
+  /* Never stack two manual units back to back. */
+  .rny-ad + .rny-ad { display: none; }
+  .rny-ad { margin: 1.5rem 0; padding: 1.5rem 0; }
+}
+
 @media print { .rny-ad { display: none !important; } }
 @media print { .ad-sidebar { display: none !important; } .ad-layout { display: block !important; } }
 @media (min-width: 1024px) and (max-width: 1439px) {
   .ad-layout-wide { display: block; }
-  .ad-layout-wide > .ad-sidebar { display: none; }
+  .ad-layout-wide > .ad-sidebar { display: none !important; }
 }
 
 /* No content hints: Journey by Mediavine does not support them, and even one

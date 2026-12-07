@@ -361,7 +361,7 @@ export default function BlogScrollMap({
                 </div>
               </div>
             </article>
-            {shouldPlaceListAd(i, cards.length) && <AdUnit />}
+            {shouldPlaceListAd(i, cards.length) && <AdUnit placement="feed" />}
             </Fragment>
           ))}
         </div>

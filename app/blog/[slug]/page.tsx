@@ -511,7 +511,7 @@ export default async function BlogPostPage({ params }: Props) {
             ) : (
               <>
                 <div id="page-list-view" className="prose-ramen" dangerouslySetInnerHTML={{ __html: articleLead }} />
-                {articleRest ? <AdUnit /> : null}
+                {articleRest ? <AdUnit placement="content" /> : null}
                 {articleRest ? (
                   <div className="prose-ramen" dangerouslySetInnerHTML={{ __html: articleRest }} />
                 ) : null}

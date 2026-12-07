@@ -52,7 +52,7 @@ export default function HomePage() {
 
         <div className="relative z-10 bg-surface">
           <div className="max-w-4xl mx-auto px-4 sm:px-6">
-            <AdUnit />
+            <AdUnit placement="content" />
           </div>
           {/* Journey content selector: in-content ads are auto-placed
               between these full-width sections. No ad sidebar on the home
@@ -98,7 +98,7 @@ export default function HomePage() {
           <FeaturedListings />
 
           <div className="max-w-4xl mx-auto px-4 sm:px-6">
-            <AdUnit />
+            <AdUnit placement="content" />
           </div>
 
           {/* Photo grid — every bowl tells a story */}
