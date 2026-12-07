@@ -652,6 +652,8 @@ html.dark .leaflet-container a.leaflet-popup-close-button:focus {
 .rny-ad-label { font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-soft); margin: 0 0 0.5rem; }
 .rny-ad ins.adsbygoogle { display: block; width: 100%; min-height: 250px; }
 .rny-ad-lead { display: none; }
+/* Directly under a filter bar: 20px from the controls, reserved height for CLS. */
+.rny-ad-filter { margin-top: 1.25rem; margin-bottom: 1.5rem; padding-top: 0; padding-bottom: 1.5rem; }
 
 @media (max-width: 767px) {
   .ad-layout { display: block; }

@@ -22,10 +22,12 @@ live in the footer bottom bar).
 
 - Auto ads stay enabled (loader in `app/layout.tsx`). Manual responsive units
   (`components/ads/ad-unit.tsx`, no slot IDs yet) sit in policy-safe spots:
-  below the homepage hero, between directory listings (every ~8, cap 2),
-  in-article after the first 3 paragraphs, in the desktop sidebar, and just
-  above the footer. On small screens (<768px) the sidebar is hidden, a single
-  mobile lead unit sits below the H1/intro, only the first in-feed unit shows,
+  below the homepage hero, directly under listing filter bars (all viewports,
+  20px from the controls), between directory listings (every ~8, cap 1 when
+  a filter-bar ad is present), in-article after the first 3 paragraphs, in
+  the desktop sidebar, and just above the footer. On small screens (<768px)
+  the sidebar is hidden, a single mobile lead unit sits below the H1/intro,
+  only the first in-feed unit shows,
   and back-to-back manual units are suppressed. Do not place ads above the H1,
   in the nav, or next to buttons; stay at about 3–4 units per page (fewer on
   mobile). No custom sticky/anchor units — Auto ads can place those. Claimed

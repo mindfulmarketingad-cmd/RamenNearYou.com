@@ -356,7 +356,7 @@ export default function PseoListicle({
         {view === 'list' && (
           <>
             {/* Search + filter + sort bar */}
-            <div className="bg-raised border border-line/8 rounded-xl p-3 mb-4">
+            <div className="bg-raised border border-line/8 rounded-xl p-3 mb-0">
               <input
                 type="text"
                 value={query}
@@ -439,6 +439,8 @@ export default function PseoListicle({
               {geoError && <p className="text-red-500 text-xs mt-2">{geoError}</p>}
             </div>
 
+            <AdUnit placement="filter" />
+
             <p className="text-xs text-ink-soft mb-4">{filtered.length} {filtered.length === 1 ? noun : nounPlural}</p>
 
             {filtered.length === 0 && (
@@ -460,7 +462,7 @@ export default function PseoListicle({
                 return (
                 <Fragment key={it.key}>
                 <ListicleCard item={it} rank={i + 1} distanceLabel={distanceLabel(it)} noun={noun} />
-                {shouldPlaceListAd(i, pagedRest.length) && <AdUnit placement="feed" />}
+                {shouldPlaceListAd(i, pagedRest.length, 8, 2, true) && <AdUnit placement="feed" />}
                 {i + 1 === productCarouselAt && (
                   <div className="my-3">
                     <ProductsCarousel variant="inline" />

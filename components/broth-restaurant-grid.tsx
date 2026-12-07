@@ -115,7 +115,7 @@ export default function BrothRestaurantGrid({ restaurants, brothType }: Props) {
       {/* ZIP filter bar */}
       <form
         onSubmit={handleSubmit}
-        className="mb-6 flex flex-col sm:flex-row sm:items-center gap-3"
+        className="mb-0 flex flex-col sm:flex-row sm:items-center gap-3"
       >
         <div className="relative flex-1 max-w-md">
           <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-ink-soft" />
@@ -147,6 +147,8 @@ export default function BrothRestaurantGrid({ restaurants, brothType }: Props) {
       </form>
 
       {error && <p className="text-sm text-red-600 dark:text-red-400 mb-4">{error}</p>}
+
+      <AdUnit placement="filter" />
 
       <div className="flex items-center justify-between mb-6">
         <p className="text-ink-soft text-sm">
@@ -229,7 +231,7 @@ export default function BrothRestaurantGrid({ restaurants, brothType }: Props) {
                 </div>
               </div>
             </Link>
-            {shouldPlaceListAd(i, visible.length) && <AdUnit placement="feed" />}
+            {shouldPlaceListAd(i, visible.length, 8, 2, true) && <AdUnit placement="feed" />}
             </Fragment>
           ))}
         </div>

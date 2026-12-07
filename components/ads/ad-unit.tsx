@@ -10,7 +10,7 @@ declare global {
 
 const AD_CLIENT = 'ca-pub-9332749804326149'
 
-export type AdPlacement = 'content' | 'feed' | 'lead' | 'footer' | 'sidebar'
+export type AdPlacement = 'content' | 'feed' | 'lead' | 'filter' | 'footer' | 'sidebar'
 
 /**
  * Responsive display unit for ca-pub-9332749804326149.
@@ -21,6 +21,7 @@ export type AdPlacement = 'content' | 'feed' | 'lead' | 'footer' | 'sidebar'
  * - content — mid-page / in-article (all viewports)
  * - feed — between listings (extras hidden on small screens)
  * - lead — mobile-only, high in the content, below the H1
+ * - filter — directly under a listing filter bar (all viewports)
  * - footer — just above the site footer
  * - sidebar — desktop column only
  */

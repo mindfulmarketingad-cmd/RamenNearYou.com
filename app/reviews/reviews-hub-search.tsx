@@ -3,6 +3,7 @@
 import { useState, useMemo } from 'react'
 import Link from 'next/link'
 import { Search, X, Star } from 'lucide-react'
+import AdUnit from '@/components/ads/ad-unit'
 
 export type ReviewListing = {
   href: string
@@ -106,7 +107,7 @@ export default function ReviewsHubSearch({ listings, total }: { listings: Review
       </div>
 
       {/* State filter + sort */}
-      <div className="flex flex-col sm:flex-row gap-2.5 mb-8">
+      <div className="flex flex-col sm:flex-row gap-2.5 mb-0">
         <select
           value={stateFilter}
           onChange={(e) => setStateFilter(e.target.value)}
@@ -129,6 +130,8 @@ export default function ReviewsHubSearch({ listings, total }: { listings: Review
           <option value="reviews">Sort: Most Reviews</option>
         </select>
       </div>
+
+      <AdUnit placement="filter" />
 
       {isFiltering ? (
         filtered.length === 0 ? (
