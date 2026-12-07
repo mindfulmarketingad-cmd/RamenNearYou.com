@@ -6,7 +6,8 @@ import Image from 'next/image'
 import { Star, MapPin, Utensils, Search, X, LocateFixed } from 'lucide-react'
 import RestaurantImage from '@/components/restaurant-image'
 import AdLayout from '@/components/ads/ad-layout'
-import AdUnit, { shouldPlaceListAd } from '@/components/ads/ad-unit'
+import AdUnit from '@/components/ads/ad-unit'
+import { shouldPlaceListAd } from '@/components/ads/should-place-list-ad'
 
 export interface GridRestaurant {
   slug: string
