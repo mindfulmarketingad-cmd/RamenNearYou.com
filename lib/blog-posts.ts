@@ -4443,10 +4443,12 @@ export const blogPosts: BlogPost[] = [
 
 
     slug: 'best-low-sodium-instant-ramen',
-    title: '5 Best Low Sodium Instant Ramen & Noodles, Ranked',
-    description: 'Yes, there is low sodium instant ramen — Koyo Reduced Sodium has the lowest at 390mg. We ranked the 5 best low sodium instant ramen and noodle bowls, with exact sodium counts, honest taste notes, and where to buy them.',
+    title: 'Lowest Sodium Instant Ramen: 5 Packs From 390mg',
+    h1: 'Lowest Sodium Instant Ramen, From 390mg',
+    description: 'Koyo Organic Reduced Sodium is the lowest-sodium instant ramen we found, at 390mg per serving. Compare 5 low sodium instant ramen and noodle bowls, with sodium counts and where to buy.',
     date: 'May 19, 2026',
-    readTime: '6 min read',
+    lastModified: 'December 9, 2026',
+    readTime: '8 min read',
     category: 'Buying Guides',
     headerImage: '/images/hero-ramen.jpg',
     author: { name: 'Marcus Rivera', avatar: '/authors/marcus-rivera.svg' },
@@ -4466,146 +4468,146 @@ export const blogPosts: BlogPost[] = [
 </tbody>
 </table>
 </div>
-<p style="font-size:0.85rem;color:#6b7280;">For comparison, a standard packet of Maruchan or Top Ramen runs roughly 1,500mg, and Nongshim's full-strength Shin Ramyun hits 1,790mg — all five picks above cut that by half or more.</p>
+<p style="font-size:0.85rem;color:#6b7280;">For comparison, <a href="/blog/how-much-sodium-is-in-instant-ramen" style="color:#B57F50;text-decoration:underline;">Maruchan chicken ramen is labeled 760mg per serving</a>, and a serving is half the packet — cooking the whole packet is about 1,520mg. Nongshim's current US Shin Ramyun label is 810mg per half bag (1,620mg if you eat the bag). All five picks below are lower than eating one of those packs as a single bowl. Labels change, so check the package in your hand.</p>
 
-<hr style="border:none;border-top:1px solid rgba(255,255,255,0.08);margin:2rem 0;" />
+<hr style="border:none;border-top:1px solid rgba(0,0,0,0.08);margin:2rem 0;" />
 
 <div style="margin-bottom:2.5rem;">
-  <p style="font-size:0.75rem;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;color:#77567A;margin-bottom:0.25rem;">#1 — Best Overall</p>
+  <p style="font-size:0.75rem;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;color:#B57F50;margin-bottom:0.25rem;">#1 — Best Overall</p>
   <h2 style="font-size:1.5rem;font-weight:700;margin:0 0 1rem;">Lotus Foods Organic Millet &amp; Brown Rice Ramen</h2>
-  <a href="https://amzn.to/4fxcIUd" target="_blank" rel="noopener sponsored" style="display:block;margin-bottom:1.25rem;">
+  <a href="https://www.amazon.com/s?k=Lotus+Foods+Organic+Millet+and+Brown+Rice+Ramen&tag=mindfulmar026-20" target="_blank" rel="noopener sponsored" style="display:block;margin-bottom:1.25rem;">
     <img src="https://m.media-amazon.com/images/I/71OZzGpJekL._SL1200_.jpg" alt="Lotus Foods Organic Millet &amp; Brown Rice Ramen" style="width:100%;max-width:480px;border-radius:12px;display:block;" onerror="this.src='/images/hero-ramen.jpg'" />
   </a>
   <div style="display:flex;gap:1rem;flex-wrap:wrap;margin-bottom:1rem;">
-    <span style="background:rgba(16,185,129,0.15);border:1px solid rgba(16,185,129,0.3);color:#6ee7b7;padding:0.25rem 0.75rem;border-radius:999px;font-size:0.75rem;font-weight:600;">🧂 470mg sodium per serving</span>
-    <span style="background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);color:#b0b3bb;padding:0.25rem 0.75rem;border-radius:999px;font-size:0.75rem;">Gluten-Free</span>
-    <span style="background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);color:#b0b3bb;padding:0.25rem 0.75rem;border-radius:999px;font-size:0.75rem;">USDA Organic</span>
-    <span style="background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);color:#b0b3bb;padding:0.25rem 0.75rem;border-radius:999px;font-size:0.75rem;">Vegan</span>
+    <span style="background:rgba(16,185,129,0.15);border:1px solid rgba(16,185,129,0.3);color:#0f766e;padding:0.25rem 0.75rem;border-radius:999px;font-size:0.75rem;font-weight:600;">🧂 470mg sodium per serving</span>
+    <span style="background:#F5F4F0;border:1px solid rgba(0,0,0,0.08);color:#4A4640;padding:0.25rem 0.75rem;border-radius:999px;font-size:0.75rem;">Gluten-Free</span>
+    <span style="background:#F5F4F0;border:1px solid rgba(0,0,0,0.08);color:#4A4640;padding:0.25rem 0.75rem;border-radius:999px;font-size:0.75rem;">USDA Organic</span>
+    <span style="background:#F5F4F0;border:1px solid rgba(0,0,0,0.08);color:#4A4640;padding:0.25rem 0.75rem;border-radius:999px;font-size:0.75rem;">Vegan</span>
   </div>
   <p>Lotus Foods makes some of the most thoughtfully crafted instant noodles on the market, and their Millet &amp; Brown Rice Ramen is the standout pick for anyone serious about reducing sodium without giving up convenience or flavor. At just <strong>470mg per serving</strong> — less than a third of what you'd get in a standard Maruchan packet — this is genuinely low-sodium ramen.</p>
   <p>The noodles are made from a blend of organic millet and brown rice, giving them a slightly chewy, satisfying texture that holds up well in broth. The seasoning packets come in several flavors (Jade Pearl Rice, Miso, Wakame Tamari), and each delivers a clean umami depth without the artificial aftertaste common in budget instant ramen. It's also certified gluten-free, making it a reliable option for anyone with gluten sensitivities.</p>
   <p>The only tradeoff: at roughly $3–4 per pack, it costs more than conventional instant ramen. But for the quality, ingredient list, and sodium reduction, it's worth every cent.</p>
-  <ul style="padding-left:1.25rem;margin:1rem 0;color:#b0b3bb;">
-    <li style="margin-bottom:0.4rem;">✅ Lowest sodium on this list at 470mg</li>
+  <ul style="padding-left:1.25rem;margin:1rem 0;color:#4A4640;">
+    <li style="margin-bottom:0.4rem;">✅ 470mg sodium — about a third of a whole Maruchan packet</li>
     <li style="margin-bottom:0.4rem;">✅ Certified gluten-free &amp; USDA organic</li>
     <li style="margin-bottom:0.4rem;">✅ Multiple flavor options, including miso and wakame</li>
     <li style="margin-bottom:0.4rem;">⚠️ Pricier than conventional instant ramen</li>
   </ul>
-  <a href="https://amzn.to/4fxcIUd" target="_blank" rel="noopener sponsored" style="display:inline-block;background:#77567A;color:white;font-weight:600;font-size:0.875rem;padding:0.6rem 1.25rem;border-radius:8px;text-decoration:none;margin-top:0.5rem;">Check Price on Amazon →</a>
+  <a href="https://www.amazon.com/s?k=Lotus+Foods+Organic+Millet+and+Brown+Rice+Ramen&tag=mindfulmar026-20" target="_blank" rel="noopener sponsored" style="display:inline-block;background:#B57F50;color:white;font-weight:600;font-size:0.875rem;padding:0.6rem 1.25rem;border-radius:8px;text-decoration:none;margin-top:0.5rem;">Check Price on Amazon →</a>
 </div>
 
-<hr style="border:none;border-top:1px solid rgba(255,255,255,0.08);margin:2rem 0;" />
+<hr style="border:none;border-top:1px solid rgba(0,0,0,0.08);margin:2rem 0;" />
 
 <div style="margin-bottom:2.5rem;">
-  <p style="font-size:0.75rem;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;color:#77567A;margin-bottom:0.25rem;">#2 — Best Plant-Based</p>
+  <p style="font-size:0.75rem;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;color:#B57F50;margin-bottom:0.25rem;">#2 — Best Plant-Based</p>
   <h2 style="font-size:1.5rem;font-weight:700;margin:0 0 1rem;">Dr. McDougall's Right Foods Ramen Noodle Soup</h2>
-  <a href="https://amzn.to/4dQLd6S" target="_blank" rel="noopener sponsored" style="display:block;margin-bottom:1.25rem;">
+  <a href="https://www.amazon.com/s?k=Dr+McDougall+Right+Foods+Ramen+Noodle+Soup&tag=mindfulmar026-20" target="_blank" rel="noopener sponsored" style="display:block;margin-bottom:1.25rem;">
     <img src="https://m.media-amazon.com/images/I/81QjR1P7fCL._SL1200_.jpg" alt="Dr. McDougall's Right Foods Ramen Noodle Soup" style="width:100%;max-width:480px;border-radius:12px;display:block;" onerror="this.src='/images/hero-ramen.jpg'" />
   </a>
   <div style="display:flex;gap:1rem;flex-wrap:wrap;margin-bottom:1rem;">
-    <span style="background:rgba(16,185,129,0.15);border:1px solid rgba(16,185,129,0.3);color:#6ee7b7;padding:0.25rem 0.75rem;border-radius:999px;font-size:0.75rem;font-weight:600;">🧂 510mg sodium per serving</span>
-    <span style="background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);color:#b0b3bb;padding:0.25rem 0.75rem;border-radius:999px;font-size:0.75rem;">100% Vegan</span>
-    <span style="background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);color:#b0b3bb;padding:0.25rem 0.75rem;border-radius:999px;font-size:0.75rem;">Non-GMO</span>
-    <span style="background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);color:#b0b3bb;padding:0.25rem 0.75rem;border-radius:999px;font-size:0.75rem;">Cup Format</span>
+    <span style="background:rgba(16,185,129,0.15);border:1px solid rgba(16,185,129,0.3);color:#0f766e;padding:0.25rem 0.75rem;border-radius:999px;font-size:0.75rem;font-weight:600;">🧂 510mg sodium per serving</span>
+    <span style="background:#F5F4F0;border:1px solid rgba(0,0,0,0.08);color:#4A4640;padding:0.25rem 0.75rem;border-radius:999px;font-size:0.75rem;">100% Vegan</span>
+    <span style="background:#F5F4F0;border:1px solid rgba(0,0,0,0.08);color:#4A4640;padding:0.25rem 0.75rem;border-radius:999px;font-size:0.75rem;">Non-GMO</span>
+    <span style="background:#F5F4F0;border:1px solid rgba(0,0,0,0.08);color:#4A4640;padding:0.25rem 0.75rem;border-radius:999px;font-size:0.75rem;">Cup Format</span>
   </div>
   <p>Dr. McDougall's has been making whole-food, plant-based convenience meals since the 1990s, and their ramen noodle soup cups are among the best-tasting low-sodium instant noodles available. At around <strong>510mg of sodium</strong> per serving and with a short, recognizable ingredient list, these cups are a go-to for health-conscious ramen lovers who still want something quick.</p>
   <p>The cup format is a major convenience win — just add boiling water, stir, and you're done in 5 minutes. Flavors like Miso, Pad Thai, and Chicken-Style (vegan) are consistently well-seasoned, with a soup base that tastes noticeably more complex than typical budget brands. The noodles are thinner than restaurant ramen but cook evenly and have a pleasant bite.</p>
   <p>These cups are widely available in natural grocery stores like Whole Foods and Sprouts, and they ship well on Amazon. If you're stocking up for work lunches or a pantry staple, buying a 6-pack drops the per-cup cost significantly.</p>
-  <ul style="padding-left:1.25rem;margin:1rem 0;color:#b0b3bb;">
+  <ul style="padding-left:1.25rem;margin:1rem 0;color:#4A4640;">
     <li style="margin-bottom:0.4rem;">✅ Convenient cup format — no pot needed</li>
     <li style="margin-bottom:0.4rem;">✅ Fully vegan with clean ingredients</li>
     <li style="margin-bottom:0.4rem;">✅ Multiple bold flavors including Pad Thai</li>
     <li style="margin-bottom:0.4rem;">⚠️ Thinner noodles than traditional ramen</li>
   </ul>
-  <a href="https://amzn.to/4dQLd6S" target="_blank" rel="noopener sponsored" style="display:inline-block;background:#77567A;color:white;font-weight:600;font-size:0.875rem;padding:0.6rem 1.25rem;border-radius:8px;text-decoration:none;margin-top:0.5rem;">Check Price on Amazon →</a>
+  <a href="https://www.amazon.com/s?k=Dr+McDougall+Right+Foods+Ramen+Noodle+Soup&tag=mindfulmar026-20" target="_blank" rel="noopener sponsored" style="display:inline-block;background:#B57F50;color:white;font-weight:600;font-size:0.875rem;padding:0.6rem 1.25rem;border-radius:8px;text-decoration:none;margin-top:0.5rem;">Check Price on Amazon →</a>
 </div>
 
-<hr style="border:none;border-top:1px solid rgba(255,255,255,0.08);margin:2rem 0;" />
+<hr style="border:none;border-top:1px solid rgba(0,0,0,0.08);margin:2rem 0;" />
 
 <div style="margin-bottom:2.5rem;">
-  <p style="font-size:0.75rem;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;color:#77567A;margin-bottom:0.25rem;">#3 — Best for Purists</p>
+  <p style="font-size:0.75rem;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;color:#B57F50;margin-bottom:0.25rem;">#3 — Best for Purists</p>
   <h2 style="font-size:1.5rem;font-weight:700;margin:0 0 1rem;">Koyo Organic Ramen (Reduced Sodium)</h2>
-  <a href="https://amzn.to/4tOYHFd" target="_blank" rel="noopener sponsored" style="display:block;margin-bottom:1.25rem;">
+  <a href="https://www.amazon.com/s?k=Koyo+Organic+Reduced+Sodium+Ramen&tag=mindfulmar026-20" target="_blank" rel="noopener sponsored" style="display:block;margin-bottom:1.25rem;">
     <img src="https://m.media-amazon.com/images/I/71p7OA0HJXL._SL1200_.jpg" alt="Koyo Organic Ramen Reduced Sodium" style="width:100%;max-width:480px;border-radius:12px;display:block;" onerror="this.src='/images/hero-ramen.jpg'" />
   </a>
   <div style="display:flex;gap:1rem;flex-wrap:wrap;margin-bottom:1rem;">
-    <span style="background:rgba(16,185,129,0.15);border:1px solid rgba(16,185,129,0.3);color:#6ee7b7;padding:0.25rem 0.75rem;border-radius:999px;font-size:0.75rem;font-weight:600;">🧂 390mg sodium per serving</span>
-    <span style="background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);color:#b0b3bb;padding:0.25rem 0.75rem;border-radius:999px;font-size:0.75rem;">USDA Organic</span>
-    <span style="background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);color:#b0b3bb;padding:0.25rem 0.75rem;border-radius:999px;font-size:0.75rem;">No MSG</span>
-    <span style="background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);color:#b0b3bb;padding:0.25rem 0.75rem;border-radius:999px;font-size:0.75rem;">Vegan</span>
+    <span style="background:rgba(16,185,129,0.15);border:1px solid rgba(16,185,129,0.3);color:#0f766e;padding:0.25rem 0.75rem;border-radius:999px;font-size:0.75rem;font-weight:600;">🧂 390mg sodium per serving</span>
+    <span style="background:#F5F4F0;border:1px solid rgba(0,0,0,0.08);color:#4A4640;padding:0.25rem 0.75rem;border-radius:999px;font-size:0.75rem;">USDA Organic</span>
+    <span style="background:#F5F4F0;border:1px solid rgba(0,0,0,0.08);color:#4A4640;padding:0.25rem 0.75rem;border-radius:999px;font-size:0.75rem;">No MSG</span>
+    <span style="background:#F5F4F0;border:1px solid rgba(0,0,0,0.08);color:#4A4640;padding:0.25rem 0.75rem;border-radius:999px;font-size:0.75rem;">Vegan</span>
   </div>
   <p>If you want the lowest sodium count on this list without sacrificing a traditional ramen noodle experience, Koyo is your brand. Their Reduced Sodium line comes in at an impressive <strong>390mg of sodium per serving</strong> — less than a quarter of what you'd find in standard instant ramen — while still delivering a savory, satisfying broth.</p>
   <p>Koyo uses USDA-certified organic ingredients and avoids MSG, artificial flavors, and preservatives entirely. The noodles themselves are made from organic wheat flour and have a pleasantly firm texture that's closer to restaurant ramen than most instant options. Flavors like Garlic Pepper, Mushroom, and Tofu Miso each have a distinct, balanced profile that doesn't taste watered-down or bland despite the lower salt content.</p>
   <p>Koyo is the pick for the health-focused ramen enthusiast who treats instant noodles as a canvas to build on — add a soft-boiled egg, some roasted nori, and a drizzle of sesame oil and you have a genuinely impressive bowl.</p>
-  <ul style="padding-left:1.25rem;margin:1rem 0;color:#b0b3bb;">
-    <li style="margin-bottom:0.4rem;">✅ Second-lowest sodium on this list at 390mg</li>
+  <ul style="padding-left:1.25rem;margin:1rem 0;color:#4A4640;">
+    <li style="margin-bottom:0.4rem;">✅ Lowest sodium on this list at 390mg</li>
     <li style="margin-bottom:0.4rem;">✅ No MSG, no artificial ingredients</li>
     <li style="margin-bottom:0.4rem;">✅ Great base for building up your own toppings</li>
     <li style="margin-bottom:0.4rem;">⚠️ Less widely available in stores — best ordered online</li>
   </ul>
-  <a href="https://amzn.to/4tOYHFd" target="_blank" rel="noopener sponsored" style="display:inline-block;background:#77567A;color:white;font-weight:600;font-size:0.875rem;padding:0.6rem 1.25rem;border-radius:8px;text-decoration:none;margin-top:0.5rem;">Check Price on Amazon →</a>
+  <a href="https://www.amazon.com/s?k=Koyo+Organic+Reduced+Sodium+Ramen&tag=mindfulmar026-20" target="_blank" rel="noopener sponsored" style="display:inline-block;background:#B57F50;color:white;font-weight:600;font-size:0.875rem;padding:0.6rem 1.25rem;border-radius:8px;text-decoration:none;margin-top:0.5rem;">Check Price on Amazon →</a>
 </div>
 
-<hr style="border:none;border-top:1px solid rgba(255,255,255,0.08);margin:2rem 0;" />
+<hr style="border:none;border-top:1px solid rgba(0,0,0,0.08);margin:2rem 0;" />
 
 <div style="margin-bottom:2.5rem;">
-  <p style="font-size:0.75rem;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;color:#77567A;margin-bottom:0.25rem;">#4 — Best Korean Style</p>
+  <p style="font-size:0.75rem;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;color:#B57F50;margin-bottom:0.25rem;">#4 — Best Korean Style</p>
   <h2 style="font-size:1.5rem;font-weight:700;margin:0 0 1rem;">Nongshim Soon Veggie Noodle Soup</h2>
-  <a href="https://amzn.to/4dQLd6S" target="_blank" rel="noopener sponsored" style="display:block;margin-bottom:1.25rem;">
+  <a href="https://www.amazon.com/s?k=Nongshim+Soon+Veggie+Noodle+Soup&tag=mindfulmar026-20" target="_blank" rel="noopener sponsored" style="display:block;margin-bottom:1.25rem;">
     <img src="https://m.media-amazon.com/images/I/71yEhiAzeyL._SL1200_.jpg" alt="Nongshim Soon Veggie Noodle Soup" style="width:100%;max-width:480px;border-radius:12px;display:block;" onerror="this.src='/images/hero-ramen.jpg'" />
   </a>
   <div style="display:flex;gap:1rem;flex-wrap:wrap;margin-bottom:1rem;">
-    <span style="background:rgba(16,185,129,0.15);border:1px solid rgba(16,185,129,0.3);color:#6ee7b7;padding:0.25rem 0.75rem;border-radius:999px;font-size:0.75rem;font-weight:600;">🧂 860mg sodium per serving</span>
-    <span style="background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);color:#b0b3bb;padding:0.25rem 0.75rem;border-radius:999px;font-size:0.75rem;">Vegan</span>
-    <span style="background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);color:#b0b3bb;padding:0.25rem 0.75rem;border-radius:999px;font-size:0.75rem;">Korean Style</span>
-    <span style="background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);color:#b0b3bb;padding:0.25rem 0.75rem;border-radius:999px;font-size:0.75rem;">Mild Heat</span>
+    <span style="background:rgba(16,185,129,0.15);border:1px solid rgba(16,185,129,0.3);color:#0f766e;padding:0.25rem 0.75rem;border-radius:999px;font-size:0.75rem;font-weight:600;">🧂 860mg sodium per serving</span>
+    <span style="background:#F5F4F0;border:1px solid rgba(0,0,0,0.08);color:#4A4640;padding:0.25rem 0.75rem;border-radius:999px;font-size:0.75rem;">Vegan</span>
+    <span style="background:#F5F4F0;border:1px solid rgba(0,0,0,0.08);color:#4A4640;padding:0.25rem 0.75rem;border-radius:999px;font-size:0.75rem;">Korean Style</span>
+    <span style="background:#F5F4F0;border:1px solid rgba(0,0,0,0.08);color:#4A4640;padding:0.25rem 0.75rem;border-radius:999px;font-size:0.75rem;">Mild Heat</span>
   </div>
-  <p>Nongshim's Shin Ramyun is one of the world's best-selling instant ramen — but it packs a punishing 1,790mg of sodium per serving. Enter the <strong>Soon Veggie Noodle Soup</strong>: Nongshim's milder, veggie-forward, lower-sodium alternative. At <strong>860mg per serving</strong>, it's still higher than the other picks on this list, but it's dramatically cleaner than regular Korean ramyun and remains one of the most flavorful instant noodles you can buy.</p>
+  <p>Nongshim's Shin Ramyun is one of the world's best-selling instant ramen. The current US label lists <strong>810mg of sodium per half bag</strong> (1,620mg if you cook the whole bag). Enter the <strong>Soon Veggie Noodle Soup</strong>: Nongshim's milder, veggie-forward alternative. At <strong>860mg per serving</strong>, it is higher than the other picks on this list, and it is in the same range as half a bag of original Shin rather than a dramatic cut. It is still the pick if you want a Korean noodle texture while you step down from spicier, saltier ramyun.</p>
   <p>Soon Veggie has a light, clean broth — slightly savory with gentle heat and a hint of mushroom. The noodles are thick, springy, and satisfying in the characteristic Korean ramyun style. It's fully vegan, making it one of the few mainstream Korean instant noodles that doesn't use any animal-derived ingredients in the seasoning.</p>
   <p>If you're transitioning from full-sodium Korean ramen and want something that still delivers that same chewy noodle satisfaction and bold broth energy but with a bit more restraint, Soon Veggie is the most natural step down. It's also the easiest pick on this list to find at most grocery stores.</p>
-  <ul style="padding-left:1.25rem;margin:1rem 0;color:#b0b3bb;">
+  <ul style="padding-left:1.25rem;margin:1rem 0;color:#4A4640;">
     <li style="margin-bottom:0.4rem;">✅ Best Korean-style noodle texture on the list</li>
     <li style="margin-bottom:0.4rem;">✅ Widely available in grocery stores nationwide</li>
     <li style="margin-bottom:0.4rem;">✅ Fully vegan — no animal-derived ingredients</li>
     <li style="margin-bottom:0.4rem;">⚠️ Higher sodium than others on this list (860mg)</li>
   </ul>
-  <a href="https://amzn.to/4dQLd6S" target="_blank" rel="noopener sponsored" style="display:inline-block;background:#77567A;color:white;font-weight:600;font-size:0.875rem;padding:0.6rem 1.25rem;border-radius:8px;text-decoration:none;margin-top:0.5rem;">Check Price on Amazon →</a>
+  <a href="https://www.amazon.com/s?k=Nongshim+Soon+Veggie+Noodle+Soup&tag=mindfulmar026-20" target="_blank" rel="noopener sponsored" style="display:inline-block;background:#B57F50;color:white;font-weight:600;font-size:0.875rem;padding:0.6rem 1.25rem;border-radius:8px;text-decoration:none;margin-top:0.5rem;">Check Price on Amazon →</a>
 </div>
 
-<hr style="border:none;border-top:1px solid rgba(255,255,255,0.08);margin:2rem 0;" />
+<hr style="border:none;border-top:1px solid rgba(0,0,0,0.08);margin:2rem 0;" />
 
 <div style="margin-bottom:2.5rem;">
-  <p style="font-size:0.75rem;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;color:#77567A;margin-bottom:0.25rem;">#5 — Best Craft Pick</p>
+  <p style="font-size:0.75rem;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;color:#B57F50;margin-bottom:0.25rem;">#5 — Best Craft Pick</p>
   <h2 style="font-size:1.5rem;font-weight:700;margin:0 0 1rem;">Mike's Mighty Good Craft Ramen</h2>
-  <a href="https://amzn.to/4tOYHFd" target="_blank" rel="noopener sponsored" style="display:block;margin-bottom:1.25rem;">
+  <a href="https://www.amazon.com/s?k=Mike%27s+Mighty+Good+Craft+Ramen&tag=mindfulmar026-20" target="_blank" rel="noopener sponsored" style="display:block;margin-bottom:1.25rem;">
     <img src="https://m.media-amazon.com/images/I/91a-P7mBXqL._SL1200_.jpg" alt="Mike's Mighty Good Craft Ramen" style="width:100%;max-width:480px;border-radius:12px;display:block;" onerror="this.src='/images/hero-ramen.jpg'" />
   </a>
   <div style="display:flex;gap:1rem;flex-wrap:wrap;margin-bottom:1rem;">
-    <span style="background:rgba(16,185,129,0.15);border:1px solid rgba(16,185,129,0.3);color:#6ee7b7;padding:0.25rem 0.75rem;border-radius:999px;font-size:0.75rem;font-weight:600;">🧂 630mg sodium per serving</span>
-    <span style="background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);color:#b0b3bb;padding:0.25rem 0.75rem;border-radius:999px;font-size:0.75rem;">Organic</span>
-    <span style="background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);color:#b0b3bb;padding:0.25rem 0.75rem;border-radius:999px;font-size:0.75rem;">Air-Dried Noodles</span>
-    <span style="background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);color:#b0b3bb;padding:0.25rem 0.75rem;border-radius:999px;font-size:0.75rem;">Cup &amp; Pack Format</span>
+    <span style="background:rgba(16,185,129,0.15);border:1px solid rgba(16,185,129,0.3);color:#0f766e;padding:0.25rem 0.75rem;border-radius:999px;font-size:0.75rem;font-weight:600;">🧂 630mg sodium per serving</span>
+    <span style="background:#F5F4F0;border:1px solid rgba(0,0,0,0.08);color:#4A4640;padding:0.25rem 0.75rem;border-radius:999px;font-size:0.75rem;">Organic</span>
+    <span style="background:#F5F4F0;border:1px solid rgba(0,0,0,0.08);color:#4A4640;padding:0.25rem 0.75rem;border-radius:999px;font-size:0.75rem;">Air-Dried Noodles</span>
+    <span style="background:#F5F4F0;border:1px solid rgba(0,0,0,0.08);color:#4A4640;padding:0.25rem 0.75rem;border-radius:999px;font-size:0.75rem;">Cup &amp; Pack Format</span>
   </div>
   <p>Mike's Mighty Good positioned itself from day one as the "craft" alternative to budget instant ramen — and the branding holds up. At <strong>630mg of sodium per serving</strong> and made with organic, non-GMO ingredients, it hits a sweet spot between health-conscious eating and genuine ramen enjoyment.</p>
   <p>What sets Mike's apart is the <strong>air-dried noodle process</strong>. Unlike the fried noodles in most instant ramen (which adds fat and changes the texture), Mike's noodles are dried with air, producing a cleaner ingredient list and a lighter, more authentic noodle texture. The broth options — Pork Tonkotsu, Spicy Beef, Chicken, and Vegetarian Miso — each taste noticeably more developed than comparable price-range competitors.</p>
   <p>Available in both cup and packet format, Mike's is a strong everyday option for someone who wants the ease of instant ramen with ingredient quality they can feel good about. The Spicy Beef and Pork Tonkotsu varieties in particular punch well above their weight class in terms of depth of flavor.</p>
-  <ul style="padding-left:1.25rem;margin:1rem 0;color:#b0b3bb;">
+  <ul style="padding-left:1.25rem;margin:1rem 0;color:#4A4640;">
     <li style="margin-bottom:0.4rem;">✅ Air-dried noodles for better texture and fewer calories</li>
     <li style="margin-bottom:0.4rem;">✅ Solid flavor variety including a proper Tonkotsu</li>
     <li style="margin-bottom:0.4rem;">✅ Available in cups and packets</li>
     <li style="margin-bottom:0.4rem;">⚠️ Slightly pricier than mainstream brands</li>
   </ul>
-  <a href="https://amzn.to/4tOYHFd" target="_blank" rel="noopener sponsored" style="display:inline-block;background:#77567A;color:white;font-weight:600;font-size:0.875rem;padding:0.6rem 1.25rem;border-radius:8px;text-decoration:none;margin-top:0.5rem;">Check Price on Amazon →</a>
+  <a href="https://www.amazon.com/s?k=Mike%27s+Mighty+Good+Craft+Ramen&tag=mindfulmar026-20" target="_blank" rel="noopener sponsored" style="display:inline-block;background:#B57F50;color:white;font-weight:600;font-size:0.875rem;padding:0.6rem 1.25rem;border-radius:8px;text-decoration:none;margin-top:0.5rem;">Check Price on Amazon →</a>
 </div>`,
     outroContent: `<h2>The Verdict: Which Low Sodium Instant Ramen Should You Buy?</h2>
 <p>If we had to pick just one, <strong>Lotus Foods Organic Millet &amp; Brown Rice Ramen</strong> is the best all-around low sodium instant ramen you can buy today. At just 470mg of sodium per serving — paired with organic, gluten-free ingredients and genuinely satisfying flavor — it beats the competition on every metric that matters for health-conscious eaters. It costs a bit more than your average $0.25 packet, but the difference in quality and the savings on sodium make it the clear winner. If sodium count alone is your deciding factor, <strong>Koyo Organic Reduced Sodium</strong> is the single lowest on this list at 390mg.</p>
 <p>For those who want the convenience of a cup, <strong>Dr. McDougall's</strong> is the closest runner-up. And if you're not ready to leave Korean-style noodles behind, <strong>Nongshim Soon Veggie</strong> is the smartest reduction — still half the sodium of regular ramyun with all the chewy noodle satisfaction intact.</p>
-<p>However you like your ramen, there's never been a better time to go lower sodium. These brands prove that eating well and eating deliciously aren't mutually exclusive — even when dinner comes out of a packet.</p>
+<p>However you like your ramen, there's never been a better time to go lower sodium. These brands prove that eating well and eating deliciously aren't mutually exclusive — even when dinner comes out of a packet. For the labeled sodium on ordinary grocery-store packs (and why a "serving" is often half the packet), read <a href="/blog/how-much-sodium-is-in-instant-ramen" style="color:#B57F50;text-decoration:underline;font-weight:600;">how much sodium is in instant ramen</a>. Cooking for blood pressure or blood sugar? See <a href="/blog/best-ramen-for-high-blood-pressure" style="color:#B57F50;text-decoration:underline;font-weight:600;">ramen and high blood pressure</a> and <a href="/blog/best-ramen-for-diabetics" style="color:#B57F50;text-decoration:underline;font-weight:600;">ramen for diabetics</a>.</p>
 
 <h2>Frequently Asked Questions</h2>
 
 <h3 style="font-size:1.1rem;font-weight:700;color:#1E2026;margin:1.5rem 0 0.5rem;">Is there a low sodium ramen?</h3>
-<p>Yes. Brands like Koyo, Lotus Foods, Dr. McDougall's, Mike's Mighty Good, and Nongshim's Soon Veggie line all make instant ramen or noodle-soup cups with 390–860mg of sodium per serving — 50–80% less than a standard 1,500mg+ packet.</p>
+<p>Yes. Koyo, Lotus Foods, Dr. McDougall's, Mike's Mighty Good, and Nongshim Soon Veggie run 390–860mg of sodium per serving. A whole packet of Maruchan chicken ramen is about 1,520mg, because the label's 760mg serving is only half the packet.</p>
 
 <h3 style="font-size:1.1rem;font-weight:700;color:#1E2026;margin:1.5rem 0 0.5rem;">What is the lowest sodium instant ramen?</h3>
 <p>Koyo Organic Reduced Sodium Ramen has the lowest sodium of any widely available instant ramen we tested, at 390mg per serving — about a quarter of the sodium in standard instant ramen brands like Maruchan or Top Ramen.</p>
@@ -4616,7 +4618,7 @@ export const blogPosts: BlogPost[] = [
 <h3 style="font-size:1.1rem;font-weight:700;color:#1E2026;margin:1.5rem 0 0.5rem;">Is low sodium instant ramen actually healthy?</h3>
 <p>It's a meaningful improvement over standard instant ramen, but "low sodium" doesn't automatically mean "health food." These picks still contain refined or semi-refined noodles and processed seasoning bases — the win is specifically on sodium (and, for a few picks, better ingredient quality and non-fried noodles). Adding fresh vegetables, an egg, or lean protein still makes any of these a more complete meal.</p>
 
-<p style="font-size:0.75rem;color:#6b7280;margin-top:2rem;padding-top:1rem;border-top:1px solid rgba(255,255,255,0.06);">This post contains affiliate links. If you purchase through our links, we may earn a small commission at no extra cost to you. We only recommend products we genuinely believe in.</p>`,
+<p style="font-size:0.75rem;color:#6b7280;margin-top:2rem;padding-top:1rem;border-top:1px solid rgba(0,0,0,0.08);">This post contains affiliate links. As an Amazon Associate, we earn from qualifying purchases. If you buy through our links, we may earn a commission at no extra cost to you.</p>`,
     additionalSchema: {
       '@context': 'https://schema.org',
       '@type': 'FAQPage',
@@ -4624,7 +4626,7 @@ export const blogPosts: BlogPost[] = [
         {
           '@type': 'Question',
           name: 'Is there a low sodium ramen?',
-          acceptedAnswer: { '@type': 'Answer', text: "Yes. Brands like Koyo, Lotus Foods, Dr. McDougall's, Mike's Mighty Good, and Nongshim's Soon Veggie line all make instant ramen or noodle-soup cups with 390–860mg of sodium per serving — 50–80% less than a standard 1,500mg+ packet." },
+          acceptedAnswer: { '@type': 'Answer', text: "Yes. Koyo, Lotus Foods, Dr. McDougall's, Mike's Mighty Good, and Nongshim Soon Veggie run 390–860mg of sodium per serving. A whole packet of Maruchan chicken ramen is about 1,520mg, because the label's 760mg serving is only half the packet." },
         },
         {
           '@type': 'Question',
@@ -4640,6 +4642,112 @@ export const blogPosts: BlogPost[] = [
           '@type': 'Question',
           name: 'Is low sodium instant ramen actually healthy?',
           acceptedAnswer: { '@type': 'Answer', text: 'It is a meaningful improvement over standard instant ramen, but low sodium does not automatically mean health food. These picks still contain refined or semi-refined noodles and a processed seasoning base — the win is specifically on sodium, and for some picks, better ingredient quality and non-fried noodles.' },
+        },
+      ],
+    },
+  },
+  {
+    slug: 'how-much-sodium-is-in-instant-ramen',
+    title: 'How Much Sodium Is in Instant Ramen?',
+    h1: 'How Much Sodium Is in Instant Ramen?',
+    description: 'Maruchan chicken ramen is 760mg of sodium per serving, and a serving is half the packet. See published sodium for Cup Noodles, Shin Ramyun, and lower-sodium packs.',
+    date: 'December 9, 2026',
+    lastModified: 'December 9, 2026',
+    readTime: '7 min read',
+    category: 'Buying Guides',
+    headerImage: '/images/hero-ramen.jpg',
+    headerImageAlt: 'A bowl of ramen noodles',
+    author: { name: 'Marcus Rivera', avatar: '/authors/marcus-rivera.svg' },
+    content: `<p><strong>A standard US packet of Maruchan chicken ramen is labeled 760mg of sodium per serving, and that serving is half the noodle block plus half the seasoning packet.</strong> Cook the whole packet the way most people do and you are at about 1,520mg — roughly two-thirds of the 2,300mg daily value the FDA uses on nutrition labels. A cup of Nissin Cup Noodles chicken is a single serving at 1,160mg. Those two numbers, not a vague "ramen is salty," are the useful starting point.</p>
+
+<p>The figures below are copied from the manufacturers' current US labels (checked December 2026). Recipes change. If your package disagrees, trust the package.</p>
+
+<div class="overflow-x-auto">
+<table>
+<thead>
+<tr><th>Product (US label)</th><th>What the label calls a serving</th><th>Sodium per serving</th><th>If you eat the whole pack</th></tr>
+</thead>
+<tbody>
+<tr><td>Maruchan Ramen, Chicken</td><td>½ noodle block + ½ seasoning (43g). 2 servings per 3 oz packet.</td><td>760mg (33% DV)</td><td>About 1,520mg</td></tr>
+<tr><td>Maruchan Less Sodium, Chicken</td><td>Same half-packet serving</td><td>560mg (24% DV)</td><td>About 1,120mg</td></tr>
+<tr><td>Nissin Cup Noodles, Chicken</td><td>1 cup (64g). 1 serving per cup.</td><td>1,160mg (51% DV)</td><td>1,160mg</td></tr>
+<tr><td>Nongshim Shin Ramyun, original bag</td><td>½ bag (60g). 2 servings per bag.</td><td>810mg (35% DV)</td><td>1,620mg</td></tr>
+<tr><td>Nongshim Shin Ramyun, original cup</td><td>1 cup (75g). 1 serving.</td><td>1,200mg (52% DV)</td><td>1,200mg</td></tr>
+</tbody>
+</table>
+</div>
+<p style="font-size:0.85rem;color:#6b7280;">Sources: <a href="https://maruchan.com/products/ramen/chicken-flavor" style="color:#B57F50;">Maruchan chicken</a>, <a href="https://maruchan.com/products/ramen/25-less-sodium-chicken-flavor" style="color:#B57F50;">Maruchan less sodium chicken</a>, <a href="https://www.nissinfoods.com/product/cup-noodles/cup-noodles-chicken/" style="color:#B57F50;">Nissin Cup Noodles chicken</a>, <a href="https://nongshimusa.com/product-detail?pid=1" style="color:#B57F50;">Shin Ramyun bag</a>, and <a href="https://nongshimusa.com/product-detail?pid=45" style="color:#B57F50;">Shin Ramyun cup</a>. Daily value on these labels is 2,300mg of sodium.</p>
+
+<h2>Why the serving size hides the bowl you actually eat</h2>
+<p>Packet ramen sold in the US is often labeled as two servings. The math on the front of the box is the half-packet number. The bowl on the table is usually the whole packet: both halves of the noodle block and the entire seasoning packet, in one pot. Double the labeled sodium and you have the bowl.</p>
+<p>Cups are the opposite. Cup Noodles and the Shin cup are one serving each, so the number on the label is the number in the cup. A 1,160mg cup can look "lower" than a 1,520mg Maruchan packet only because you are comparing a cup to a full packet, not because the broth is lightly seasoned.</p>
+
+<h2>Where the sodium sits</h2>
+<p>On these products the seasoning packet or the soup base is the salty part. The noodle block is not salt-free, but it is not where most of the milligrams are. That is why two practical changes move the number more than switching from chicken flavor to beef flavor inside the same brand:</p>
+<ul>
+<li>Use half the seasoning packet and taste before adding the rest. On a two-serving packet, half the seasoning plus the whole noodle block lands near one labeled serving instead of two.</li>
+<li>Don't drink all of the broth. The sodium you leave in the bowl is sodium you didn't eat. This matters more for a salty cup than for a reduced-sodium pack.</li>
+<li>Add volume that isn't salted: an egg, frozen vegetables, or leftover greens dilute the same seasoning across a bigger bowl.</li>
+</ul>
+<p>Maruchan's own "less sodium" chicken is 560mg per half packet (about 1,120mg for the whole packet). That is a real cut from 760mg / 1,520mg, and it is still far above the packs that are built to be lower sodium.</p>
+
+<h2>What "low sodium" looks like next to these labels</h2>
+<p>A pack under about 600mg for the serving you actually eat is a different category from Maruchan or Cup Noodles. On this site, the lowest labeled option in the ranked roundup is Koyo Organic Reduced Sodium at 390mg per serving, followed by Lotus Foods millet and brown rice ramen at 470mg and Dr. McDougall's ramen cups at 510mg. Those counts, and the tradeoffs in texture and price, are in <a href="/blog/best-low-sodium-instant-ramen" style="color:#B57F50;text-decoration:underline;">the lowest-sodium instant ramen ranking</a>.</p>
+<p>If you want to buy one of those lower-sodium packs:</p>
+<ul>
+<li><a href="https://www.amazon.com/s?k=Koyo+Organic+Reduced+Sodium+Ramen&tag=mindfulmar026-20" target="_blank" rel="noopener sponsored">Koyo Organic Reduced Sodium on Amazon</a> (390mg per serving in our ranking)</li>
+<li><a href="https://www.amazon.com/s?k=Lotus+Foods+Organic+Millet+and+Brown+Rice+Ramen&tag=mindfulmar026-20" target="_blank" rel="noopener sponsored">Lotus Foods millet and brown rice ramen on Amazon</a> (470mg)</li>
+<li><a href="https://www.amazon.com/s?k=Dr+McDougall+Right+Foods+Ramen+Noodle+Soup&tag=mindfulmar026-20" target="_blank" rel="noopener sponsored">Dr. McDougall's ramen noodle soup on Amazon</a> (510mg)</li>
+</ul>
+
+<h2>Restaurant ramen is not on this table</h2>
+<p>A shop bowl does not carry a packaged nutrition label, and sodium depends on the broth, how long it was reduced, and whether you finish it. This page does not guess a milligram number for a restaurant. If you want a bowl cooked for you, start with the <a href="/find" style="color:#B57F50;text-decoration:underline;">ramen directory</a> and ask the shop to go easy on the tare or to serve the broth on the side. For how ramen fits a blood-pressure or blood-sugar plan, see <a href="/blog/best-ramen-for-high-blood-pressure" style="color:#B57F50;text-decoration:underline;">ramen and high blood pressure</a> and <a href="/blog/best-ramen-for-diabetics" style="color:#B57F50;text-decoration:underline;">ramen for diabetics</a>.</p>`,
+    outroContent: `<h2>Frequently Asked Questions</h2>
+
+<h3>How much sodium is in one pack of Maruchan ramen?</h3>
+<p>Maruchan's US chicken ramen label lists 760mg of sodium per serving. The packet contains two servings (half the noodle block and half the seasoning each), so the whole packet is about 1,520mg if you use all of the seasoning.</p>
+
+<h3>How much sodium is in Cup Noodles?</h3>
+<p>Nissin Cup Noodles chicken is labeled 1,160mg of sodium for the whole cup. The cup is one serving, so you do not double it.</p>
+
+<h3>Is Shin Ramyun higher in sodium than Maruchan?</h3>
+<p>On the current US labels, a whole bag of original Shin Ramyun is 1,620mg (810mg per half bag) and a whole Maruchan chicken packet is about 1,520mg. The Shin cup is 1,200mg. They are in the same range. Older writeups that quote 1,790mg per serving are describing a different label than the one Nongshim USA publishes now.</p>
+
+<h3>Does using half the seasoning packet actually help?</h3>
+<p>Yes, for packet ramen. Most of the sodium is in the seasoning. Using half of it on a two-serving packet moves you toward one labeled serving (760mg on Maruchan chicken) instead of the whole-packet total.</p>
+
+<h3>What instant ramen has the lowest sodium?</h3>
+<p>Of the packs compared on this site, Koyo Organic Reduced Sodium is the lowest at 390mg per serving. The full ranking, with taste notes, is on the <a href="/blog/best-low-sodium-instant-ramen">lowest sodium instant ramen</a> page.</p>
+
+<p style="font-size:0.75rem;color:#6b7280;margin-top:2rem;padding-top:1rem;border-top:1px solid rgba(0,0,0,0.08);">Some links on this page are affiliate links. As an Amazon Associate, we earn from qualifying purchases at no extra cost to you. Nutrition figures are from manufacturer labels and can change.</p>`,
+    additionalSchema: {
+      '@context': 'https://schema.org',
+      '@type': 'FAQPage',
+      mainEntity: [
+        {
+          '@type': 'Question',
+          name: 'How much sodium is in one pack of Maruchan ramen?',
+          acceptedAnswer: { '@type': 'Answer', text: "Maruchan's US chicken ramen label lists 760mg of sodium per serving. The packet contains two servings, so the whole packet is about 1,520mg if you use all of the seasoning." },
+        },
+        {
+          '@type': 'Question',
+          name: 'How much sodium is in Cup Noodles?',
+          acceptedAnswer: { '@type': 'Answer', text: 'Nissin Cup Noodles chicken is labeled 1,160mg of sodium for the whole cup. The cup is one serving.' },
+        },
+        {
+          '@type': 'Question',
+          name: 'Is Shin Ramyun higher in sodium than Maruchan?',
+          acceptedAnswer: { '@type': 'Answer', text: 'On current US labels, a whole bag of original Shin Ramyun is 1,620mg and a whole Maruchan chicken packet is about 1,520mg. The Shin cup is 1,200mg.' },
+        },
+        {
+          '@type': 'Question',
+          name: 'Does using half the seasoning packet actually help?',
+          acceptedAnswer: { '@type': 'Answer', text: 'Yes. Most of the sodium is in the seasoning. Using half of it on a two-serving packet moves you toward one labeled serving instead of the whole-packet total.' },
+        },
+        {
+          '@type': 'Question',
+          name: 'What instant ramen has the lowest sodium?',
+          acceptedAnswer: { '@type': 'Answer', text: 'Of the packs compared on this site, Koyo Organic Reduced Sodium is the lowest at 390mg per serving.' },
         },
       ],
     },

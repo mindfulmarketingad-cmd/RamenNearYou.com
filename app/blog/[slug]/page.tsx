@@ -351,6 +351,7 @@ export default async function BlogPostPage({ params }: Props) {
     headline: post.title,
     description: post.description,
     datePublished: post.date,
+    ...(post.lastModified ? { dateModified: post.lastModified } : {}),
     author: {
       '@type': 'Organization',
       name: 'RamenNearYou',
@@ -426,7 +427,7 @@ export default async function BlogPostPage({ params }: Props) {
                 <span className="text-xs font-medium px-2.5 py-1 rounded-full bg-brand/20 text-brand-ink">
                   {post.category}
                 </span>
-                <span className="text-xs text-ink-soft/60">{post.date}</span>
+                <span className="text-xs text-ink-soft/60">{post.lastModified ? `Updated ${post.lastModified}` : post.date}</span>
                 <span className="text-xs text-ink-soft/60">·</span>
                 <span className="text-xs text-ink-soft/60">{post.readTime}</span>
               </div>
