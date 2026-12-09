@@ -46,7 +46,9 @@ export async function GET() {
   // only returns 2+ listing cities, which left those listings out).
   // Thin listings (lib/thin-pages.ts) are built but noindexed, so they're
   // left out.
-  const restaurantPaths = new Set(restaurants.filter((r) => !isThinListing(r)).map((r) => `/${r.citySlug}/${r.stateSlug}/${r.slug}`))
+  // Non-ASCII slugs (e.g. café, 珍宝楼) don't resolve on the static export and serve the
+  // not-found page (soft 404), so keep them out of the sitemap.
+  const restaurantPaths = new Set(restaurants.filter((r) => !isThinListing(r) && /^[\x00-\x7F]+$/.test(r.slug)).map((r) => `/${r.citySlug}/${r.stateSlug}/${r.slug}`))
   const restaurantPages: SitemapEntry[] = [...restaurantPaths].map((p) => ({
     url: `${SITEMAP_BASE_URL}${p}`,
     lastModified: LAST_CONTENT,
