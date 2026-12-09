@@ -128,6 +128,7 @@ export default function Footer() {
             <Link href="/disclaimer" className="hover:text-ink transition-colors">Disclaimer</Link>
             <Link href="/privacy-policy" className="hover:text-ink transition-colors">Privacy</Link>
             <Link href="/terms-of-service" className="hover:text-ink transition-colors">Terms</Link>
+            <Link href="/blog/how-much-sodium-is-in-instant-ramen" className="hover:text-ink transition-colors">Sodium in Instant Ramen</Link>
             <a href="/sitemap.xml" className="hover:text-ink transition-colors">Sitemap</a>
             <a href={SUPPORT_TIP_URL} target="_blank" rel="noopener" className="hover:text-ink transition-colors">Support RamenNearYou</a>
           </div>

@@ -141,13 +141,18 @@ export async function generateMetadata(
   const citySlugTitle = citySlug.split('-').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ')
   const cityName = restaurants[0]?.city ?? CAPITAL_BY_PARAM[cityState]?.city ?? supplements[0]?.city ?? citySlugTitle
 
-  // Listing count drives the Zillow-style title/description ("… - 12 Spots").
+  // Listing count drives the title. The wording matches the queries these
+  // pages actually earn ("ramen near me", "best ramen near me") — the old
+  // "Best Ramen Restaurants In {City}" title ranked in the top 10 and barely
+  // got clicks.
   const count = restaurants.length + supplements.length
-  const baseTitle = `Best Ramen Restaurants In ${cityName}, ${stateName}`
-  const title = count > 0 ? `${baseTitle} - ${count} ${count === 1 ? 'Spot' : 'Spots'}` : baseTitle
+  const spotLabel = count === 1 ? 'Spot' : 'Spots'
+  const title = count > 0
+    ? `Best Ramen Near Me in ${cityName}, ${stateCode} (${count} ${spotLabel})`
+    : `Best Ramen Near Me in ${cityName}, ${stateCode}`
   const description = count > 0
-    ? `Find the best ramen restaurants in ${cityName}, ${stateName} — ${count} ${count === 1 ? 'spot' : 'spots'} with ratings, hours, menus, and directions. Use our filters to find the perfect bowl near you.`
-    : `Find ramen restaurants in ${cityName}, ${stateName}. Browse top-rated spots with ratings, hours, and directions.`
+    ? `Compare ${count} ramen ${count === 1 ? 'restaurant' : 'restaurants'} in ${cityName}, ${stateCode} — ratings, hours, and a map. Filter tonkotsu, miso, shoyu, spicy, and open-now bowls near you.`
+    : `Find ramen near you in ${cityName}, ${stateCode}. Browse spots with ratings, hours, and directions.`
 
   return {
     title,
@@ -321,7 +326,7 @@ export default async function CityFindPage(
       <HomeMapHero
         initialCenter={{ lat, lng }}
         regionBoundary={{ cityName, stateName, citySlug, stateSlug }}
-        pageTitle={`Best Ramen Restaurants In ${cityName}, ${stateName}`}
+        pageTitle={`Best Ramen Near Me in ${cityName}, ${stateCode}`}
         pageDescription={`Find ramen restaurants in ${cityName}, ${stateName}. Enter your ZIP or use your location to sort by distance, then filter by broth type, price, and hours.`}
       />
     </ErrorBoundary>
@@ -348,7 +353,7 @@ export default async function CityFindPage(
             { label: stateName, href: `/${stateSlug}` },
             { label: cityName },
           ]}
-          title={count > 0 ? `${count} Ramen Restaurant${count === 1 ? '' : 's'} in ${cityName}, ${stateCode}` : `Ramen in ${cityName}, ${stateCode}`}
+          title={count > 0 ? `Best Ramen Near Me in ${cityName}, ${stateCode} — ${count} ${count === 1 ? 'Spot' : 'Spots'}` : `Best Ramen Near Me in ${cityName}, ${stateCode}`}
           subtitle={
             count > 0
               ? `Every ramen restaurant we track in ${cityName}, ranked by rating and review volume. Search by name, filter by feature, or switch to the map. Always confirm hours before you go.`
