@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import Link from 'next/link'
 import HomeMapHero from '@/components/home-map-hero'
 import ErrorBoundary from '@/components/error-boundary'
 import Navbar from '@/components/navbar'
@@ -64,6 +65,20 @@ export default async function RamenOpenNowPage() {
         primaryCtaLabel="View details"
         mapSlot={mapSlot}
       />
+
+      <section className="bg-surface border-b border-line/8">
+        <div className="max-w-3xl mx-auto px-4 sm:px-6 py-8">
+          <h2 className="font-serif text-xl font-bold text-ink mb-2">How open now is decided</h2>
+          <p className="text-ink-deep text-sm leading-relaxed">
+            The map compares each listing&apos;s posted hours with the current time in your browser.
+            A shop with no hours on file is not marked open. The{' '}
+            <Link href="/blog/ramen-open-now" className="text-brand-ink font-semibold underline">
+              ramen open now guide
+            </Link>{' '}
+            explains that rule and links to city maps. It does not name who is serving this minute.
+          </p>
+        </div>
+      </section>
 
       <FindPageContent
         currentHref="/find/ramen-open-now"

@@ -5243,6 +5243,83 @@ export const blogPosts: BlogPost[] = [
   },
 ]
 
+blogPosts.push({
+  slug: 'ramen-open-now',
+  title: 'Ramen Open Now Near Me: Check Posted Hours',
+  h1: 'Ramen Open Now Near Me: Check Posted Hours',
+  description: 'Ramen open now means the posted hours cover the current time. No hours on file means the shop is not marked open. This guide does not guess who is serving.',
+  date: 'December 9, 2026',
+  readTime: '6 min read',
+  category: 'Ramen 101',
+  headerImage: '/images/hero-ramen.jpg',
+  headerImageAlt: 'A bowl of ramen noodles',
+  author: { name: 'Marcus Rivera', avatar: '/authors/marcus-rivera.svg' },
+  content: `<p><strong>"Ramen open now" on this site means a restaurant whose posted hours cover the current time.</strong> If a listing has no hours stored, it is not marked open. This page does not say which kitchens are serving right now. That changes by the minute, and plenty of listings have no schedule at all.</p>
+
+<h2>What the open-now filter checks</h2>
+<p>The map reads the hours saved on each listing and compares them with the clock in your browser. A day stored as Closed is closed. Any other day counts as open only during the time ranges written for that day, including a lunch range and a dinner range when the listing has both. A day stored as open 24 hours counts as open. Missing hours, or a blank day, do not count as open.</p>
+<p>That check runs when you use the map. A numbered list printed on a city page can be from the last time the site was built, so it is not a promise of who is open when you read it. Use the Open Now filter on the map, then open the listing and read the hours block before you go.</p>
+
+<h2>Where to look</h2>
+<p>The live filter starts at <a href="/find/ramen-open-now">ramen open now near me</a>. Enter a ZIP code or use your location and the shops that have hours covering the current time sort by distance. These city pages already appear for the same kind of search. On a city map, turn on Open Now after the page loads:</p>
+<ul>
+<li><a href="/find/ramen-open-now-in-knoxville-tn">Ramen open now in Knoxville</a></li>
+<li><a href="/find/ramen-open-now-in-kansas-city-mo">Ramen open now in Kansas City</a></li>
+<li><a href="/find/ramen-open-now-in-butte-mt">Ramen open now in Butte</a></li>
+<li><a href="/find/ramen-open-now-in-renton-wa">Ramen open now in Renton</a></li>
+<li><a href="/find/nashville-tn">Ramen in Nashville</a></li>
+<li><a href="/find/houston-tx">Ramen in Houston</a></li>
+<li><a href="/find/los-angeles-ca">Ramen in Los Angeles</a></li>
+<li><a href="/find/chicago-il">Ramen in Chicago</a></li>
+<li><a href="/find/cincinnati-oh">Ramen in Cincinnati</a></li>
+<li><a href="/find/spokane-wa">Ramen in Spokane</a></li>
+</ul>
+<p>Knoxville, Kansas City, Butte, and Renton each have an open-now page that uses this same hours check. Nashville, Houston, Los Angeles, Chicago, Cincinnati, and Spokane are city maps: open the map and turn on Open Now. On every one of those pages, trust the map and the hours block, not a printed list from the last time the site was built.</p>
+
+<h2>When you are close to the end of a posted range</h2>
+<p>An Open label means the saved range includes the current time. It does not mean the kitchen is still taking a full order. Shops often stop seating before the posted close, and a broth can sell out. If you are near the end of a range, call the phone number on the listing. If the listing has no phone, or no hours, this directory cannot confirm that the door is open.</p>
+
+<h2>What this guide will not do</h2>
+<p>It will not invent a weekly schedule, a holiday exception, or a ranking of who is best to visit right now. The hours on the listing are the hours we have. If they are blank, treat the shop as unknown until you confirm it yourself.</p>
+
+<h2>Questions about ramen open now</h2>
+<h3>What ramen is open now near me?</h3>
+<p>Use the map at <a href="/find/ramen-open-now">ramen open now near me</a>, set your location, and read the hours on the listing you pick. This article does not keep a live list of open kitchens.</p>
+<h3>How do I know if a ramen restaurant is open now?</h3>
+<p>Compare the current time with the hours stored on its listing. The map does that for you. A listing with no hours is not marked open.</p>
+<h3>Why is a shop missing from the open-now results?</h3>
+<p>Either the posted hours do not cover the current time, the day is stored as Closed, or the listing has no hours. Missing hours are unknown, not open.</p>
+<h3>Are the hours guaranteed?</h3>
+<p>No. The filter uses the hours saved on the listing. Kitchens can close early, sell out, or change a schedule for a holiday. Call ahead when the trip is long or you are close to the end of a range.</p>`,
+  outroContent: `<p>The map, not this article, is the check. Start at <a href="/find/ramen-open-now">ramen open now near me</a> and confirm the hours on the listing before you leave.</p>`,
+  additionalSchema: {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: [
+      {
+        '@type': 'Question',
+        name: 'What ramen is open now near me?',
+        acceptedAnswer: { '@type': 'Answer', text: 'Use the map at ramen open now near me, set your location, and read the hours on the listing you pick. This article does not keep a live list of open kitchens.' },
+      },
+      {
+        '@type': 'Question',
+        name: 'How do I know if a ramen restaurant is open now?',
+        acceptedAnswer: { '@type': 'Answer', text: 'Compare the current time with the hours stored on its listing. The map does that comparison. A listing with no hours is not marked open.' },
+      },
+      {
+        '@type': 'Question',
+        name: 'Why is a shop missing from the open-now results?',
+        acceptedAnswer: { '@type': 'Answer', text: 'Either the posted hours do not cover the current time, the day is stored as Closed, or the listing has no hours. Missing hours are unknown, not open.' },
+      },
+      {
+        '@type': 'Question',
+        name: 'Are the hours guaranteed?',
+        acceptedAnswer: { '@type': 'Answer', text: 'No. The filter uses the hours saved on the listing. Kitchens can close early, sell out, or change a schedule for a holiday. Call ahead when the trip is long or you are close to the end of a range.' },
+      },
+    ],
+  },
+})
+
 const veganAtlantaTop10: RestaurantCard[] = [
   {
     rank: 1,
@@ -6080,107 +6157,71 @@ blogPosts.push({
 
 blogPosts.push({
   slug: 'best-ramen-for-diabetics',
-  title: 'Is Ramen Good for Diabetics? Best Ramen for Diabetics Guide',
-  description: "Is ramen good for diabetics? Can diabetics eat ramen noodles? Yes, in moderation — the best ramen for diabetics is a low-sodium, broth-based bowl with extra protein, vegetables, and reduced noodles. Here's exactly what to order and what to avoid.",
+  title: 'Can Diabetics Eat Ramen Noodles?',
+  h1: 'Can Diabetics Eat Ramen Noodles?',
+  description: 'Can diabetics eat ramen noodles? Yes, with a smaller portion plus protein and vegetables. They are refined wheat, not a banned food. Not medical advice.',
   date: 'May 21, 2026',
+  lastModified: 'December 9, 2026',
   readTime: '6 min read',
   category: 'Health & Nutrition',
   headerImage: '/images/hero-ramen.jpg',
+  headerImageAlt: 'A bowl of ramen noodles',
   author: { name: 'Maya Chen', avatar: '/authors/maya-chen.svg' },
-  content: `<p><strong>Yes, ramen can be good for diabetics when it's ordered the right way — and no, a standard restaurant or instant bowl usually isn't that bowl by default.</strong> The best ramen for diabetics is a clear, broth-based bowl — a shio (salt), shoyu (soy), or miso ramen — built with extra protein and vegetables, fewer noodles, and as little added sodium as possible. Skip the deep-fried instant noodles and the rich, fatty tonkotsu pork-bone broths when you can. Look instead for chicken paitan, dashi-based shoyu, or vegetable miso bowls that you can customize: half noodles, a soft-boiled egg, extra greens, and lean protein like grilled chicken or tofu. That combination flattens the blood sugar curve and keeps the meal within reasonable carbohydrate and sodium limits.</p>
+  content: `<p><strong>Yes. Diabetics can eat ramen noodles.</strong> The noodles are refined wheat, in the same category as other white-flour noodles, so the practical move is a smaller noodle portion plus protein and vegetables. Are ramen noodles bad for diabetics? They are not a separate banned food. A restaurant bowl does not carry a nutrition label on this site, so this page does not quote a carbohydrate or sodium number for one. This is general information, not medical advice.</p>
 
-<p>We've spent a lot of time cooking ramen at home for friends and family members managing type 2 diabetes, and we brought together everything we've learned into one practical guide.</p>
+<h2>Can diabetics eat ramen noodles?</h2>
+<p>Yes. The useful change is the bowl, not a ban on the dish. Ask for fewer noodles. Add protein the shop already serves, such as an egg, tofu, chicken, or pork. Add vegetables the shop already has. Whether that pattern fits a specific plan, medication, or glucose target is a question for a clinician or registered dietitian.</p>
 
-<h2>Is Ramen Good for Diabetics?</h2>
-<p>In moderation and ordered thoughtfully, yes. Ramen is not automatically off-limits for someone managing diabetes — the soup format itself (broth first, then noodles) can actually help slow eating pace and improve satiety, both of which support better post-meal blood sugar response. The catch is that a default bowl leans heavily on two things that matter for diabetes management: refined wheat noodles (a fast-digesting carbohydrate) and sodium, which is often 1,500–2,500 mg in a single restaurant bowl. Neither of those is disqualifying on its own — they're just the two levers worth adjusting. Order a clear broth style, ask for half noodles, add protein and vegetables, and ramen fits comfortably into a diabetes-friendly diet the same way a well-built stir-fry or grain bowl would.</p>
+<h2>Are ramen noodles bad for diabetics?</h2>
+<p>The noodles are refined wheat. That is the same kind of portion decision as white bread, white rice, or a plate of regular pasta. This site does not publish a glycemic index for ramen, because there is no lab number here to cite, and shops do not all use the same noodle weight.</p>
+<p>Packaged ramen is the case where a label exists. On the current US Maruchan chicken label, one serving is half the packet and 760mg of sodium. Cooking the whole packet with all of the seasoning is about 1,520mg. Those figures, plus the Cup Noodles and Shin Ramyun labels, are on <a href="/blog/how-much-sodium-is-in-instant-ramen">how much sodium is in instant ramen</a>. A restaurant bowl is not on that table.</p>
 
-<h2>Why standard ramen is a problem for diabetics</h2>
-<p>A typical bowl of ramen has two diabetes-relevant issues. First, the noodles themselves are refined wheat flour — a fast-digesting carbohydrate that can push blood sugar up quickly, especially in a 60–80 gram serving. Second, the sodium load (often 1,500–2,500 mg in a single bowl) is significant for anyone managing hypertension alongside diabetes, which is a very common combination.</p>
+<h2>Is ramen ok for diabetics?</h2>
+<p>A bowl can fit when the noodles are not the entire meal. Instant ramen with the full seasoning packet is the version that has a published sodium number, and it is the version to be more careful with when sodium is also a concern. Shio and shoyu are clearer broth styles than a rich tonkotsu. That is a description of the style, not a medical ranking and not a milligram claim about a restaurant.</p>
 
-<p>The good news: ramen is endlessly customizable, and most ramen restaurants will happily accommodate modifications if you ask.</p>
+<h2>A practical way to build the bowl</h2>
+<ul>
+<li>Ask for a smaller noodle portion.</li>
+<li>Add protein and vegetables the restaurant already offers.</li>
+<li>If sodium is a concern, leave broth in the bowl. On a packaged packet, most of the labeled sodium is in the seasoning. A restaurant bowl has no matching label here, so unfinished broth is a habit, not a calculated milligram cut.</li>
+<li>Do not invent a carbohydrate count from a menu that does not list one. If the shop cannot tell you the noodle weight, the portion you can see is the information you actually have.</li>
+</ul>
+<p>Packaged options with lower published sodium are in <a href="/blog/best-low-sodium-instant-ramen">the low-sodium instant ramen ranking</a>. For the noodle ingredients, see <a href="/blog/what-are-ramen-noodles-made-of">what ramen noodles are made of</a>. For a comparison that stays with packaged and general differences, see <a href="/blog/is-ramen-healthier-than-pasta">is ramen healthier than pasta</a>.</p>
 
-<h2>The Best Ramen Noodles for Diabetics, Ranked</h2>
-<p><strong>1. Miso ramen.</strong> Fermented soybean paste broth offers some protein, the bold flavor means you can get away with less added salt at the table, and miso has been associated with modest blood-sugar benefits in some studies. Ask for extra vegetables and a soft-boiled egg.</p>
-
-<p><strong>2. Shio (salt) ramen.</strong> The lightest, clearest broth in the ramen family. Lower fat content than tonkotsu, easier to portion-control. A great base for adding extra protein and greens.</p>
-
-<p><strong>3. Chicken shoyu or paitan.</strong> Chicken-based broths are leaner than pork. Shoyu adds soy-sauce depth without the heavy creaminess of tonkotsu.</p>
-
-<p><strong>4. Vegetable or vegan ramen.</strong> When done right (mushroom dashi, miso base), vegan ramen is often the lowest-calorie, lowest-saturated-fat option on a menu and lets you load up on plant fiber.</p>
-
-<h2>How we order ramen for blood-sugar control</h2>
-<p>We follow five rules every time. <strong>One:</strong> ask for half noodles, and supplement with extra bok choy, mushrooms, or bean sprouts to fill the bowl. <strong>Two:</strong> always add a soft-boiled egg (ajitama) for protein and fat that slows glucose absorption. <strong>Three:</strong> add lean protein — chicken, tofu, or a small portion of chashu. <strong>Four:</strong> drink only half the broth to cut sodium roughly in half. <strong>Five:</strong> eat the protein and vegetables first, noodles last — eating order has been shown in clinical studies to reduce post-meal blood sugar spikes.</p>
-
-<h2>What to avoid</h2>
-<p>Instant ramen with the full seasoning packet is the worst option for diabetics — refined carbs, deep-fried noodles, and a full day's sodium in one meal. Tonkotsu bowls with extra chashu, extra fat, and corn are the second-worst — that combination delivers a heavy load of saturated fat plus fast carbs. Tsukemen (dipping ramen) usually involves more concentrated dipping broth and a larger noodle portion, so it's also worth approaching cautiously.</p>
-
-<p>None of this means a person with diabetes can't enjoy ramen. We've watched friends keep their A1C in target ranges while eating ramen weekly — they just learned to order it the right way. Use the five rules above, choose miso or shio over tonkotsu, and ramen becomes a balanced meal instead of a blood-sugar problem.</p>
-
-<h2>Noodle alternatives that lower the glycemic impact</h2>
-<p>Most ramen restaurants use wheat noodles, which are high on the glycemic index. But there are options. Some shops now offer konjac noodles (shirataki) as a substitute — these are made from glucomannan fiber, contain almost zero net carbs, and have been shown in multiple clinical studies to blunt post-meal blood sugar spikes. If the restaurant you're visiting doesn't carry them, you can bring your own shirataki packets and ask the kitchen to swap them in (politely — most accommodate this). At home, you have full control: rice noodles are moderately lower GI than wheat, and zucchini noodles or shirataki work surprisingly well in a flavorful broth where the noodle itself is a vehicle, not the star.</p>
-
-<p>Whole-grain or high-protein noodles are the middle path — they exist in some specialty ramen shops and in the dry-goods aisle at Japanese grocery stores. Higher fiber content slows digestion and lowers the glycemic hit compared to standard white wheat ramen noodles. If you're cooking at home and want to reduce the carbohydrate load, this is worth experimenting with before trying shirataki, which has a different texture that not everyone enjoys.</p>
-
-<h2>Managing sodium: the overlooked piece of the diabetics-and-ramen puzzle</h2>
-<p>Type 2 diabetes and hypertension (high blood pressure) co-occur in a large proportion of patients — studies put the overlap at between 40% and 75% depending on population. If you're managing both conditions, sodium is as important as carbohydrates when you're planning your ramen meal. A standard restaurant ramen bowl can contain 1,500–2,500 mg of sodium, which is the full daily target (or over it) for someone on a sodium-restricted diet.</p>
-
-<p>The single most effective sodium reduction strategy: don't finish the broth. Drink a quarter to half of it, enjoy the flavor, and leave the rest. The noodles and toppings themselves are not as sodium-heavy as the broth — most of the bowl's sodium lives in the soup. Asking for lighter tare (the seasoning concentrate) is a second option at shops that prepare bowls to order; many will accommodate. Miso ramen's broth tends to be saltier than shio, but miso's fermented compounds have been associated with cardiovascular benefits in epidemiological studies, so the tradeoff isn't straightforward — let your own targets guide you.</p>
-
-<h2>Carbohydrate breakdown: what's actually in a ramen bowl</h2>
-<p>Understanding what you're eating makes the meal easier to manage. A standard ramen bowl typically contains: wheat noodles (60–80g dry weight, roughly 45–60g net carbs when cooked), broth (minimal carbs, high sodium), chashu pork belly (0–3g carbs, mainly fat and protein), soft-boiled egg (less than 1g carbs), and vegetables such as bok choy, bean sprouts, and mushrooms (2–5g combined). The noodles are overwhelmingly the dominant carbohydrate source. Requesting half noodles reduces the carb load by roughly 25–30g, which is meaningful — equivalent to skipping a slice of bread.</p>
-
-<p>If you're tracking carbohydrates for insulin dosing or other medical reasons, a half-noodle bowl with a full complement of vegetables and protein lands approximately 25–35g net carbs depending on the shop and bowl style. A full noodle bowl can run 55–65g net carbs or more. These are estimates — different shops use different noodle weights — but they give you a working range for planning.</p>
-
-<h2>Our weekly ramen habit as diabetics (or cooking for diabetics)</h2>
-<p>We've cooked ramen weekly for a family member managing type 2 diabetes for over two years, and we've developed a rhythm that works. Monday prep: boil and marinate eggs, portion out protein (usually grilled chicken breast or firm tofu). Wednesday or Thursday bowl night: shio or miso broth from scratch or a quality low-sodium packet base, half portion of fresh ramen noodles or shirataki, two marinated eggs, lots of greens, grilled protein. Blood sugar readings after this meal run consistently lower than after an equivalent pasta dinner because of the soup format — drinking the liquid before and during the meal aids satiety and slows eating pace, which itself has been linked to better post-meal glucose response.</p>
-
-<p>Ramen is not off the table for diabetics. It requires some attention to ordering, some willingness to ask for modifications, and some awareness of what's in the bowl — but the same is true of most restaurant meals. Eat it smart, enjoy it fully.</p>
-
-<h2>Frequently Asked Questions</h2>
-
-<h3 style="font-size:1.1rem;font-weight:700;color:#1E2026;margin:1.5rem 0 0.5rem;">Can diabetics eat ramen?</h3>
-<p>Yes. Diabetics can eat ramen as part of a balanced diet, especially when it's a broth-based style like shio, shoyu, or miso rather than fried instant noodles or a heavy tonkotsu bowl. The key adjustments are ordering half noodles, adding lean protein and vegetables, and going easy on the broth to manage sodium — the same modifications covered throughout this guide.</p>
-
-<h3 style="font-size:1.1rem;font-weight:700;color:#1E2026;margin:1.5rem 0 0.5rem;">Is ramen ok for diabetics?</h3>
-<p>Ramen is generally okay for diabetics in moderation, provided it's not eaten as a full-noodle, high-sodium instant bowl every day. A single well-built restaurant bowl — reduced noodles, extra vegetables, added protein — fits reasonably within most diabetes meal plans. As with any carbohydrate-containing meal, portion and frequency matter more than avoiding the dish entirely.</p>
-
-<h3 style="font-size:1.1rem;font-weight:700;color:#1E2026;margin:1.5rem 0 0.5rem;">Are ramen noodles good for diabetics?</h3>
-<p>Ramen noodles themselves are a refined wheat carbohydrate, so they're not a "good" food for blood sugar in large portions, but they're not uniquely bad either — they behave like most white-flour noodles or bread. Ordering a half portion, choosing whole-grain or konjac (shirataki) noodles where available, and pairing them with protein and vegetables meaningfully reduces their blood-sugar impact.</p>
-
-<h3 style="font-size:1.1rem;font-weight:700;color:#1E2026;margin:1.5rem 0 0.5rem;">What is the best ramen for a diabetic to order?</h3>
-<p>A shio or shoyu chicken broth with half noodles, a soft-boiled egg, extra greens, and grilled chicken or tofu is the best all-around choice — light, lower in fat than tonkotsu, and easy to portion-control. Miso is a solid second choice for its flavor depth, though its broth tends to run saltier.</p>
-
-<p>For more on how ramen compares nutritionally to other carbs, see our guides on <a href="/blog/is-ramen-healthier-than-pasta" style="color:#B57F50;text-decoration:underline;font-weight:600;">whether ramen is healthier than pasta</a>, <a href="/blog/what-are-the-healthiest-noodles-you-can-eat" style="color:#B57F50;text-decoration:underline;font-weight:600;">the healthiest noodles you can eat</a>, and <a href="/blog/what-are-ramen-noodles-made-of" style="color:#B57F50;text-decoration:underline;font-weight:600;">what ramen noodles are actually made of</a>. Cooking at home? Our <a href="/blog/best-low-sodium-instant-ramen" style="color:#B57F50;text-decoration:underline;font-weight:600;">5 best low sodium instant ramen picks</a> can cut a bowl's sodium by half or more before you even start customizing it.</p>
-
-<p><em>This is general information, not medical advice. Talk to your doctor or a registered dietitian about how ramen fits in your individual diabetes management plan.</em></p>`,
+<h2>Questions people ask</h2>
+<h3>Can diabetics eat ramen noodles?</h3>
+<p>Yes. Keep the noodle portion smaller and add protein and vegetables. That is general information, not a meal plan.</p>
+<h3>Are ramen noodles bad for diabetics?</h3>
+<p>They are refined wheat, like other white-flour noodles. The portion is what you can change. This page does not assign them a glycemic index.</p>
+<h3>Is ramen ok for diabetics?</h3>
+<p>It can be, when it is not a full instant packet with the entire seasoning, day after day. One restaurant bowl with fewer noodles, plus protein and vegetables, is the pattern this guide describes. It is not medical advice.</p>
+<h3>What should someone watching blood sugar ask for?</h3>
+<p>Fewer noodles, more of the protein and vegetables the shop already serves, and broth left in the bowl if sodium also matters. Shio or shoyu is a lighter style than tonkotsu. There is no restaurant nutrition label behind that suggestion.</p>
+<p><em>This is general information, not medical advice. Talk with a doctor or registered dietitian about how ramen fits a diabetes plan.</em></p>`,
+  outroContent: `<p>Looking for a shop rather than a packet? Start with the <a href="/find">ramen directory</a> and read the hours and address on the listing. For the labeled sodium on grocery-store packs, use <a href="/blog/how-much-sodium-is-in-instant-ramen">how much sodium is in instant ramen</a>.</p>`,
   additionalSchema: {
     '@context': 'https://schema.org',
     '@type': 'FAQPage',
     mainEntity: [
       {
         '@type': 'Question',
-        name: 'Can diabetics eat ramen?',
-        acceptedAnswer: { '@type': 'Answer', text: 'Yes. Diabetics can eat ramen as part of a balanced diet, especially when it is a broth-based style like shio, shoyu, or miso rather than fried instant noodles or a heavy tonkotsu bowl. The key adjustments are ordering half noodles, adding lean protein and vegetables, and going easy on the broth to manage sodium.' },
+        name: 'Can diabetics eat ramen noodles?',
+        acceptedAnswer: { '@type': 'Answer', text: 'Yes. Keep the noodle portion smaller and add protein and vegetables. That is general information, not a meal plan.' },
+      },
+      {
+        '@type': 'Question',
+        name: 'Are ramen noodles bad for diabetics?',
+        acceptedAnswer: { '@type': 'Answer', text: 'They are refined wheat, like other white-flour noodles. The portion is what you can change. This page does not assign them a glycemic index.' },
       },
       {
         '@type': 'Question',
         name: 'Is ramen ok for diabetics?',
-        acceptedAnswer: { '@type': 'Answer', text: 'Ramen is generally okay for diabetics in moderation, provided it is not eaten as a full-noodle, high-sodium instant bowl every day. A single well-built restaurant bowl with reduced noodles, extra vegetables, and added protein fits reasonably within most diabetes meal plans.' },
+        acceptedAnswer: { '@type': 'Answer', text: 'It can be, when it is not a full instant packet with the entire seasoning, day after day. One restaurant bowl with fewer noodles, plus protein and vegetables, is the pattern described here. It is not medical advice.' },
       },
       {
         '@type': 'Question',
-        name: 'Are ramen noodles good for diabetics?',
-        acceptedAnswer: { '@type': 'Answer', text: 'Ramen noodles are a refined wheat carbohydrate, so they are not uniquely good for blood sugar, but they are not uniquely bad either — they behave like most white-flour noodles or bread. Ordering a half portion and pairing them with protein and vegetables meaningfully reduces their blood-sugar impact.' },
-      },
-      {
-        '@type': 'Question',
-        name: 'What is the best ramen for a diabetic to order?',
-        acceptedAnswer: { '@type': 'Answer', text: 'A shio or shoyu chicken broth with half noodles, a soft-boiled egg, extra greens, and grilled chicken or tofu is the best all-around choice — light, lower in fat than tonkotsu, and easy to portion-control.' },
-      },
-      {
-        '@type': 'Question',
-        name: 'Is ramen good for diabetics?',
-        acceptedAnswer: { '@type': 'Answer', text: 'Ramen can be good for diabetics when ordered thoughtfully: a clear broth style, half noodles, added protein and vegetables, and moderate sodium. A default full-noodle, high-sodium bowl eaten frequently is the version worth avoiding, not ramen as a category.' },
+        name: 'What should someone watching blood sugar ask for?',
+        acceptedAnswer: { '@type': 'Answer', text: 'Fewer noodles, more of the protein and vegetables the shop already serves, and broth left in the bowl if sodium also matters. Shio or shoyu is a lighter style than tonkotsu. There is no restaurant nutrition label behind that suggestion.' },
       },
     ],
   },

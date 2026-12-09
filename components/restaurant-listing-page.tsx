@@ -20,6 +20,7 @@ import { jsonLdString } from '@/lib/json-ld'
 import { getRelatedGroups, getNearbyCityLinks } from '@/lib/related-listings'
 import type { Restaurant } from '@/lib/restaurants'
 import { ownerClaimHref } from '@/lib/owner-links'
+import { brandListingFor } from '@/lib/brand-listings'
 
 const DAY_ORDER = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
 const DOW = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
@@ -132,6 +133,7 @@ interface Props {
 export default function RestaurantListingPage({ r, city, state, nearby, isVerified = false, isFeatured = false, monthlyViews = null }: Props) {
   const url = `https://www.ramennearyou.com/${city}/${state}/${r.slug}`
   const category = (r.subtypes?.split(',')[0] ?? 'Ramen restaurant').trim()
+  const brandTitle = brandListingFor(r.citySlug, r.stateSlug, r.slug)?.title
   const menuUrl = r.menuLink?.trim() ?? ''
   const orderUrl = firstUrl(r.orderLinks)
   const directionsUrl = r.googleMapsLink
@@ -251,6 +253,12 @@ export default function RestaurantListingPage({ r, city, state, nearby, isVerifi
               <div className="flex items-center gap-2 flex-wrap">
                 <h1 className="font-serif text-2xl font-bold text-ink leading-tight">{r.name}</h1>
                 <LiveListingPerks slug={r.slug} bakedVerified={isVerified} bakedFeatured={isFeatured} />
+                {brandTitle && (
+                  <p className="w-full text-sm font-medium text-ink">{brandTitle}</p>
+                )}
+                {brandTitle && !(r.hours && Object.keys(r.hours).length > 0) && (
+                  <p className="w-full text-sm text-ink-soft">Weekly hours are not stored on this listing.</p>
+                )}
               </div>
               {(r.rating || r.reviewCount > 0) && (
                 <div className="flex items-center gap-2 mt-1.5 flex-wrap">
