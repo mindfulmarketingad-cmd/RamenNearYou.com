@@ -6,7 +6,6 @@ import type { Restaurant } from './restaurants'
 import type { PlacesRestaurant } from './places-supplements'
 import type { PhoRestaurant } from './pho'
 import type { ListicleItem, ListicleTag } from '@/components/pseo-listicle'
-import { getOpenStatus, getTodayHoursLabel } from './hours'
 import { FEATURE_META, FEATURE_AMENITY_FIELD } from './ramen-taxonomy'
 import { STATE_CODE_TO_SLUG } from './state-lookups'
 import { getReviewSlug, hasReviewPage } from './reviews'
@@ -113,7 +112,6 @@ export function restaurantsToListicleItems(
   opts: { verifiedSlugs?: Set<string>; featuredSlugs?: Set<string> } = {},
 ): ListicleItem[] {
   return restaurants.map((r, i) => {
-    const status = getOpenStatus(r.hours)
     const directionsUrl = r.googleMapsLink || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${r.name} ${r.city} ${r.stateCode}`)}`
     const listingPath = `/${r.citySlug}/${r.stateSlug}/${r.slug}`
     const reviewPath = `/reviews/${getReviewSlug(r)}`
@@ -135,8 +133,10 @@ export function restaurantsToListicleItems(
       directionsUrl,
       phone: r.phone || null,
       website: r.website || null,
-      hoursLabel: r.hours ? (status?.status === 'closed' ? `Closed — ${getTodayHoursLabel(r.hours)}` : `Open today: ${getTodayHoursLabel(r.hours)}`) : 'Hours not listed — confirm directly before you go.',
-      hoursOpen: status?.status === 'open' || status?.status === 'closing-soon',
+      // Pages are built once per deploy, so a "Closed now" / "Open today" worked
+      // out at build time goes stale within hours. Say only whether hours exist.
+      hoursLabel: r.hours ? 'Hours on listing' : 'Hours not listed — confirm directly before you go.',
+      hoursOpen: null,
       description: oneLinerDescription(r, i),
       tags: tagsFromAmenities(r),
       lat: r.latitude,
@@ -168,8 +168,8 @@ export function placesToListicleItems(
       directionsUrl,
       phone: null,
       website: null,
-      hoursLabel: r.openNow == null ? 'Hours not listed — confirm directly before you go.' : r.openNow ? 'Open now' : 'Closed now',
-      hoursOpen: r.openNow ?? null,
+      hoursLabel: 'Confirm hours before you go.',
+      hoursOpen: null,
       description: i === 0
         ? `${r.name}, in ${r.city}, is our top pick${r.rating ? ` — rated ${r.rating.toFixed(1)} out of 5` : ''}.`
         : `${r.name}, in ${r.city}, is next up${r.rating ? `, rated ${r.rating.toFixed(1)} out of 5` : ''}.`,
@@ -184,7 +184,6 @@ export function placesToListicleItems(
 
 export function phoToListicleItems(listings: PhoRestaurant[]): ListicleItem[] {
   return listings.map((p, i) => {
-    const status = getOpenStatus(p.hours)
     const stateSlug = STATE_CODE_TO_SLUG[p.stateCode] ?? p.stateCode.toLowerCase()
     const directionsUrl = p.googleMapsLink || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${p.name} ${p.city} ${p.stateCode}`)}`
     const partnerPath = `/partners/${p.slug}`
@@ -202,8 +201,8 @@ export function phoToListicleItems(listings: PhoRestaurant[]): ListicleItem[] {
       directionsUrl,
       phone: p.phone || null,
       website: p.website || null,
-      hoursLabel: p.hours ? (status?.status === 'closed' ? `Closed — ${getTodayHoursLabel(p.hours)}` : `Open today: ${getTodayHoursLabel(p.hours)}`) : 'Hours not listed — confirm directly before you go.',
-      hoursOpen: status?.status === 'open' || status?.status === 'closing-soon',
+      hoursLabel: p.hours ? 'Hours on listing' : 'Hours not listed — confirm directly before you go.',
+      hoursOpen: null,
       description: p.description && p.description.trim().length > 20
         ? p.description.trim()
         : i === 0

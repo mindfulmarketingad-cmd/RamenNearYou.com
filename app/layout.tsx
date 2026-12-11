@@ -64,7 +64,7 @@ export default function RootLayout({
     /* suppressHydrationWarning: next-themes writes the theme class onto
        <html> from an inline script before React hydrates, so server and client
        markup legitimately differ on this one element. */
-    <html lang="en" suppressHydrationWarning className={`${playfair.variable} ${dmSans.variable} bg-surface`}>
+    <html lang="en-US" suppressHydrationWarning className={`${playfair.variable} ${dmSans.variable} bg-surface`}>
       <head>
         {/* Google Consent Mode defaults.
 

@@ -68,7 +68,7 @@ export type ListicleItem = {
   featured?: boolean
 }
 
-type SortKey = 'rating' | 'reviews' | 'name' | 'distance'
+type SortKey = 'best' | 'rating' | 'reviews' | 'name' | 'distance'
 
 function distanceMiles(aLat: number, aLng: number, bLat: number, bLng: number): number {
   const R = 3958.8
@@ -224,6 +224,8 @@ export default function PseoListicle({
       }
       if (sort === 'reviews') return (b.reviewCount ?? 0) - (a.reviewCount ?? 0)
       if (sort === 'name') return a.name.localeCompare(b.name)
+      // 'best': keep the server's order (ramen shops first, review-weighted).
+      if (sort === 'best') return 0
       return (b.rating ?? 0) - (a.rating ?? 0) || (b.reviewCount ?? 0) - (a.reviewCount ?? 0)
     })
     // Paid placements stay on top of the default ranking (labelled "Featured"

@@ -15,6 +15,7 @@ import type { Restaurant } from '@/lib/restaurants'
 import type { SupplementListing } from '@/lib/places-supplements'
 import { CAPITAL_BY_PARAM } from '@/lib/capital-cities'
 import { getCities, getRestaurantsByCity } from '@/lib/restaurants'
+import { compareForRamen } from '@/lib/ramen-relevance'
 import { getSupplementListings, getSupplementCitiesByState } from '@/lib/places-supplements'
 import { STATE_CODE_TO_SLUG, STATE_CODE_TO_NAME } from '@/lib/state-lookups'
 import { MAJOR_CITIES_PARAMS } from '@/lib/major-cities-list'
@@ -237,7 +238,7 @@ export default async function CityFindPage(
   // Per-city facts so the editorial copy below is unique to each city rather
   // than boilerplate: the top-rated spot by name, and a price/known-for hint.
   const ranked = [...(dbRestaurants.length > 0 ? dbRestaurants : placesResults)]
-    .sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0) || ((b.reviewCount ?? 0) - (a.reviewCount ?? 0)))
+    .sort(compareForRamen)
   const topSpot = ranked[0] as (typeof ranked[number] & { rating?: number | null; reviewCount?: number }) | undefined
   const topName = topSpot?.name ?? ''
   const topRating = topSpot?.rating ?? null
@@ -356,7 +357,7 @@ export default async function CityFindPage(
           title={count > 0 ? `Best Ramen Near Me in ${cityName}, ${stateCode} — ${count} ${count === 1 ? 'Spot' : 'Spots'}` : `Best Ramen Near Me in ${cityName}, ${stateCode}`}
           subtitle={
             count > 0
-              ? `Every ramen restaurant we track in ${cityName}, ranked by rating and review volume. Search by name, filter by feature, or switch to the map. Always confirm hours before you go.`
+              ? `Every ramen restaurant we track in ${cityName}, ramen shops first, then ranked by rating and review volume. Search by name, filter by feature, or switch to the map. Always confirm hours before you go.`
               : `We don't have ramen listings for ${cityName} yet — switch to the map to find the nearest ramen restaurants.`
           }
           items={listicleItems}
@@ -368,6 +369,13 @@ export default async function CityFindPage(
           guideCityLabel={`${cityName}, ${stateCode}`}
           guideCitySlug={`${citySlug}-${stateCode.toLowerCase()}`}
           placementPin="city"
+          initialSort="best"
+          sortOptions={[
+            { value: 'best', label: 'Best match' },
+            { value: 'rating', label: 'Top rated' },
+            { value: 'reviews', label: 'Most reviewed' },
+            { value: 'name', label: 'Name (A–Z)' },
+          ]}
           mapSlot={mapSlot}
         />
 
@@ -385,7 +393,7 @@ export default async function CityFindPage(
             </h2>
             <p className="text-ink-soft text-sm leading-relaxed mb-4">
               {count > 0
-                ? `This page lists ${count} ramen ${count === 1 ? 'restaurant' : 'restaurants'} RamenNearYou tracks in ${cityName}, ${stateCode}. The list is ranked by the public Google rating and review count stored with each listing. Switch to the map or use “Show distance from me” to sort by where you are.`
+                ? `This page lists ${count} ramen ${count === 1 ? 'restaurant' : 'restaurants'} RamenNearYou tracks in ${cityName}, ${stateCode}. Ramen shops are listed first, then noodle and Japanese spots, each ranked by public Google rating weighted by review count. Switch to the map or use “Show distance from me” to sort by where you are.`
                 : `${cityName} does not have ramen listings in this directory yet. The map can still show the nearest restaurants around it.`}
               {withHours > 0 ? ` ${withHours} of these listings include posted hours.` : ''}
               {deliveryCount > 0 ? ` ${deliveryCount} ${deliveryCount === 1 ? 'is' : 'are'} flagged for delivery.` : ''}

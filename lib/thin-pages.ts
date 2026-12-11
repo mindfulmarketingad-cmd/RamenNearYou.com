@@ -12,18 +12,24 @@
 //     restaurants, or the modifier applies no filter at all (e.g.
 //     ramen-spots-near-me-in-*, ramen-shop-in-*), so the page lists exactly
 //     the same restaurants as /find/{city}-{st} — a near-duplicate.
+//   - /find/{modifier}-{city}-{st}: every modifier x city page (Dec 2026).
+//     ~2,300 of them re-target the same "ramen near me" searches as the city
+//     page, which reads to Google as scaled near-duplicate content. Only the
+//     ones that earned real clicks stay indexable.
 //   - Dataset listings (/{city}/{state}/{slug}): permanently closed, or no
 //     description and (no rating, fewer than MIN_LISTING_REVIEWS reviews, or
-//     no photo).
-// Exception: any page in lib/google-traffic-keep.json (earned meaningful
-// Google traffic in Vercel Web Analytics) stays indexable regardless.
+//     no photo), or not a ramen, noodle or Japanese place at all (Dec 2026).
+// Exception: any page in lib/google-traffic-keep.json (Vercel Web Analytics)
+// or lib/gsc-clicks-keep.json (4+ Search Console clicks, May to Dec 2026)
+// stays indexable regardless.
 import keep from './google-traffic-keep.json'
+import gscKeep from './gsc-clicks-keep.json'
+import { ramenTier } from './ramen-relevance'
 import type { Restaurant } from './restaurants'
 import { getRestaurantsByCity } from './restaurants'
 import { getSupplementListings } from './places-supplements'
 import { resolveFindCity } from './find-city'
-import { matchModifier, type ModifierFilter } from './find-modifiers'
-import { restaurantMatchesModifier } from './modifier-match'
+import { matchModifier } from './find-modifiers'
 import { matchNeighborhood, getNeighborhoodRestaurants } from './neighborhoods'
 import { matchPhoCity } from './pho'
 
@@ -33,11 +39,7 @@ export const MIN_LISTING_REVIEWS = 20
 /** Metadata `robots` value for a thin page. */
 export const NOINDEX_ROBOTS = { index: false, follow: true } as const
 
-const KEEP = new Set<string>(keep.paths)
-
-function isUnfiltered(f: ModifierFilter): boolean {
-  return !f.initialFlags?.length && !f.initialBowls?.length && !f.initialPrices?.length && !f.initialQuery
-}
+const KEEP = new Set<string>([...keep.paths, ...gscKeep.paths])
 
 function computeFindThin(param: string): boolean {
   const pho = matchPhoCity(param)
@@ -48,10 +50,8 @@ function computeFindThin(param: string): boolean {
   if (mod) {
     const city = resolveFindCity(mod.rest)
     if (!city || !city.known) return false
-    if (isUnfiltered(mod.modifier.filter)) return true
-    const db = getRestaurantsByCity(city.citySlug, city.stateSlug).filter(r => restaurantMatchesModifier(r, mod.modifier.filter))
-    const count = db.length > 0 ? db.length : getSupplementListings(city.citySlug, city.stateCode).length
-    return count < MIN_FIND_LISTINGS
+    // Not in KEEP (the caller checks it): a near-duplicate of the city page.
+    return true
   }
   const city = resolveFindCity(param)
   if (!city || !city.known) return false
@@ -76,6 +76,7 @@ export function isThinFindPage(param: string): boolean {
 export function isThinListing(r: Restaurant): boolean {
   if (KEEP.has(`/${r.citySlug}/${r.stateSlug}/${r.slug}`)) return false
   if (r.businessStatus === 'CLOSED_PERMANENTLY') return true
+  if (ramenTier(r) === 0) return true
   const hasDescription = !!r.description?.trim()
   if (hasDescription) return false
   return r.rating == null || (r.reviewCount ?? 0) < MIN_LISTING_REVIEWS || !r.photo
