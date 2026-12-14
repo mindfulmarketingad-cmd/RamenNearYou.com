@@ -2,11 +2,10 @@
 
 import { useEffect } from 'react'
 
-// Mounted on the 404 page. The site is static, so a page that was retired
-// (lib/retired-pages.ts) or a URL shape that used to be served by a server
-// route can't 308 from the server: Vercel answers 404, which is what tells
-// search engines the page is gone. People who follow an old link are sent on
-// to the nearest live page from here instead.
+// Mounted on the 404 page. Retired paths and unbuilt
+// /find/{modifier}-{city}-{st} URLs 308 from vercel.json. This still forwards
+// a person who hits a URL those rules miss (a city we have never listed, a
+// mistyped slug) to the nearest live page. Search engines see the 404.
 type Data = { redirects: Record<string, string>; modifierPrefixes: string[]; stateCodeToSlug: Record<string, string> }
 
 function targetFor(path: string, d: Data): string | null {

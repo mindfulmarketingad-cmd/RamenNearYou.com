@@ -8,24 +8,26 @@
 import fs from 'fs'
 import path from 'path'
 import { CITY_GUIDE_REDIRECTS } from '../lib/city-guide-migration'
-import { STATE_SLUG_TO_CODE } from '../lib/state-lookups'
+import { STATE_CODE_TO_SLUG, STATE_SLUG_TO_CODE } from '../lib/state-lookups'
 import { getReviewRestaurants, getReviewSlug } from '../lib/reviews'
-import { isRetiredPage } from '../lib/retired-pages'
+import { isRetiredPage, getLiveFindModifierParams, getLiveFindSmallCityParams } from '../lib/retired-pages'
+import { FIND_MODIFIERS } from '../lib/find-modifiers'
+import { getFindCityParams } from '../lib/find-city'
+import { getNeighborhoodParams } from '../lib/neighborhoods'
+import { getPhoCityParams } from '../lib/pho'
 
 // `permanent` defaults to true (308) in vercel.json; left out to keep the file small.
 type Redirect = { source: string; destination: string; statusCode?: number }
 const r = (source: string, destination: string): Redirect => ({ source, destination })
 
-// Top-level routes whose second segment can look like a state. A two-segment
-// URL whose second segment is a state (/atlanta/georgia) is a city link and
-// goes to /find/{city}-{st} — unless its first segment is one of these.
-const RESERVED = [
-  ...fs.readdirSync(path.join(__dirname, '..', 'app'), { withFileTypes: true })
-    .filter((d) => d.isDirectory() && !d.name.startsWith('[') && !d.name.startsWith('('))
-    .map((d) => d.name),
-  '_next', 'api',
-].sort()
-const CITY = `:city((?!(?:${RESERVED.map((s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})/)[^/.]+)`
+// A two-segment URL whose second segment is a state (/atlanta/georgia) is a
+// city link and goes to /find/{city}-{st}. The negative lookahead is only the
+// sections whose second segment is a generated slug (or /find itself), so a
+// built page like /blog/{post} or /find/{city}-{st} is not caught. Other
+// top-level sections don't have a built page at /{section}/{state}. Keeping
+// this list short matters: it is copied into one redirect per state.
+const CITY_EXCLUDE = ['authors', 'blog', 'comparisons', 'find', 'partners', 'products', 'recipes', 'reviews']
+const CITY = `:city((?!(?:${CITY_EXCLUDE.join('|')})/)[^/.]+)`
 
 // Old two-letter state slugs that once appeared in listing URLs.
 // 'hi': Hawaii listings lived under /{city}/hi/{listing} until Oct 2026.
@@ -33,6 +35,81 @@ const LEGACY_STATE_CODES = ['al', 'ca', 'ct', 'dc', 'fl', 'ga', 'hi', 'il', 'in'
 const CODE_TO_SLUG: Record<string, string> = Object.fromEntries(
   Object.entries(STATE_SLUG_TO_CODE).map(([slug, code]) => [code.toLowerCase(), slug]),
 )
+
+// Unbuilt /find/{modifier}-{city}-{st} URLs. The static export 404s them and
+// components/retired-page-redirect.tsx only forwards the browser. These are
+// real 308s. One rule per prefix (split by the first letter of the city when
+// the built-page exclusion list exceeds the 4,096-character source limit).
+// Built pages and the two hubs that share a prefix (best-ramen-near-me,
+// ramen-spicy-miso-near-me) are negative-lookahead exclusions, because Vercel
+// applies redirects before the filesystem. State codes are listed in full so
+// a hub ending in "-me" (Maine) is not treated as a city.
+function modifierRedirects(): Redirect[] {
+  const live = new Set<string>([
+    ...getFindCityParams().map((p) => p.cityState).filter((p) => !isRetiredPage(`/find/${p}`)),
+    ...getLiveFindSmallCityParams(),
+    ...getNeighborhoodParams().filter((p) => !isRetiredPage(`/find/${p}`)),
+    ...getPhoCityParams().filter((p) => !isRetiredPage(`/find/${p}`)),
+    ...getLiveFindModifierParams(),
+    ...fs.readdirSync(path.join(__dirname, '..', 'app', 'find'), { withFileTypes: true })
+      .filter((d) => d.isDirectory() && !d.name.startsWith('['))
+      .map((d) => d.name),
+  ])
+  const codeAlt = Object.keys(STATE_CODE_TO_SLUG).map((c) => c.toLowerCase()).sort().join('|')
+  // Ends in a real state code, so /find/best-ramen-near-me (Maine's "me") is
+  // only redirected when "near-me" is not in the built-page exclusion list.
+  const cityRe = `[a-z0-9-]+-(?:${codeAlt})`
+  const rules: Redirect[] = []
+  const ordered = [...FIND_MODIFIERS].sort((a, b) => b.prefix.length - a.prefix.length)
+  for (const m of ordered) {
+    const pfx = `${m.prefix}-`
+    const excluded = [...live].filter((param) => param.startsWith(pfx) && param.length > pfx.length).map((param) => param.slice(pfx.length)).sort()
+    const altLen = (rests: string[]) => rests.map(reEscape).join('|').length
+    const emit = (chars: string[] | null, rests: string[]) => {
+      const look = rests.length ? `(?!(?:${rests.map(reEscape).join('|')})$)` : ''
+      const gate = chars ? `(?=[${chars.map(reEscape).join('')}])` : ''
+      rules.push(r(`/find/${m.prefix}-:city(${gate}${look}${cityRe})`, '/find/:city'))
+    }
+    if (altLen(excluded) <= 2800) {
+      emit(null, excluded)
+      continue
+    }
+    const byChar = new Map<string, string[]>()
+    for (const rest of excluded) {
+      const ch = rest[0]
+      if (!byChar.has(ch)) byChar.set(ch, [])
+      byChar.get(ch)!.push(rest)
+    }
+    const groups: string[][] = []
+    let cur: string[] = []
+    let curLen = 0
+    for (const ch of [...byChar.keys()].sort()) {
+      const part = altLen(byChar.get(ch)!)
+      if (cur.length && curLen + part + 1 > 2500) {
+        groups.push(cur)
+        cur = []
+        curLen = 0
+      }
+      cur.push(ch)
+      curLen += part + 1
+    }
+    if (cur.length) groups.push(cur)
+    const covered = [...byChar.keys()]
+    for (const chs of groups) emit(chs, chs.flatMap((ch) => byChar.get(ch)!))
+    if (covered.length) {
+      rules.push(r(`/find/${m.prefix}-:city((?![${covered.map(reEscape).join('')}])${cityRe})`, '/find/:city'))
+    }
+  }
+  for (const rule of rules) {
+    if (rule.source.length > 4096) throw new Error(`modifier redirect source over 4,096 chars (${rule.source.length}): ${rule.source.slice(0, 80)}`)
+  }
+  return rules
+}
+
+function recovered404Redirects(): Redirect[] {
+  const map: Record<string, string> = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'lib', 'recovered-404-redirects.json'), 'utf8')).redirects
+  return Object.entries(map).map(([from, to]) => r(encodeURI(from), to))
+}
 
 function find404Redirects(): Redirect[] {
   const map: Record<string, string> = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'lib', 'find-404-redirects.json'), 'utf8')).redirects
@@ -85,6 +162,10 @@ const redirects: Redirect[] = [
   // Never-built /find modifier pages that still earned Google clicks
   // (lib/find-404-redirects.json), one rule per target.
   ...find404Redirects(),
+  // Lost URLs that are not a modifier pattern and not already retired
+  // (off-topic listings removed from the dataset, junk blog 404s, /wy,
+  // and /find city pages the legacy /{city}/{state} rule sends at a 404).
+  ...recovered404Redirects(),
   // Retired blog city guides → their /find page.
   ...Object.entries(CITY_GUIDE_REDIRECTS).map(([slug, to]) => r(`/blog/${slug}`, to)),
   // Legacy two-letter state slugs.
@@ -196,6 +277,10 @@ if (chunk.length) emitReviews(false)
 chunk = []
 emitReviews(true)
 redirects.push(...retiredRedirects)
+// After the exact retired rules, so a path with its own target wins. These
+// patterns cover every other /find/{prefix}-{city}-{st} that is not built.
+const modifierRules = modifierRedirects()
+redirects.push(...modifierRules)
 if (redirects.length > 2000) throw new Error(`vercel.json: ${redirects.length} redirects; Vercel allows 2,048 routes per deployment. Move the overflow to bulk redirects (redirects.csv).`)
 for (const x of redirects) if (x.source.length > 4096) throw new Error(`redirect source over 4,096 chars: ${x.source.slice(0, 80)}`)
 
@@ -245,12 +330,13 @@ const config = {
 }
 
 // Minified: Vercel rejects an oversized vercel.json ("Invalid vercel.json file
-// provided", no build log). A 362KB file deployed; a 688KB one didn't.
+// provided", no build log). Production deploys the previous 447KB file; a
+// 688KB file was rejected. Stay under 455KB.
 const json = JSON.stringify(config) + '\n'
-const MAX_BYTES = 450_000
+const MAX_BYTES = 455_000
 if (json.length > MAX_BYTES) throw new Error(`vercel.json is ${json.length} bytes; keep it under ${MAX_BYTES} (Vercel rejects large files). Retire fewer paths or move them to bulk redirects (redirects.csv).`)
 fs.writeFileSync(path.join(__dirname, '..', 'vercel.json'), json)
-console.log(`vercel.json: ${json.length} bytes, ${redirects.length} redirects (${retiredRedirects.length} for ${Object.keys(retiredMap).length} retired pages)`)
+console.log(`vercel.json: ${json.length} bytes, ${redirects.length} redirects (${retiredRedirects.length} for ${Object.keys(retiredMap).length} retired pages, ${modifierRules.length} modifier patterns)`)
 
 // Every retired page as a CSV in Vercel's bulk-redirect format. Not wired in
 // (vercel.json already 308s every retired page and bulk redirects past the
