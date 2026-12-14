@@ -11,10 +11,10 @@ import { CITY_GUIDE_REDIRECTS } from '../lib/city-guide-migration'
 import { STATE_CODE_TO_SLUG, STATE_SLUG_TO_CODE } from '../lib/state-lookups'
 import { getReviewRestaurants, getReviewSlug } from '../lib/reviews'
 import { isRetiredPage, getLiveFindModifierParams, getLiveFindSmallCityParams } from '../lib/retired-pages'
-import { FIND_MODIFIERS } from '../lib/find-modifiers'
+import { FIND_MODIFIERS, matchModifier } from '../lib/find-modifiers'
 import { getFindCityParams } from '../lib/find-city'
-import { getNeighborhoodParams } from '../lib/neighborhoods'
-import { getPhoCityParams } from '../lib/pho'
+import { getNeighborhoodParams, matchNeighborhood } from '../lib/neighborhoods'
+import { getPhoCityParams, matchPhoCity } from '../lib/pho'
 
 // `permanent` defaults to true (308) in vercel.json; left out to keep the file small.
 type Redirect = { source: string; destination: string; statusCode?: number }
@@ -42,8 +42,7 @@ const CODE_TO_SLUG: Record<string, string> = Object.fromEntries(
 // the built-page exclusion list exceeds the 4,096-character source limit).
 // Built pages and the two hubs that share a prefix (best-ramen-near-me,
 // ramen-spicy-miso-near-me) are negative-lookahead exclusions, because Vercel
-// applies redirects before the filesystem. State codes are listed in full so
-// a hub ending in "-me" (Maine) is not treated as a city.
+// applies redirects before the filesystem.
 function modifierRedirects(): Redirect[] {
   const live = new Set<string>([
     ...getFindCityParams().map((p) => p.cityState).filter((p) => !isRetiredPage(`/find/${p}`)),
@@ -55,10 +54,10 @@ function modifierRedirects(): Redirect[] {
       .filter((d) => d.isDirectory() && !d.name.startsWith('['))
       .map((d) => d.name),
   ])
-  const codeAlt = Object.keys(STATE_CODE_TO_SLUG).map((c) => c.toLowerCase()).sort().join('|')
-  // Ends in a real state code, so /find/best-ramen-near-me (Maine's "me") is
-  // only redirected when "near-me" is not in the built-page exclusion list.
-  const cityRe = `[a-z0-9-]+-(?:${codeAlt})`
+  // Hubs that share a prefix (best-ramen-near-me) are in the exclusion list,
+  // so the city tail does not also need a state-code check. That repeated
+  // check was several kilobytes across these rules.
+  const cityRe = `[a-z0-9-]+`
   const rules: Redirect[] = []
   const ordered = [...FIND_MODIFIERS].sort((a, b) => b.prefix.length - a.prefix.length)
   for (const m of ordered) {
@@ -193,7 +192,125 @@ const redirects: Redirect[] = [
 // marks these rules for scripts/resolve-dead-links.mjs.
 const MAX_SOURCE = 4000
 const reEscape = (s: string) => s.replace(/[.*+?^${}()|[\]\\:]/g, '\\$&')
+// Shared prefixes (best-ramen-, north-, san-) make a trie smaller than a flat
+// alternation, which is what keeps these rules under the file-size cap.
+// Factor the first hyphen-word when several cities share it (north-, san-, fort-).
+function factorAlt(words: string[]): string {
+  const singles: string[] = []
+  const groups = new Map<string, string[]>()
+  for (const word of words) {
+    const i = word.indexOf('-')
+    if (i < 3) { singles.push(reEscape(word)); continue }
+    const pre = word.slice(0, i)
+    const rest = word.slice(i + 1)
+    if (!groups.has(pre)) groups.set(pre, [])
+    groups.get(pre)!.push(rest)
+  }
+  const parts = [...singles]
+  for (const [pre, rests] of groups) {
+    if (rests.length === 1) parts.push(reEscape(`${pre}-${rests[0]}`))
+    else parts.push(`${reEscape(pre)}-(?:${rests.map(reEscape).join('|')})`)
+  }
+  return parts.join('|')
+}
+function altRegex(words: string[]): string {
+  if (words.length === 0) return ''
+  if (words.length === 1) return reEscape(words[0])
+  const root: Record<string, unknown> = {}
+  for (const word of words) {
+    let node = root
+    for (const ch of word) {
+      const next = (node[ch] as Record<string, unknown> | undefined) ?? {}
+      node[ch] = next
+      node = next
+    }
+    node.end = true
+  }
+  const emit = (node: Record<string, unknown>): string => {
+    const end = node.end === true
+    const keys = Object.keys(node).filter((k) => k !== 'end')
+    if (!keys.length) return ''
+    const parts = keys.map((k) => reEscape(k) + emit(node[k] as Record<string, unknown>))
+    const body = parts.length === 1 ? parts[0] : `(?:${parts.join('|')})`
+    return end ? `(?:${body})?` : body
+  }
+  return emit(root)
+}
 const retiredMap: Record<string, string> = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'lib', 'retired-pages.json'), 'utf8')).redirects
+const recoveredMap: Record<string, string> = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'lib', 'recovered-404-redirects.json'), 'utf8')).redirects
+
+// A retired /find/{city}-{st} is already a one-hop 308, but two earlier
+// patterns send old URLs there first: /find/{modifier}-{city}-{st} and
+// /{city}/{state}. Those are two-hop chains (city page, then the state).
+// One rule per final page lists the retired cities once and matches every
+// old shape, so each of them 308s straight to the final 200. Built pages
+// that would also match (a modifier page whose city was retired) are
+// excluded. The packed :retired copies of /find/{city}-{st} are dropped;
+// this rule covers them.
+function directFinalHops(): { rules: Redirect[], covered: Set<string>, collapsed: number } {
+  const liveSlugs = new Set<string>([
+    ...getFindCityParams().map((p) => p.cityState).filter((p) => !isRetiredPage(`/find/${p}`)),
+    ...getLiveFindSmallCityParams().filter((p) => !isRetiredPage(`/find/${p}`)),
+    ...getNeighborhoodParams().filter((p) => !isRetiredPage(`/find/${p}`)),
+    ...getPhoCityParams().filter((p) => !isRetiredPage(`/find/${p}`)),
+    ...getLiveFindModifierParams(),
+    ...fs.readdirSync(path.join(__dirname, '..', 'app', 'find'), { withFileTypes: true })
+      .filter((d) => d.isDirectory() && !d.name.startsWith('['))
+      .map((d) => d.name),
+  ])
+  type Group = { final: string, code: string, slug: string, cities: string[] }
+  const groups = new Map<string, Group>()
+  const covered = new Set<string>()
+  for (const [from, to] of Object.entries({ ...retiredMap, ...recoveredMap })) {
+    if (!/^\/find\/[^/]+$/.test(from)) continue
+    const param = decodeURI(from.slice('/find/'.length))
+    if (matchModifier(param) || matchPhoCity(param) || matchNeighborhood(param)) continue
+    const dash = param.lastIndexOf('-')
+    if (dash < 1) continue
+    const code = param.slice(dash + 1)
+    const slug = STATE_CODE_TO_SLUG[code.toUpperCase()]
+    if (!slug) continue
+    const city = param.slice(0, dash)
+    const key = `${to}\0${code}`
+    if (!groups.has(key)) groups.set(key, { final: to, code, slug, cities: [] })
+    groups.get(key)!.cities.push(city)
+    covered.add(from)
+  }
+  const rules: Redirect[] = []
+  let collapsed = 0
+  let excludedTotal = 0
+  const prefixes = FIND_MODIFIERS.length
+  for (const group of groups.values()) {
+    const cities = [...new Set(group.cities)].sort((a, b) => b.length - a.length || a.localeCompare(b))
+    const cityAlt = factorAlt(cities)
+    const excluded = [...liveSlugs].filter((s) => {
+      if (!s.endsWith(`-${group.code}`)) return false
+      const base = s.slice(0, -(group.code.length + 1))
+      return cities.some((c) => base === c || base.endsWith(`-${c}`))
+    }).sort()
+    excludedTotal += excluded.length
+    const look = excluded.length ? `(?!(?:${altRegex(excluded)})$)` : ''
+    const suffix = `(?:-${group.code}|/${reEscape(group.slug)}|/${group.code})`
+    const body = `(?:find/${look}[\\w-]*)?(?:${cityAlt})${suffix}`
+    if (body.length + 8 > MAX_SOURCE) throw new Error(`direct-hop rule for ${group.final} is ${body.length} chars`)
+    rules.push(r(`/:h(${body})`, group.final))
+    // Each retired city had two legacy URLs (/{city}/{state} and /{city}/{st})
+    // plus one unbuilt /find/{prefix}-{city}-{st} per modifier prefix.
+    const builtHere = excluded.length
+    collapsed += cities.length * (2 + prefixes) - builtHere
+  }
+  console.log(`direct-hop: ${rules.length} rules, ${rules.reduce((n, rule) => n + rule.source.length, 0)} source chars, ${excludedTotal} exclusions, ${covered.size} city urls, ${collapsed} collapsed`)
+  return { rules, covered, collapsed }
+}
+const directHops = directFinalHops()
+for (let i = redirects.length - 1; i >= 0; i--) {
+  if (directHops.covered.has(redirects[i].source)) redirects.splice(i, 1)
+}
+{
+  const legacyAt = redirects.findIndex((x) => x.destination.startsWith('/find/:city-') && x.source.includes('/:city('))
+  if (legacyAt < 0) throw new Error('legacy /{city}/{state} redirects not found')
+  redirects.splice(legacyAt, 0, ...directHops.rules)
+}
 // Retired review pages are listed one by one only when they go to a live
 // listing. The ~7k that go to a /find city page or a state page aren't (that
 // would push vercel.json past what Vercel accepts). A catch-all after the exact rules sends every /reviews/x
@@ -201,6 +318,7 @@ const retiredMap: Record<string, string> = JSON.parse(fs.readFileSync(path.join(
 const isListingTarget = (to: string) => /^\/[^/]+\/[^/]+\/[^/]+$/.test(to) && !to.startsWith('/find/')
 const byTarget = new Map<string, string[]>()
 for (const [from, to] of Object.entries(retiredMap)) {
+  if (directHops.covered.has(from)) continue
   if (from.startsWith('/reviews/') && !isListingTarget(to)) continue
   if (!byTarget.has(to)) byTarget.set(to, [])
   byTarget.get(to)!.push(encodeURI(from).slice(1))
@@ -281,7 +399,7 @@ redirects.push(...retiredRedirects)
 // patterns cover every other /find/{prefix}-{city}-{st} that is not built.
 const modifierRules = modifierRedirects()
 redirects.push(...modifierRules)
-if (redirects.length > 2000) throw new Error(`vercel.json: ${redirects.length} redirects; Vercel allows 2,048 routes per deployment. Move the overflow to bulk redirects (redirects.csv).`)
+if (redirects.length > 2048) throw new Error(`vercel.json: ${redirects.length} redirects; Vercel allows 2,048 routes per deployment. Move the overflow to bulk redirects (redirects.csv).`)
 for (const x of redirects) if (x.source.length > 4096) throw new Error(`redirect source over 4,096 chars: ${x.source.slice(0, 80)}`)
 
 // Baseline security headers (moved from next.config.mjs). Intentionally NOT a
@@ -330,13 +448,13 @@ const config = {
 }
 
 // Minified: Vercel rejects an oversized vercel.json ("Invalid vercel.json file
-// provided", no build log). Production deploys the previous 447KB file; a
-// 688KB file was rejected. Stay under 455KB.
+// provided", no build log). Production deploys a 451KB file; a 688KB file was
+// rejected. Stay under 455KB and under 2,048 routes.
 const json = JSON.stringify(config) + '\n'
 const MAX_BYTES = 455_000
 if (json.length > MAX_BYTES) throw new Error(`vercel.json is ${json.length} bytes; keep it under ${MAX_BYTES} (Vercel rejects large files). Retire fewer paths or move them to bulk redirects (redirects.csv).`)
 fs.writeFileSync(path.join(__dirname, '..', 'vercel.json'), json)
-console.log(`vercel.json: ${json.length} bytes, ${redirects.length} redirects (${retiredRedirects.length} for ${Object.keys(retiredMap).length} retired pages, ${modifierRules.length} modifier patterns)`)
+console.log(`vercel.json: ${json.length} bytes, ${redirects.length} redirects (${retiredRedirects.length} retired-page rules, ${modifierRules.length} modifier patterns, ${directHops.rules.length} direct-hop rules, ${directHops.collapsed} two-hop URLs collapsed)`)
 
 // Every retired page as a CSV in Vercel's bulk-redirect format. Not wired in
 // (vercel.json already 308s every retired page and bulk redirects past the
