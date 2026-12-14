@@ -17,6 +17,7 @@ import CityFilterPage from '@/components/city-filter-page'
 import { getListingMonthlyViews } from '@/lib/listing-stats'
 import { isRetiredPage } from '@/lib/retired-pages'
 import { isThinListing, NOINDEX_ROBOTS } from '@/lib/thin-pages'
+import { brandListingDescription, brandListingFor } from '@/lib/brand-listings'
 import {
   parseFilterSlug,
   getMajorCity,
@@ -170,11 +171,12 @@ export async function generateMetadata({ params }: { params: Promise<{ city: str
   if (r.rating && r.reviewCount > 0) {
     parts.push(`Rated ${r.rating.toFixed(1)}/5 from ${r.reviewCount.toLocaleString()} reviews.`)
   }
-  const metaDesc = parts.join(' ').slice(0, 160)
-  const title = `${r.name} - ${r.city}, ${r.state}`
+  const brand = brandListingFor(city, state, restaurant)
+  const metaDesc = brand ? brandListingDescription(r) : parts.join(' ').slice(0, 160)
+  const title = brand?.title ?? `${r.name} - ${r.city}, ${r.state}`
 
   return {
-    title,
+    title: brand ? { absolute: brand.title } : title,
     description: metaDesc,
     alternates: { canonical: url },
     ...(isThinListing(r) ? { robots: NOINDEX_ROBOTS } : {}),

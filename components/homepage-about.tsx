@@ -62,7 +62,7 @@ export default function HomepageAbout() {
           If you&apos;re new to a city and searching &ldquo;ramen near me&rdquo; on your phone, standing
           outside a restaurant deciding whether it&apos;s worth the wait, or a longtime ramen regular hunting
           for the next great bowl in your own neighborhood, this site is built for exactly that moment. We
-          also built dedicated pages for specific cravings — <Link href="/find/ramen-open-now" className="link-underline text-brand-ink font-medium">ramen open now</Link>,{' '}
+          also built dedicated pages for specific cravings — <Link href="/find/ramen-open-now" className="link-underline text-brand-ink font-medium">ramen open now</Link> (see <Link href="/blog/ramen-open-now" className="link-underline text-brand-ink font-medium">how open-now hours are checked</Link>),{' '}
           <Link href="/find/vegan-ramen" className="link-underline text-brand-ink font-medium">vegan ramen</Link>,{' '}
           <Link href="/find/tonkotsu-ramen" className="link-underline text-brand-ink font-medium">tonkotsu ramen</Link>, and{' '}
           <Link href="/find/ramen-delivery" className="link-underline text-brand-ink font-medium">ramen delivery</Link> — so

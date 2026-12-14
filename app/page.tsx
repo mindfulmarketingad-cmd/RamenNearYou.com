@@ -11,6 +11,7 @@ import UgcGrid from '@/components/ugc-grid'
 import HomepageAbout from '@/components/homepage-about'
 import HomepageFAQ from '@/components/homepage-faq'
 import FindCrossLinks from '@/components/find-cross-links'
+import BrandListingLinks from '@/components/brand-listing-links'
 import Footer from '@/components/footer'
 import AdUnit from '@/components/ads/ad-unit'
 
@@ -58,6 +59,7 @@ export default function HomePage() {
               between these full-width sections. No ad sidebar on the home
               page: every section is a full-bleed band. */}
           <div id="page-list-view">
+          <BrandListingLinks />
           <ClaimedShowcase />
           <FilterShowcase />
           <SearchMapShowcase />
