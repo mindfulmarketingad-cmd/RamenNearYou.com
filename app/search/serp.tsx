@@ -294,7 +294,7 @@ function PlaceRow({ p }: { p: Ranked }) {
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-ink-soft mt-1.5">
           {p.r != null && <><Stars rating={p.r} size="xs" /><span>Rating: {p.r.toFixed(1)} · {p.rc.toLocaleString()} reviews</span></>}
           {p.p && <span>{p.r != null ? '· ' : ''}{p.p}</span>}
-          <span>{p.r != null || p.p ? '· ' : ''}<OpenLine p={p} /></span>
+          {getOpenStatus(p.hr) && <span>{p.r != null || p.p ? '· ' : ''}<OpenLine p={p} /></span>}
         </div>
         <div className="flex flex-wrap gap-4 mt-2 text-xs font-medium">
           <a href={directionsUrl(p)} target="_blank" rel="nofollow noopener noreferrer" className="inline-flex items-center gap-1 text-brand-ink hover:underline"><Navigation className="w-3.5 h-3.5" />Directions</a>
