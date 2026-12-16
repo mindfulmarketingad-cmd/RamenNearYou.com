@@ -7,6 +7,7 @@
 // filters like "open now" or "tonkotsu" straight from the words.
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
+import RestaurantImage from '@/components/restaurant-image'
 import { useRouter } from 'next/navigation'
 import { Search, X, LocateFixed, Star, Loader2 } from 'lucide-react'
 import { isOpenNow } from '@/lib/hours'
@@ -282,14 +283,8 @@ function NearbyCarousel({ top }: { top: HomeCard[] | null }) {
               return (
                 <li key={p.h} className="snap-start bg-surface border border-line/12 rounded-2xl hover:border-brand/60 transition-colors">
                   <Link href={p.h} className="flex gap-3 p-3 h-full">
-                    <span className="relative w-16 h-16 shrink-0 rounded-xl overflow-hidden bg-sunken grid place-items-center text-2xl" aria-hidden="true">
-                      🍜
-                      {p.ph && (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img src={p.ph} alt="" loading="lazy" referrerPolicy="no-referrer"
-                          onError={e => { e.currentTarget.style.display = 'none' }}
-                          className="absolute inset-0 w-full h-full object-cover" />
-                      )}
+                    <span className="relative w-16 h-16 shrink-0 rounded-xl overflow-hidden bg-sunken" aria-hidden="true">
+                      <RestaurantImage src={p.ph} alt={p.n} fill sizes="64px" className="object-cover" />
                     </span>
                     <span className="flex flex-col gap-0.5 min-w-0">
                       <span className="font-bold text-[15px] leading-snug text-brand-ink line-clamp-2">{p.n}</span>
