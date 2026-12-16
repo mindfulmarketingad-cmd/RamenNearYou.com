@@ -79,59 +79,82 @@ interface Props {
   item: ListicleCardData
   /** 1-based position shown in the rank badge. */
   rank: number
-  /** e.g. "2.4 mi" — rendered in the fixed right rail. */
+  /** e.g. "2.4 mi" — shown beside the status. */
   distanceLabel?: string | null
   /** Singular noun for the claim prompt ("restaurant", "spot"). */
   noun?: string
+  /** Highlighted because its map pin is active. */
+  active?: boolean
+  /** Hovering a card lights its pin on the side map. */
+  onHover?: (key: string | null) => void
+  /** Shows a "Show on map" button that lights this card's pin. */
+  onShowOnMap?: () => void
 }
 
-export default function ListicleCard({ item: it, rank, distanceLabel, noun = 'restaurant' }: Props) {
+// Golf-listicle card: #rank, status, rating, name, address, tags, then a row
+// of actions (full details, show on map, directions).
+export default function ListicleCard({ item: it, rank, distanceLabel, noun = 'restaurant', active = false, onHover, onShowOnMap }: Props) {
   const track = (event: string) =>
     trackEvent(event, { listingSlug: it.key, listingName: it.name, city: it.locationLabel ?? undefined })
 
   return (
-    <article className="group relative bg-surface border border-line/8 rounded-xl hover:border-brand/45 hover:shadow-[0_2px_12px_rgba(30,32,38,0.06)] transition-all">
-      <div className="flex items-stretch gap-3 p-3 sm:p-4">
-        {/* Thumbnail with the rank badged onto it — one fixed block, so every
-            title starts on the same vertical line and no row has dead space
-            beside a short entry. */}
-        <div className="relative shrink-0 w-[68px] h-[68px] sm:w-[84px] sm:h-[84px] rounded-lg overflow-hidden bg-sunken">
-          <RestaurantImage src={it.photo} alt={it.name} fill className="object-cover" sizes="84px" />
-          <span className="absolute top-1 left-1 flex items-center justify-center w-5 h-5 rounded-full bg-contrast/85 text-white text-[10px] font-bold tabular-nums">
-            {rank}
-          </span>
-        </div>
+    <article
+      id={`li-${it.key}`}
+      onMouseEnter={onHover ? () => onHover(it.key) : undefined}
+      className={`group relative bg-surface border rounded-2xl transition-all scroll-mt-28 ${
+        active ? 'border-brand shadow-[0_2px_14px_rgba(181,127,80,0.18)]' : 'border-line/10 hover:border-brand/45 hover:shadow-[0_2px_12px_rgba(30,32,38,0.06)]'
+      }`}
+    >
+      <div className="flex items-start gap-3 sm:gap-4 p-3.5 sm:p-5">
+        <Link href={it.href} className="relative shrink-0 w-[76px] h-[76px] sm:w-[112px] sm:h-[112px] rounded-xl overflow-hidden bg-sunken" tabIndex={-1} aria-hidden="true">
+          <RestaurantImage src={it.photo} alt={it.name} fill className="object-cover" sizes="112px" />
+        </Link>
 
-        {/* Main column. Each block below is a fixed-height slot. */}
-        <div className="min-w-0 flex-1 flex flex-col">
-          <h3 className="font-bold text-sm text-ink leading-snug truncate">
+        <div className="min-w-0 flex-1">
+          {/* Rank + status pills */}
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span className="font-serif text-lg sm:text-xl font-bold text-brand-ink leading-none tabular-nums mr-0.5">#{rank}</span>
             {it.featured && (
-              <span className="inline-block align-middle mr-1.5 px-1.5 py-px rounded bg-amber-100 dark:bg-amber-500/15 border border-amber-300 dark:border-amber-500/40 text-amber-700 dark:text-amber-300 text-[10px] font-bold uppercase tracking-wide">
+              <span className="px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-500/15 border border-amber-300 dark:border-amber-500/40 text-amber-700 dark:text-amber-300 text-[10px] font-bold uppercase tracking-wide">
                 Featured · Sponsored
               </span>
             )}
+            {it.hoursOpen != null && it.hoursLabel ? (
+              <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full border text-[11px] font-semibold ${
+                it.hoursOpen
+                  ? 'border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300'
+                  : 'border-red-200 bg-red-50 text-red-700 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-300'
+              }`}>
+                <span className={`w-1.5 h-1.5 rounded-full ${it.hoursOpen ? 'bg-emerald-500' : 'bg-red-500'}`} />
+                {it.hoursLabel}
+              </span>
+            ) : null}
+            {distanceLabel && <span className="text-[11px] font-bold text-emerald-600 dark:text-emerald-400 tabular-nums">{distanceLabel}</span>}
+          </div>
+
+          <h3 className="font-serif font-bold text-[17px] sm:text-xl text-ink leading-snug mt-1.5">
             <Link href={it.href} className="hover:text-brand-ink transition-colors">
               {it.name}
             </Link>
           </h3>
 
-          {/* Rating + location — one line, always present, never wraps. */}
-          <div className="flex items-center gap-2 mt-1 h-[18px] overflow-hidden">
+          {/* Rating + location */}
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 mt-1">
             {it.rating != null ? (
               it.reviewHref ? (
                 <Link href={it.reviewHref} className="flex items-center gap-1.5 shrink-0 group/rating" onClick={() => track('review_click')}>
+                  <span className="text-sm font-semibold text-ink tabular-nums">{it.rating.toFixed(1)}</span>
                   <StarRating rating={it.rating} />
-                  <span className="text-xs font-semibold text-ink group-hover/rating:text-brand-ink transition-colors tabular-nums">{it.rating.toFixed(1)}</span>
                   {!!it.reviewCount && (
-                    <span className="text-xs text-ink-soft group-hover/rating:text-brand-ink group-hover/rating:underline transition-colors tabular-nums">
+                    <span className="text-xs text-ink-soft group-hover/rating:text-brand-ink group-hover/rating:underline tabular-nums">
                       ({it.reviewCount.toLocaleString()})
                     </span>
                   )}
                 </Link>
               ) : (
                 <span className="flex items-center gap-1.5 shrink-0">
+                  <span className="text-sm font-semibold text-ink tabular-nums">{it.rating.toFixed(1)}</span>
                   <StarRating rating={it.rating} />
-                  <span className="text-xs font-semibold text-ink tabular-nums">{it.rating.toFixed(1)}</span>
                   {!!it.reviewCount && <span className="text-xs text-ink-soft tabular-nums">({it.reviewCount.toLocaleString()})</span>}
                 </span>
               )
@@ -141,109 +164,88 @@ export default function ListicleCard({ item: it, rank, distanceLabel, noun = 're
             {it.locationLabel && (
               <span className="flex items-center gap-1 text-xs text-ink-soft min-w-0">
                 <span className="text-ink/20">·</span>
-                <MapPin className="w-3 h-3 shrink-0" />
                 <LocationLabel label={it.locationLabel} cityHref={it.cityHref} stateHref={it.stateHref} />
               </span>
             )}
           </div>
 
-          {/* Description — hard-clamped to two lines so a chatty entry can't
-              make its row twice as tall as its neighbours. */}
-          <p className="text-xs text-ink-mid mt-1.5 leading-snug line-clamp-2 h-[2.75em] overflow-hidden">
+          {it.address && (
+            <p className="flex items-start gap-1 text-xs text-ink-soft mt-1.5">
+              <MapPin className="w-3.5 h-3.5 shrink-0 mt-px" />
+              <span className="truncate">{it.address}</span>
+            </p>
+          )}
+
+          <p className="text-[13px] text-ink-mid mt-1.5 leading-snug line-clamp-2">
             {it.description}
           </p>
 
-          {/* Status + contact — one reserved line. Open/closed leads because
-              it's the thing people scan for. */}
-          <div className="flex items-center gap-3 mt-1.5 h-[18px] overflow-hidden">
-            {it.hoursLabel && (
-              <span className={`text-xs font-semibold shrink-0 ${it.hoursOpen ? 'text-emerald-600 dark:text-emerald-400' : 'text-ink-faint'}`}>
-                {it.hoursLabel}
-              </span>
-            )}
-            {it.phone && (
-              <a href={`tel:${it.phone}`} onClick={() => track('call_click')} className="hidden sm:flex items-center gap-1 text-xs text-brand-ink hover:underline shrink-0">
-                <Phone className="w-3 h-3" />{it.phone}
-              </a>
-            )}
-            {it.website && (
-              <a href={it.website} target="_blank" rel="noopener noreferrer" className="hidden sm:flex items-center gap-1 text-xs text-brand-ink hover:underline shrink-0">
-                <Globe className="w-3 h-3" />Website
-              </a>
-            )}
-            {it.address && (
-              it.directionsUrl ? (
-                <a
-                  href={it.directionsUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  onClick={() => track('directions_click')}
-                  className="text-xs text-ink-soft hover:text-brand-ink hover:underline truncate min-w-0"
-                >
-                  {it.address}
-                </a>
-              ) : (
-                <span className="text-xs text-ink-soft truncate min-w-0">{it.address}</span>
-              )
-            )}
-          </div>
-
-          {/* Tags — one row, clipped. A listing with nine tags takes the same
-              space as one with two. The claim prompt rides along at the end of
-              this row rather than on its own line, so an unclaimed listing is
-              exactly as tall as a claimed one. */}
-          <div className="flex gap-1.5 mt-2 h-[20px] overflow-hidden flex-nowrap">
-            {it.claimHref && !it.isClaimed && (
-              <Link
-                href={it.claimHref}
-                className="px-2 py-0.5 rounded-full border border-brand/40 bg-brand/8 text-[10px] font-semibold text-brand-ink whitespace-nowrap hover:bg-brand/15 transition-colors"
-              >
-                Own this {noun}? Claim it
-              </Link>
-            )}
-            {(it.tags ?? []).map((t) =>
-              t.href ? (
+          {(it.tags?.length || (it.claimHref && !it.isClaimed)) ? (
+            <div className="flex flex-wrap gap-1.5 mt-2.5 max-h-[52px] overflow-hidden">
+              {(it.tags ?? []).map((t) =>
+                t.href ? (
+                  <Link
+                    key={t.label}
+                    href={t.href}
+                    className="px-2 py-0.5 rounded-full bg-sunken border border-line/8 text-[11px] font-medium text-ink-soft whitespace-nowrap hover:border-brand/50 hover:text-brand-ink transition-colors"
+                  >
+                    {t.label}
+                  </Link>
+                ) : (
+                  <span key={t.label} className="px-2 py-0.5 rounded-full bg-sunken border border-line/8 text-[11px] font-medium text-ink-soft whitespace-nowrap">
+                    {t.label}
+                  </span>
+                )
+              )}
+              {it.claimHref && !it.isClaimed && (
                 <Link
-                  key={t.label}
-                  href={t.href}
-                  className="px-2 py-0.5 rounded-full bg-sunken border border-line/8 text-[10px] font-medium text-ink-soft whitespace-nowrap hover:border-brand/50 hover:text-brand-ink transition-colors"
+                  href={it.claimHref}
+                  className="px-2 py-0.5 rounded-full border border-brand/40 bg-brand/8 text-[11px] font-semibold text-brand-ink whitespace-nowrap hover:bg-brand/15 transition-colors"
                 >
-                  {t.label}
+                  Own this {noun}? Claim it
                 </Link>
-              ) : (
-                <span key={t.label} className="px-2 py-0.5 rounded-full bg-sunken border border-line/8 text-[10px] font-medium text-ink-soft whitespace-nowrap">
-                  {t.label}
-                </span>
-              )
-            )}
-          </div>
-        </div>
+              )}
+            </div>
+          ) : null}
 
-        {/* Right rail — distance and the primary action, pinned to a fixed
-            column so the CTAs form a straight edge down the page. Hidden on
-            the narrowest screens where there's no room for a third column. */}
-        <div className="hidden sm:flex flex-col items-end justify-between shrink-0 w-[92px] pl-1">
-          <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400 tabular-nums h-[18px]">
-            {distanceLabel ?? ''}
-          </span>
-          <div className="flex flex-col items-end gap-1.5">
+          {/* Actions */}
+          <div className="flex flex-wrap items-center gap-2 mt-3">
+            <Link
+              href={it.href}
+              className="inline-flex items-center px-3.5 py-1.5 rounded-full bg-brand text-white text-xs font-bold hover:bg-brand-hi transition-colors"
+            >
+              Hours &amp; Full Details →
+            </Link>
+            {onShowOnMap && (
+              <button
+                type="button"
+                onClick={onShowOnMap}
+                className="hidden lg:inline-flex items-center gap-1 px-3 py-1.5 rounded-full border border-line/12 text-xs font-semibold text-ink-soft hover:border-brand/50 hover:text-brand-ink transition-colors"
+              >
+                <MapPin className="w-3.5 h-3.5" />Show on map
+              </button>
+            )}
             {it.directionsUrl && (
               <a
                 href={it.directionsUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={() => track('directions_click')}
-                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full border border-line/10 text-[11px] font-semibold text-ink-soft hover:border-brand/50 hover:text-brand-ink transition-colors"
+                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full border border-line/12 text-xs font-semibold text-ink-soft hover:border-brand/50 hover:text-brand-ink transition-colors"
               >
-                <Navigation className="w-3 h-3" />Directions
+                <Navigation className="w-3.5 h-3.5" />Directions
               </a>
             )}
-            <Link
-              href={it.href}
-              className="inline-flex items-center px-2.5 py-1 rounded-full bg-brand text-white text-[11px] font-bold hover:bg-brand-hi transition-colors"
-            >
-              View
-            </Link>
+            {it.phone && (
+              <a href={`tel:${it.phone}`} onClick={() => track('call_click')} className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full border border-line/12 text-xs font-semibold text-ink-soft hover:border-brand/50 hover:text-brand-ink transition-colors">
+                <Phone className="w-3.5 h-3.5" /><span className="hidden sm:inline">{it.phone}</span><span className="sm:hidden">Call</span>
+              </a>
+            )}
+            {it.website && (
+              <a href={it.website} target="_blank" rel="noopener noreferrer" className="hidden sm:inline-flex items-center gap-1 px-3 py-1.5 rounded-full border border-line/12 text-xs font-semibold text-ink-soft hover:border-brand/50 hover:text-brand-ink transition-colors">
+                <Globe className="w-3.5 h-3.5" />Website
+              </a>
+            )}
           </div>
         </div>
       </div>

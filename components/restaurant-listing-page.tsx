@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import {
   MapPin, Phone, Globe, Star, Clock, ChevronRight, ExternalLink,
-  ShoppingBag, BookOpen, QrCode,
+  ShoppingBag, BookOpen, QrCode, ShieldCheck,
 } from 'lucide-react'
 import Navbar from '@/components/navbar'
 import Footer from '@/components/footer'
@@ -205,107 +205,9 @@ export default function RestaurantListingPage({ r, city, state, nearby, isVerifi
   }
 
 
-  return (
-    <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(schema) }} />
-      {/* Records one page view per browser session for owner analytics */}
-      <PageViewTracker slug={r.slug} name={r.name} city={r.city} />
-      <main className="min-h-screen bg-surface">
-        <Navbar />
-
-        {/* App-shell split: scrollable details left, single-pin map right */}
-        {/* The navbar is fixed (out of flow) — this div's own pt-16 clears
-            it, and doesn't need extra height. The promo banner, when shown,
-            IS in flow and already pushes this div down via body's own
-            padding-top, so the div's height only needs to shrink by that
-            banner offset, not by the full --total-header-h (which also
-            includes the navbar and would double-count it, leaving a gap at
-            the bottom of the map pane). --total-header-h minus the fixed
-            navbar height isolates just the banner's contribution. */}
-        {/* On desktop the details scroll with the window (not inside their
-            own scroll box) and the map stays pinned beside them, so Journey's
-            in-content and sticky sidebar ads see normal page scrolling. */}
-        <div className="pt-16 flex flex-col lg:flex-row lg:items-stretch">
-
-          {/* ── LEFT: details panel ── */}
-          <div className="w-full lg:w-[440px] xl:w-[480px] lg:shrink-0 bg-surface border-r border-line/8 order-2 lg:order-1">
-
-            {/* Hero photo */}
-            <div className="relative h-52 sm:h-60 bg-sunken">
-              <RestaurantImage src={r.photo} alt={r.name} fill className="object-cover" sizes="480px" priority />
-            </div>
-
-            <div className="px-5 py-5">
-              <div>
-              {/* Breadcrumb */}
-              <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-xs text-ink-soft mb-3 flex-wrap">
-                <Link href="/" className="hover:text-brand-ink transition-colors">Home</Link>
-                <ChevronRight className="w-3 h-3" />
-                <Link href={`/${state}`} className="hover:text-brand-ink transition-colors">{r.state}</Link>
-                <ChevronRight className="w-3 h-3" />
-                <Link href={`/${city}/${state}`} className="hover:text-brand-ink transition-colors">{r.city}</Link>
-              </nav>
-
-
-              {/* Name + meta */}
-              <div className="flex items-center gap-2 flex-wrap">
-                <h1 className="font-serif text-2xl font-bold text-ink leading-tight">{r.name}</h1>
-                <LiveListingPerks slug={r.slug} bakedVerified={isVerified} bakedFeatured={isFeatured} />
-              </div>
-              {(r.rating || r.reviewCount > 0) && (
-                <div className="flex items-center gap-2 mt-1.5 flex-wrap">
-                  <span className="font-bold text-ink text-sm">{r.rating?.toFixed(1) ?? '—'}</span>
-                  <StarRating rating={r.rating} />
-                  <span className="text-ink-soft text-sm">({(r.reviewCount ?? 0).toLocaleString()})</span>
-                  {hasLiveReview && (
-                    <Link href={`/reviews/${reviewSlug}`} className="text-xs text-brand-ink font-medium hover:underline">
-                      Read reviews →
-                    </Link>
-                  )}
-                </div>
-              )}
-              <div className="flex items-center gap-2 mt-1.5 text-sm text-ink-soft flex-wrap">
-                <span>{category}</span>
-                {r.priceRange && <><span className="text-ink-soft">·</span><span>{r.priceRange}</span></>}
-                {r.businessStatus === 'OPERATIONAL' && (
-                  <OpenNowBadge hours={r.hours} variant="inline" />
-                )}
-              </div>
-
-              {/* Google-Maps-style action row — scrolls horizontally on narrow
-                  screens so all six actions stay reachable without clipping.
-                  Directions/Website/Call/Save/Claim require a login (client
-                  component so it can check auth state and gate each click). */}
-              <ListingActionRow
-                slug={r.slug}
-                restaurantName={r.name}
-                city={city}
-                state={state}
-                displayCity={r.city}
-                stateCode={r.stateCode}
-                directionsUrl={directionsUrl}
-                website={r.website ?? ''}
-                phone={r.phone ?? ''}
-                menuUrl={menuUrl}
-                isVerified={isVerified}
-              />
-              </div>
-
-              {/* Journey content selector (#page-list-view): ads are
-                  auto-placed between these sections, never above the name and
-                  action row. Verified listings are promised an ad-free page
-                  (see the claim box), so they get no ad selectors. */}
-              <div id={isVerified ? undefined : 'page-list-view'}>
-
-              {/* Own this business? — the site's main passive-claim lever.
-                  Placed right under the action row (above the ads, the
-                  description, everything) so an owner who lands on their own
-                  page organically — from a Google search, a shared link, a
-                  QR code — sees it without scrolling. Verified listings show
-                  the badge above instead. */}
-              {!isVerified && (
-                <div className="mt-5" id="unclaimed-listing">
-                  <div className="rounded-xl border-2 border-amber-400/60 bg-gradient-to-br from-amber-50 dark:from-amber-500/10 to-brand/10 p-5 shadow-sm shadow-amber-500/10">
+  // Own this business? The site's main passive-claim lever.
+  const ClaimBox = () => (
+                  <div className="rounded-2xl border-2 border-amber-400/60 bg-gradient-to-br from-amber-50 dark:from-amber-500/10 to-brand/10 p-5 shadow-sm shadow-amber-500/10">
                     <div className="flex items-center gap-2 mb-1.5">
                       <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-500 text-white text-[10px] font-bold uppercase tracking-widest">
                         Unclaimed
@@ -345,116 +247,211 @@ export default function RestaurantListingPage({ r, city, state, nearby, isVerifi
                       Claim This Listing
                     </a>
                   </div>
+  )
+
+  const CARD = 'mt-5 rounded-2xl border border-line/10 bg-surface p-5 sm:p-6'
+  const CARD_H2 = 'flex items-center gap-2 font-serif text-xl font-bold text-ink mb-4'
+
+  return (
+    <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(schema) }} />
+      {/* Records one page view per browser session for owner analytics */}
+      <PageViewTracker slug={r.slug} name={r.name} city={r.city} />
+      <main className="min-h-screen bg-surface">
+        <Navbar />
+
+        {/* Golf-site listing layout: an article column (breadcrumb, status
+            chips, big serif name, address, rating, actions, photo, then the
+            detail cards) beside a sidebar (map, owner box, nearby ramen).
+            URLs, title, meta and schema are unchanged. */}
+        <div className="pt-16 bg-sunken">
+          <article className="max-w-[1180px] mx-auto px-4 sm:px-6 pt-5 pb-12 grid lg:grid-cols-[minmax(0,1fr)_368px] gap-6 lg:gap-8 items-start">
+
+          {/* ── Main column ── */}
+          <div className="min-w-0">
+              {/* Breadcrumb */}
+              <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-[13px] text-ink-soft mb-3 flex-wrap">
+                <Link href="/" className="font-semibold text-brand-ink hover:underline">Home</Link>
+                <span aria-hidden="true">/</span>
+                <Link href={`/${state}`} className="font-semibold text-brand-ink hover:underline">{r.state}</Link>
+                <span aria-hidden="true">/</span>
+                <Link href={`/${city}/${state}`} className="font-semibold text-brand-ink hover:underline">{r.city}</Link>
+                <span aria-hidden="true">/</span>
+                <span className="truncate max-w-[16rem]">{r.name}</span>
+              </nav>
+
+              {/* Type + open-status chips */}
+              <div className="flex items-center gap-2 flex-wrap mb-2">
+                <span className="inline-flex items-center px-3 py-1 rounded-full bg-brand/12 text-brand-ink text-[13px] font-semibold">
+                  {category}{r.priceRange ? ` · ${r.priceRange}` : ''}
+                </span>
+                {r.businessStatus === 'OPERATIONAL' && <OpenNowBadge hours={r.hours} variant="chip" />}
+              </div>
+
+              {/* Name + meta */}
+              <div className="flex items-center gap-3 flex-wrap">
+                <h1 className="font-serif text-[34px] sm:text-[46px] font-bold text-ink leading-[1.08]">{r.name}</h1>
+                <LiveListingPerks slug={r.slug} bakedVerified={isVerified} bakedFeatured={isFeatured} />
+              </div>
+              {r.address && (
+                <p className="flex items-start gap-2 mt-3 text-[15px] sm:text-base text-ink-deep">
+                  <MapPin className="w-4 h-4 text-brand-ink mt-1 shrink-0" aria-hidden="true" />
+                  <span>{r.address}</span>
+                </p>
+              )}
+              {(r.rating || r.reviewCount > 0) && (
+                <p className="flex items-center gap-2 mt-2 flex-wrap text-[15px] sm:text-base">
+                  <Star className="w-4 h-4 fill-amber-400 text-amber-400" aria-hidden="true" />
+                  <strong className="text-ink">{r.rating?.toFixed(1) ?? '—'}</strong>
+                  <span className="text-ink-soft">({(r.reviewCount ?? 0).toLocaleString()} Google reviews)</span>
+                  {hasLiveReview && (
+                    <Link href={`/reviews/${reviewSlug}`} className="text-sm text-brand-ink font-medium hover:underline">
+                      Read reviews →
+                    </Link>
+                  )}
+                </p>
+              )}
+
+              {/* Action row (Directions, Website, Call, Save, Claim). */}
+              <ListingActionRow
+                slug={r.slug}
+                restaurantName={r.name}
+                city={city}
+                state={state}
+                displayCity={r.city}
+                stateCode={r.stateCode}
+                directionsUrl={directionsUrl}
+                website={r.website ?? ''}
+                phone={r.phone ?? ''}
+                menuUrl={menuUrl}
+                isVerified={isVerified}
+              />
+
+              {/* Hero photo */}
+              <figure className="mt-5">
+                <div className="relative h-56 sm:h-[340px] rounded-2xl overflow-hidden bg-surface border border-line/8">
+                  <RestaurantImage src={r.photo} alt={`${r.name} ramen in ${r.city}, ${r.state}`} fill className="object-cover" sizes="(min-width: 1024px) 760px, 100vw" priority />
+                </div>
+              </figure>
+
+              {/* Journey content selector (#page-list-view): ads are
+                  auto-placed between these sections, never above the name and
+                  action row. Verified listings are promised an ad-free page
+                  (see the claim box), so they get no ad selectors. */}
+              <div id={isVerified ? undefined : 'page-list-view'}>
+
+              {/* Own this business? On phones it sits right under the photo
+                  (the sidebar copy is below everything there); on desktop the
+                  sidebar copy is in view beside the name. */}
+              {!isVerified && (
+                <div className="mt-5 lg:hidden" id="unclaimed-listing">
+                  <ClaimBox />
                 </div>
               )}
 
               {/* Primary CTAs */}
               {(orderUrl || menuUrl) && (
-                <div className="flex flex-col gap-2.5 mt-5">
+                <div className="flex flex-col sm:flex-row gap-2.5 mt-5">
                   {orderUrl && (
-                    <>
-                      <a href={orderUrl} target="_blank" rel="noopener noreferrer" className="flex w-full items-center justify-center gap-2 px-4 py-3 rounded-none bg-brand hover:bg-brand-hi text-white text-sm font-bold transition-colors">
-                        <ShoppingBag className="w-4 h-4" /> Order Now
-                      </a>
-                    </>
+                    <a href={orderUrl} target="_blank" rel="noopener noreferrer" className="flex flex-1 items-center justify-center gap-2 px-4 py-3 rounded-xl bg-brand hover:bg-brand-hi text-white text-sm font-bold transition-colors">
+                      <ShoppingBag className="w-4 h-4" /> Order Now
+                    </a>
                   )}
                   {menuUrl && (
-                    <a href={menuUrl} target="_blank" rel="noopener noreferrer" className="flex w-full items-center justify-center gap-2 px-4 py-3 rounded-none bg-surface border-2 border-brand text-brand-ink hover:bg-brand/8 text-sm font-bold transition-colors">
+                    <a href={menuUrl} target="_blank" rel="noopener noreferrer" className="flex flex-1 items-center justify-center gap-2 px-4 py-3 rounded-xl bg-surface border-2 border-brand text-brand-ink hover:bg-brand/8 text-sm font-bold transition-colors">
                       <BookOpen className="w-4 h-4" /> View Full Menu
                     </a>
                   )}
                 </div>
               )}
 
-              {/* Contact & address */}
-              <div className="mt-6 space-y-3.5">
-                {r.address && (
-                  <div className="flex items-start gap-3 text-sm">
-                    <MapPin className="w-4 h-4 text-brand-ink mt-0.5 shrink-0" />
-                    <span className="text-ink-deep leading-snug">{r.address}</span>
-                  </div>
-                )}
-                {r.phone && (
-                  <a href={`tel:${r.phone}`} className="flex items-center gap-3 text-sm text-ink-deep hover:text-brand-ink transition-colors">
-                    <Phone className="w-4 h-4 text-brand-ink shrink-0" />
-                    {r.phone}
-                  </a>
-                )}
-                {r.website && (
-                  <a href={r.website} target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 text-sm text-ink-deep hover:text-brand-ink transition-colors">
-                    <Globe className="w-4 h-4 text-brand-ink shrink-0" />
-                    <span className="truncate">{r.website.replace(/^https?:\/\/(www\.)?/, '')}</span>
-                    <ExternalLink className="w-3 h-3 shrink-0 text-ink-soft" />
-                  </a>
-                )}
-              </div>
+              {/* Features */}
+              {features.length > 0 && (
+                <section className={CARD}>
+                  <h2 className={CARD_H2}><ShieldCheck className="w-5 h-5 text-brand-ink" aria-hidden="true" /> Features &amp; Amenities</h2>
+                  <ul className="grid sm:grid-cols-2 gap-x-6 gap-y-2.5">
+                    {features.map(a => (
+                      <li key={a.label} className="flex items-center gap-2.5 text-[15px] text-ink">
+                        <span className="w-5 h-5 rounded-full bg-emerald-500/12 text-emerald-700 dark:text-emerald-400 grid place-items-center text-xs shrink-0" aria-hidden="true">✓</span>
+                        {a.label}
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              )}
 
               {/* Hours */}
               {r.hours && Object.keys(r.hours).length > 0 && (
-                <div className="mt-6 pt-5 border-t border-line/8">
-                  <div className="flex items-center gap-2 mb-3">
-                    <Clock className="w-4 h-4 text-brand-ink shrink-0" />
-                    <span className="text-sm font-bold text-ink">Hours</span>
-                    {r.businessStatus === 'OPERATIONAL' && (
-                      <OpenNowBadge hours={r.hours} variant="pill" />
-                    )}
-                  </div>
-                  <div className="space-y-1.5">
-                    {DAY_ORDER.map((day) => {
-                      const slots = r.hours?.[day]
-                      const isToday = day === DOW[new Date().getDay()]
-                      return (
-                        <div key={day} className={`flex justify-between gap-2 text-xs py-0.5 rounded px-1 ${isToday ? 'bg-brand/8 -mx-1' : ''}`}>
-                          <span className={`font-semibold w-24 shrink-0 ${isToday ? 'text-brand-ink' : 'text-ink'}`}>{day}</span>
-                          <span className={`text-right ${!slots || slots[0] === 'Closed' ? 'text-red-400' : isToday ? 'text-brand-ink' : 'text-ink-soft'}`}>
-                            {!slots || slots[0] === 'Closed' ? 'Closed' : slots.join(' · ')}
-                          </span>
-                        </div>
-                      )
-                    })}
-                  </div>
-                </div>
+                <section className={CARD}>
+                  <h2 className={CARD_H2}>
+                    <Clock className="w-5 h-5 text-brand-ink" aria-hidden="true" /> Opening Hours
+                    {r.businessStatus === 'OPERATIONAL' && <OpenNowBadge hours={r.hours} variant="pill" />}
+                  </h2>
+                  <table className="w-full text-[15px]">
+                    <tbody>
+                      {DAY_ORDER.map((day) => {
+                        const slots = r.hours?.[day]
+                        const isToday = day === DOW[new Date().getDay()]
+                        return (
+                          <tr key={day} className={`border-b border-line/6 last:border-0 ${isToday ? 'bg-brand/6' : ''}`}>
+                            <th scope="row" className={`text-left font-semibold py-2 pl-1 ${isToday ? 'text-brand-ink' : 'text-ink'}`}>{day}</th>
+                            <td className={`text-right py-2 pr-1 ${!slots || slots[0] === 'Closed' ? 'text-red-500' : isToday ? 'text-brand-ink' : 'text-ink-soft'}`}>
+                              {!slots || slots[0] === 'Closed' ? 'Closed' : slots.join(' · ')}
+                            </td>
+                          </tr>
+                        )
+                      })}
+                    </tbody>
+                  </table>
+                  <p className="text-xs text-ink-soft mt-3">Hours come from the restaurant&apos;s Google listing. Holiday hours can differ, so call ahead on holidays.</p>
+                </section>
               )}
 
-              {/* Features */}
-              {features.length > 0 && (
-                <div className="mt-6 pt-5 border-t border-line/8">
-                  <p className="text-sm font-bold text-ink mb-3">Features</p>
-                  <div className="flex flex-wrap gap-2">
-                    {features.map(a => (
-                      <span key={a.label} className="inline-flex items-center px-3 py-1.5 rounded-full bg-sunken border border-line/8 text-ink text-xs font-medium">
-                        {a.label}
-                      </span>
-                    ))}
+              {/* Contact */}
+              {(r.phone || r.website) && (
+                <section className={CARD}>
+                  <h2 className={CARD_H2}><Phone className="w-5 h-5 text-brand-ink" aria-hidden="true" /> Contact</h2>
+                  <div className="space-y-3">
+                    {r.phone && (
+                      <a href={`tel:${r.phone}`} className="flex items-center gap-3 text-[15px] text-ink-deep hover:text-brand-ink transition-colors">
+                        <Phone className="w-4 h-4 text-brand-ink shrink-0" />
+                        {r.phone}
+                      </a>
+                    )}
+                    {r.website && (
+                      <a href={r.website} target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 text-[15px] text-ink-deep hover:text-brand-ink transition-colors">
+                        <Globe className="w-4 h-4 text-brand-ink shrink-0" />
+                        <span className="truncate">{r.website.replace(/^https?:\/\/(www\.)?/, '')}</span>
+                        <ExternalLink className="w-3 h-3 shrink-0 text-ink-soft" />
+                      </a>
+                    )}
                   </div>
-                </div>
+                </section>
               )}
 
               {/* About */}
               {aboutParas.length > 0 && (
-                <div className="mt-6 pt-5 border-t border-line/8">
-                  <p className="text-sm font-bold text-ink mb-3">About {r.name}</p>
+                <section className={CARD}>
+                  <h2 className={CARD_H2}>About {r.name}</h2>
                   <div className="space-y-3">
                     {aboutParas.map((p, i) => (
-                      <div key={i}>
-                        <p className="text-ink-deep leading-relaxed text-[13px]">{p}</p>
-                      </div>
+                      <p key={i} className="text-ink-deep leading-relaxed text-[15px]">{p}</p>
                     ))}
                   </div>
-                </div>
+                </section>
               )}
 
               {dinersSay && (
-                <div className="mt-6 pt-5 border-t border-line/8">
-                  <p className="text-sm font-bold text-ink mb-1">Public rating</p>
-                  <p className="text-ink-soft text-[11px] leading-relaxed mb-3">
+                <section className={CARD}>
+                  <h2 className={CARD_H2}>Public rating</h2>
+                  <p className="text-ink-soft text-xs leading-relaxed mb-3">
                     Star ratings and review counts are Google&apos;s. This site does not write diner quotes.
                   </p>
-                  <p className="text-ink-deep leading-relaxed text-[13px] mb-3">{dinersSay.paragraph}</p>
+                  <p className="text-ink-deep leading-relaxed text-[15px] mb-3">{dinersSay.paragraph}</p>
                   {dinersSay.pros.length > 0 && (
                     <ul className="space-y-1.5 mb-3">
                       {dinersSay.pros.slice(0, 3).map((p) => (
-                        <li key={p} className="flex items-start gap-2 text-[13px] text-ink-deep">
+                        <li key={p} className="flex items-start gap-2 text-[15px] text-ink-deep">
                           <span className="text-emerald-500 shrink-0 mt-px">✓</span>
                           {p}
                         </li>
@@ -462,84 +459,100 @@ export default function RestaurantListingPage({ r, city, state, nearby, isVerifi
                     </ul>
                   )}
                   {hasLiveReview && (
-                    <Link href={`/reviews/${reviewSlug}`} className="text-xs text-brand-ink font-medium hover:underline">
+                    <Link href={`/reviews/${reviewSlug}`} className="text-sm text-brand-ink font-medium hover:underline">
                       See the public rating for {r.name} →
                     </Link>
                   )}
-                </div>
+                </section>
               )}
 
-              {/* Share */}
-              <div className="mt-6 pt-5 border-t border-line/8 flex items-center gap-3">
-                <ShareButton title={r.name} url={url} />
-              </div>
-
-              {/* Where to go next — grouped by reason so each set of links has
-                  its own motive to be clicked, instead of one flat list. */}
-              {relatedGroups.length > 0 && (
-                <div className="mt-6 pt-5 border-t border-line/8 space-y-5">
-                  {relatedGroups.map((group) => (
-                    <div key={group.key}>
-                      <p className="text-sm font-bold text-ink mb-2">{group.heading}</p>
-                      <ul className="space-y-1">
-                        {group.items.map((n) => (
-                          <li key={n.slug}>
-                            <Link href={`/${n.citySlug}/${n.stateSlug}/${n.slug}`} className="flex items-center justify-between gap-2 text-sm text-ink hover:text-brand-ink py-1.5 transition-colors">
-                              <span className="truncate">{n.name}</span>
-                              {n.rating && (
-                                <span className="flex items-center gap-1 text-xs text-ink-soft shrink-0">
-                                  <Star className="w-3 h-3 fill-amber-400 text-amber-400" />{n.rating.toFixed(1)}
-                                </span>
-                              )}
-                            </Link>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  ))}
-
-                  {nearbyCities.length > 0 && (
-                    <div>
-                      <p className="text-sm font-bold text-ink mb-2">Ramen in nearby cities</p>
-                      <div className="flex flex-wrap gap-1.5">
-                        {nearbyCities.map((c) => (
-                          <Link
-                            key={`${c.citySlug}-${c.stateSlug}`}
-                            href={`/find/${c.citySlug}-${c.stateCode.toLowerCase()}`}
-                            className="px-2.5 py-1 rounded-full border border-line/12 text-xs font-medium text-ink hover:border-brand hover:text-brand-ink transition-colors"
-                          >
-                            {c.city}, {c.stateCode}
-                          </Link>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-
-                  <Link href={`/${city}/${state}`} className="inline-block text-sm text-brand-ink font-medium hover:underline">
-                    See all ramen in {r.city}, {r.stateCode} →
+              {/* City callout + share */}
+              <aside className="mt-5 rounded-2xl border border-brand/25 bg-brand/6 p-5 flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <p className="text-[15px] text-ink">{r.name} is one of the ramen spots we list in {r.city}, {r.stateCode}.</p>
+                  <Link href={`/${city}/${state}`} className="inline-block mt-1 text-[15px] font-bold text-brand-ink hover:underline">
+                    Best ramen in {r.city} →
                   </Link>
                 </div>
-              )}
+                <ShareButton title={r.name} url={url} />
+              </aside>
               </div>
-            </div>
           </div>
 
-          {/* ── RIGHT: single-pin map, pinned under the navbar on desktop ── */}
-          <div className="w-full h-72 lg:flex-1 lg:sticky lg:top-[var(--total-header-h,4rem)] lg:h-[calc(100dvh-var(--total-header-h,4rem))] lg:min-w-0 order-1 lg:order-2 relative">
-            {r.latitude && r.longitude ? (
-              <RestaurantMapPaneClient lat={r.latitude} lng={r.longitude} name={r.name} address={r.address} />
-            ) : (
-              <div className="w-full h-full flex items-center justify-center bg-sunken text-ink-soft text-sm">
-                Location not available
+          {/* ── Sidebar ── */}
+          <aside className="flex flex-col gap-5 min-w-0">
+            <div className="relative h-64 rounded-2xl overflow-hidden border border-line/10 bg-surface" role="region" aria-label={`Map showing ${r.name}`}>
+              {r.latitude && r.longitude ? (
+                <RestaurantMapPaneClient lat={r.latitude} lng={r.longitude} name={r.name} address={r.address} />
+              ) : (
+                <div className="w-full h-full flex items-center justify-center bg-sunken text-ink-soft text-sm">
+                  Location not available
+                </div>
+              )}
+            </div>
+
+            {!isVerified && (
+              <div className="hidden lg:block">
+                <ClaimBox />
               </div>
             )}
-          </div>
 
-          {!isVerified && (
-            <div className="order-3 hidden lg:block border-l border-line/8">
-              <AdSidebar className="h-full" />
-            </div>
-          )}
+            {(relatedGroups.length > 0 || nearbyCities.length > 0) && (
+              <div className="rounded-2xl border border-line/10 bg-surface p-5 space-y-5">
+                {relatedGroups.map((group) => (
+                  <div key={group.key}>
+                    <h2 className="font-serif text-lg font-bold text-ink mb-1">{group.heading}</h2>
+                    <ul>
+                      {group.items.map((n) => (
+                        <li key={n.slug} className="border-b border-line/8 last:border-0">
+                          <Link href={`/${n.citySlug}/${n.stateSlug}/${n.slug}`} className="flex items-start justify-between gap-3 py-2.5 group">
+                            <span className="min-w-0">
+                              <span className="block font-semibold text-[15px] text-brand-ink group-hover:underline truncate">{n.name}</span>
+                              <span className="block text-[13px] text-ink-soft">{n.city}, {n.stateCode}</span>
+                            </span>
+                            {n.rating ? (
+                              <span className="flex items-center gap-1 text-[13px] font-semibold text-ink shrink-0 mt-0.5">
+                                <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />{n.rating.toFixed(1)}
+                              </span>
+                            ) : null}
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ))}
+
+                {nearbyCities.length > 0 && (
+                  <div>
+                    <h2 className="font-serif text-lg font-bold text-ink mb-2">Ramen in nearby cities</h2>
+                    <div className="flex flex-wrap gap-1.5">
+                      {nearbyCities.map((c) => (
+                        <Link
+                          key={`${c.citySlug}-${c.stateSlug}`}
+                          href={`/find/${c.citySlug}-${c.stateCode.toLowerCase()}`}
+                          className="px-2.5 py-1 rounded-full border border-line/12 text-xs font-medium text-ink hover:border-brand hover:text-brand-ink transition-colors"
+                        >
+                          {c.city}, {c.stateCode}
+                        </Link>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                <p className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
+                  <Link href={`/${city}/${state}`} className="text-brand-ink font-semibold hover:underline">Ramen in {r.city}</Link>
+                  <Link href="/map" className="text-brand-ink font-semibold hover:underline">See the full map</Link>
+                </p>
+              </div>
+            )}
+
+            {!isVerified && (
+              <div className="lg:sticky lg:top-[calc(var(--total-header-h,4rem)+1rem)]">
+                <AdSidebar />
+              </div>
+            )}
+          </aside>
+          </article>
         </div>
 
         <Footer />

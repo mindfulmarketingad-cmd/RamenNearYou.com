@@ -49,6 +49,28 @@ export type LocState = 'idle' | 'asking' | 'ok' | 'denied' | 'unavailable'
 
 let cachedLoc: UserLoc | null = null
 
+// The homepage's locate button and "near me" chips share the spot they get
+// with /search (same page view), and keep it for 30 days so the homepage's
+// "Ramen near you" row can show without asking again.
+export const LOC_KEY = 'rny:loc'
+const LOC_MAX_AGE = 30 * 24 * 60 * 60 * 1000
+
+export function rememberLoc(loc: UserLoc) {
+  cachedLoc = loc
+  try { window.localStorage.setItem(LOC_KEY, JSON.stringify({ lat: Number(loc.lat.toFixed(4)), lng: Number(loc.lng.toFixed(4)), at: Date.now() })) } catch {}
+}
+
+export function storedLoc(): UserLoc | null {
+  if (cachedLoc) return cachedLoc
+  try {
+    const raw = window.localStorage.getItem(LOC_KEY)
+    if (!raw) return null
+    const v = JSON.parse(raw) as { lat: number; lng: number; at: number }
+    if (!Number.isFinite(v.lat) || !Number.isFinite(v.lng) || Date.now() - v.at > LOC_MAX_AGE) return null
+    return { lat: v.lat, lng: v.lng }
+  } catch { return null }
+}
+
 /** Visitor location. Read silently when permission was already granted;
  *  otherwise only when `ask()` is called (a tap, or a "near me" search). */
 export function useUserLocation(askNow: boolean) {
@@ -60,7 +82,7 @@ export function useUserLocation(askNow: boolean) {
     setState('asking')
     navigator.geolocation.getCurrentPosition(
       pos => {
-        cachedLoc = { lat: pos.coords.latitude, lng: pos.coords.longitude }
+        rememberLoc({ lat: pos.coords.latitude, lng: pos.coords.longitude })
         setLoc(cachedLoc)
         setState('ok')
       },

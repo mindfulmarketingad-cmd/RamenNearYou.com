@@ -11,6 +11,11 @@ import AdLayout from '@/components/ads/ad-layout'
 import AdUnit from '@/components/ads/ad-unit'
 import { shouldPlaceListAd } from '@/components/ads/should-place-list-ad'
 import { trackEvent } from '@/lib/analytics-client'
+import { getOpenStatus } from '@/lib/hours'
+import dynamic from 'next/dynamic'
+import type { MapPin as MapPinT } from '@/components/search/places-map'
+
+const ListicleMap = dynamic(() => import('@/components/search/places-map'), { ssr: false })
 import { STATE_CODE_TO_NAME } from '@/lib/state-lookups'
 
 // Reverse-geocoding (Nominatim) returns a full state name — map it back to
@@ -58,6 +63,8 @@ export type ListicleItem = {
   website?: string | null
   hoursLabel?: string | null
   hoursOpen?: boolean | null
+  /** Weekly hours; the open/closed pill is worked out client-side from these. */
+  hours?: Record<string, string[]> | null
   description: string
   tags?: ListicleTag[]
   lat?: number | null
@@ -146,10 +153,31 @@ export default function PseoListicle({
     }).catch(() => {})
     return () => { cancelled = true }
   }, [placementPin])
+  // Open/closed is worked out in the browser after load (static pages would go
+  // stale), then shown as a status pill and the "Open now" filter chip.
+  const [openMap, setOpenMap] = useState<Map<string, { open: boolean; label: string }> | null>(null)
+  useEffect(() => {
+    const m = new Map<string, { open: boolean; label: string }>()
+    for (const it of items) {
+      const st = it.hours ? getOpenStatus(it.hours) : null
+      if (!st) continue
+      if (st.status === 'closed') m.set(it.key, { open: false, label: 'Closed now' })
+      else if (st.status === 'closing-soon') m.set(it.key, { open: true, label: `Closes soon · ${st.closesAt}` })
+      else m.set(it.key, { open: true, label: /^12:00\s?AM$|midnight/i.test(st.closesAt) ? 'Open now' : `Open until ${st.closesAt}` })
+    }
+    setOpenMap(m)
+  }, [items])
   const pinnedItems = useMemo(() => {
-    if (!livePins) return items
-    return items.map(it => livePins.has(it.key) ? { ...it, featured: true } : it)
-  }, [items, livePins])
+    let list = items
+    if (openMap && openMap.size > 0) {
+      list = list.map(it => {
+        const o = openMap.get(it.key)
+        return o ? { ...it, hoursOpen: o.open, hoursLabel: o.label } : it
+      })
+    }
+    if (!livePins) return list
+    return list.map(it => livePins.has(it.key) ? { ...it, featured: true } : it)
+  }, [items, livePins, openMap])
   const [view, setView] = useState<'list' | 'map'>('list')
   const [query, setQuery] = useState('')
   const [attraction, setAttraction] = useState('all')
@@ -175,9 +203,9 @@ export default function PseoListicle({
   }, [query])
 
   const attractionOptions = useMemo(() => {
-    const set = new Set<string>()
-    for (const it of items) for (const t of it.tags ?? []) set.add(t.label)
-    return Array.from(set).sort()
+    const m = new Map<string, number>()
+    for (const it of items) for (const t of it.tags ?? []) m.set(t.label, (m.get(t.label) ?? 0) + 1)
+    return Array.from(m.entries()).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([k]) => k)
   }, [items])
 
   // Both filters are derived from the items themselves, so neither dropdown
@@ -206,7 +234,8 @@ export default function PseoListicle({
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase()
     let list = pinnedItems.filter(it => {
-      if (attraction !== 'all' && !(it.tags ?? []).some(t => t.label === attraction)) return false
+      if (attraction === '__open') { if (it.hoursOpen !== true) return false }
+      else if (attraction !== 'all' && !(it.tags ?? []).some(t => t.label === attraction)) return false
       if (stateFilter !== 'all' && stateCodeOf(it.locationLabel) !== stateFilter) return false
       if (cityFilter !== 'all' && it.locationLabel !== cityFilter) return false
       if (maxDistanceMiles != null && userLoc) {
@@ -294,11 +323,44 @@ export default function PseoListicle({
     { value: 'name', label: 'Name (A–Z)' },
   ]
 
+  // Header stats (golf listicle format): spot count, city count, average rating.
+  const stats = useMemo(() => {
+    const rated = items.filter(it => it.rating != null)
+    const avg = rated.length ? rated.reduce((a, it) => a + (it.rating ?? 0), 0) / rated.length : null
+    const cities = new Map<string, number>()
+    for (const it of items) if (it.locationLabel) cities.set(it.locationLabel, (cities.get(it.locationLabel) ?? 0) + 1)
+    const cityChips = Array.from(cities.entries()).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+    return { avg, cityCount: cities.size, cityChips }
+  }, [items])
+  const [allCities, setAllCities] = useState(false)
+
+  const tagCounts = useMemo(() => {
+    const m = new Map<string, number>()
+    for (const it of items) for (const t of it.tags ?? []) m.set(t.label, (m.get(t.label) ?? 0) + 1)
+    return m
+  }, [items])
+  const openCount = useMemo(() => pinnedItems.filter(it => it.hoursOpen === true).length, [pinnedItems])
+
+  // Sticky side map pins: the items on screen, numbered like the list.
+  const [activeKey, setActiveKey] = useState<string | null>(null)
+  const pins = useMemo<MapPinT[]>(() => pagedRest
+    .map((it, i) => ({ it, i }))
+    .filter(({ it }) => it.lat != null && it.lng != null)
+    .map(({ it, i }) => ({ id: it.key, lat: it.lat as number, lng: it.lng as number, title: it.name, label: String(i + 1) })), [pagedRest])
+  const fitKey = useMemo(() => `${pins.length}:${pins[0]?.id ?? ''}:${pins[pins.length - 1]?.id ?? ''}`, [pins])
+
+  const chip = (active: boolean) =>
+    `shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-xs font-semibold whitespace-nowrap transition-colors ${
+      active ? 'bg-brand border-brand text-white' : 'bg-surface border-line/12 text-ink hover:border-brand/50'
+    }`
+
+  const shownCities = allCities ? stats.cityChips : stats.cityChips.slice(0, 12)
+
   return (
     <div>
       {/* Header */}
-      <div className="bg-sunken px-4 sm:px-6 pt-24 pb-8">
-        <div className="max-w-4xl lg:max-w-ad-page mx-auto">
+      <div className="bg-sunken px-4 sm:px-6 pt-24 pb-7">
+        <div className="max-w-ad-page-6xl mx-auto">
           <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1.5 text-xs text-ink-soft mb-4">
             {breadcrumb.map((b, i) => (
               <span key={i} className="flex items-center gap-1.5">
@@ -312,134 +374,162 @@ export default function PseoListicle({
             ))}
           </nav>
           <div className="flex flex-wrap items-start justify-between gap-4">
-            <div>
-              <h1 className="font-serif text-3xl sm:text-4xl font-bold text-ink mb-3">{title}</h1>
-              <p className="text-ink-soft text-sm leading-relaxed max-w-2xl">{subtitle}</p>
+            <div className="min-w-0">
+              <h1 className="font-serif text-[28px] sm:text-[42px] leading-[1.1] font-bold text-ink mb-3">{title}</h1>
+              <p className="text-ink-soft text-[15px] leading-relaxed max-w-3xl">{subtitle}</p>
             </div>
             {headerExtra && <div className="shrink-0">{headerExtra}</div>}
           </div>
+
+          {items.length > 0 && (
+            <div className="flex flex-wrap gap-2 mt-5">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface border border-line/10 text-xs text-ink">
+                <b className="tabular-nums">{items.length.toLocaleString()}</b> {items.length === 1 ? noun : nounPlural}
+              </span>
+              {stats.cityCount > 1 && (
+                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface border border-line/10 text-xs text-ink">
+                  <b className="tabular-nums">{stats.cityCount.toLocaleString()}</b> cities
+                </span>
+              )}
+              {stats.avg != null && (
+                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface border border-line/10 text-xs text-ink">
+                  <span className="text-amber-400">★</span><b className="tabular-nums">{stats.avg.toFixed(1)}</b> average rating
+                </span>
+              )}
+            </div>
+          )}
+
+          {stats.cityChips.length > 1 && (
+            <div className="mt-5">
+              <p className="text-xs font-bold uppercase tracking-wider text-ink-soft mb-2">Cities</p>
+              <div className="flex flex-wrap gap-2">
+                {shownCities.map(([label, n]) => (
+                  <button
+                    key={label}
+                    type="button"
+                    onClick={() => { setStateFilter('all'); setCityFilter(cityFilter === label ? 'all' : label); setView('list') }}
+                    aria-pressed={cityFilter === label}
+                    className={chip(cityFilter === label)}
+                  >
+                    {label} <span className={cityFilter === label ? 'text-white/80' : 'text-ink-soft'}>{n}</span>
+                  </button>
+                ))}
+                {stats.cityChips.length > 12 && (
+                  <button type="button" onClick={() => setAllCities(v => !v)} className={chip(false)}>
+                    {allCities ? 'Fewer cities' : `All ${stats.cityChips.length} cities`}
+                  </button>
+                )}
+              </div>
+            </div>
+          )}
         </div>
       </div>
 
-      <AdLayout className="max-w-4xl lg:max-w-ad-page mx-auto px-4 sm:px-6 py-6">
-        {/* Toolbar: count + List/Map */}
-        <div className="flex items-center justify-between gap-3 mb-4">
-          <p className="text-sm text-ink-soft">
-            {filtered.length} {filtered.length === 1 ? noun : nounPlural} on this page
-          </p>
-          <div className="flex items-center gap-0.5 p-0.5 rounded-lg bg-sunken border border-line/10 shrink-0">
-            <button
-              type="button"
-              onClick={() => setView('list')}
-              aria-pressed={view === 'list'}
-              className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-md text-xs font-semibold transition-colors ${
-                view === 'list' ? 'bg-brand text-white' : 'text-ink-soft hover:text-ink'
-              }`}
-            >
-              <ListIcon className="w-3.5 h-3.5" /> List
+      <AdLayout wide className="max-w-ad-page-6xl mx-auto px-4 sm:px-6 py-6">
+        {/* Filter panel */}
+        <div className="bg-surface border border-line/10 rounded-2xl p-3 sm:p-4 shadow-[0_1px_3px_rgba(30,32,38,0.05)]">
+          <input
+            type="text"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder={searchPlaceholder ?? `Search by name or town...`}
+            aria-label="Search"
+            className="w-full px-4 py-2.5 mb-3 rounded-full border border-line/12 bg-sunken text-sm text-ink placeholder-ink-faint outline-none focus:border-brand"
+          />
+          <div className="flex gap-2 overflow-x-auto pb-1 -mx-1 px-1 [scrollbar-width:none]">
+            <button type="button" onClick={() => setAttraction('all')} aria-pressed={attraction === 'all'} className={chip(attraction === 'all')}>
+              All
             </button>
-            <button
-              type="button"
-              onClick={() => setView('map')}
-              aria-pressed={view === 'map'}
-              className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-md text-xs font-semibold transition-colors ${
-                view === 'map' ? 'bg-brand text-white' : 'text-ink-soft hover:text-ink'
-              }`}
-            >
-              <MapIcon className="w-3.5 h-3.5" /> Map
-            </button>
+            {openCount > 0 && (
+              <button type="button" onClick={() => setAttraction(attraction === '__open' ? 'all' : '__open')} aria-pressed={attraction === '__open'} className={chip(attraction === '__open')}>
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" /> Open now <span className={attraction === '__open' ? 'text-white/80' : 'text-ink-soft'}>{openCount}</span>
+              </button>
+            )}
+            {attractionOptions.map(a => (
+              <button key={a} type="button" onClick={() => setAttraction(attraction === a ? 'all' : a)} aria-pressed={attraction === a} className={chip(attraction === a)}>
+                {a} <span className={attraction === a ? 'text-white/80' : 'text-ink-soft'}>{tagCounts.get(a) ?? 0}</span>
+              </button>
+            ))}
           </div>
+          <div className="flex flex-wrap items-center gap-2 mt-3 pt-3 border-t border-line/8">
+            <p className="text-sm text-ink mr-auto">
+              Showing <b className="tabular-nums">{filtered.length.toLocaleString()}</b> {filtered.length === 1 ? noun : nounPlural}
+              {userLoc && <span className="ml-1.5 text-xs font-bold text-emerald-600 dark:text-emerald-400">near {userLocLabel || 'you'}</span>}
+            </p>
+            {stateOptions.length > 1 && (
+              <select
+                value={stateFilter}
+                onChange={(e) => { setStateFilter(e.target.value); setCityFilter('all') }}
+                aria-label="State"
+                className="px-3 py-2 rounded-full border border-line/12 bg-surface text-xs text-ink outline-none focus:border-brand"
+              >
+                <option value="all">State: All</option>
+                {stateOptions.map(s => <option key={s} value={s}>{stateName(s)}</option>)}
+              </select>
+            )}
+            {cityOptions.length > 1 && stats.cityChips.length <= 1 && (
+              <select
+                value={cityFilter}
+                onChange={(e) => setCityFilter(e.target.value)}
+                aria-label="City"
+                className="px-3 py-2 rounded-full border border-line/12 bg-surface text-xs text-ink outline-none focus:border-brand"
+              >
+                <option value="all">City: All</option>
+                {cityOptions.map(c => <option key={c} value={c}>{c}</option>)}
+              </select>
+            )}
+            <select
+              value={sort}
+              onChange={(e) => setSort(e.target.value as SortKey)}
+              aria-label="Sort"
+              className="px-3 py-2 rounded-full border border-line/12 bg-surface text-xs text-ink outline-none focus:border-brand"
+            >
+              {resolvedSortOptions.map(o => <option key={o.value} value={o.value}>Sort: {o.label}</option>)}
+              {userLoc && <option value="distance">Sort: Nearest</option>}
+            </select>
+            <button
+              type="button"
+              onClick={handleDistance}
+              className="flex items-center gap-1.5 px-3 py-2 rounded-full border border-line/12 bg-surface text-xs font-semibold text-ink hover:border-brand/50 transition-colors"
+            >
+              <Navigation className="w-3.5 h-3.5" /> Near me
+            </button>
+            <button
+              type="button"
+              onClick={handleReset}
+              className="px-3 py-2 rounded-full border border-line/12 bg-surface text-xs font-semibold text-ink-soft hover:text-ink transition-colors"
+            >
+              Reset
+            </button>
+            <div className="flex items-center gap-0.5 p-0.5 rounded-full bg-sunken border border-line/10 shrink-0">
+              <button
+                type="button"
+                onClick={() => setView('list')}
+                aria-pressed={view === 'list'}
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold transition-colors ${
+                  view === 'list' ? 'bg-brand text-white' : 'text-ink-soft hover:text-ink'
+                }`}
+              >
+                <ListIcon className="w-3.5 h-3.5" /> List
+              </button>
+              <button
+                type="button"
+                onClick={() => setView('map')}
+                aria-pressed={view === 'map'}
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold transition-colors ${
+                  view === 'map' ? 'bg-brand text-white' : 'text-ink-soft hover:text-ink'
+                }`}
+              >
+                <MapIcon className="w-3.5 h-3.5" /> Map
+              </button>
+            </div>
+          </div>
+          {geoError && <p className="text-red-500 text-xs mt-2">{geoError}</p>}
         </div>
 
         {view === 'list' && (
           <>
-            {/* Search + filter + sort bar */}
-            <div className="bg-raised border border-line/8 rounded-xl p-3 mb-0">
-              <input
-                type="text"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder={searchPlaceholder ?? `Search by name or town...`}
-                aria-label="Search"
-                className="w-full px-3 py-2 mb-2.5 rounded-lg border border-line/10 bg-surface text-sm text-ink placeholder-ink-faint outline-none focus:border-brand"
-              />
-              <div className="flex flex-wrap items-center gap-2">
-                {stateOptions.length > 1 && (
-                  <select
-                    value={stateFilter}
-                    onChange={(e) => { setStateFilter(e.target.value); setCityFilter('all') }}
-                    aria-label="State"
-                    className="px-3 py-2 rounded-lg border border-line/10 bg-surface text-xs text-ink outline-none focus:border-brand"
-                  >
-                    <option value="all">State: All</option>
-                    {stateOptions.map(s => <option key={s} value={s}>{stateName(s)}</option>)}
-                  </select>
-                )}
-                {cityOptions.length > 1 && (
-                  <select
-                    value={cityFilter}
-                    onChange={(e) => setCityFilter(e.target.value)}
-                    aria-label="City"
-                    className="px-3 py-2 rounded-lg border border-line/10 bg-surface text-xs text-ink outline-none focus:border-brand"
-                  >
-                    <option value="all">City: All</option>
-                    {cityOptions.map(c => <option key={c} value={c}>{c}</option>)}
-                  </select>
-                )}
-                {attractionOptions.length > 0 && (
-                  <select
-                    value={attraction}
-                    onChange={(e) => setAttraction(e.target.value)}
-                    aria-label={filterLabel}
-                    className="px-3 py-2 rounded-lg border border-line/10 bg-surface text-xs text-ink outline-none focus:border-brand"
-                  >
-                    <option value="all">{filterLabel}: All</option>
-                    {attractionOptions.map(a => <option key={a} value={a}>{a}</option>)}
-                  </select>
-                )}
-                <select
-                  value={sort}
-                  onChange={(e) => setSort(e.target.value as SortKey)}
-                  aria-label="Sort"
-                  className="px-3 py-2 rounded-lg border border-line/10 bg-surface text-xs text-ink outline-none focus:border-brand"
-                >
-                  {resolvedSortOptions.map(o => <option key={o.value} value={o.value}>Sort: {o.label}</option>)}
-                  {userLoc && <option value="distance">Sort: Nearest</option>}
-                </select>
-                <button
-                  type="button"
-                  onClick={handleReset}
-                  className="px-3 py-2 rounded-lg border border-line/10 bg-surface text-xs font-semibold text-ink hover:border-line/25 transition-colors"
-                >
-                  Reset
-                </button>
-                <button
-                  type="button"
-                  onClick={handleDistance}
-                  className="flex items-center gap-1.5 px-3 py-2 rounded-lg border border-line/10 bg-surface text-xs font-semibold text-ink hover:border-line/25 transition-colors"
-                >
-                  <Navigation className="w-3.5 h-3.5" /> Show distance from me
-                </button>
-                {userLoc && (
-                  <span className="flex items-center px-3 py-2 rounded-lg border border-line/10 bg-surface text-xs font-bold text-emerald-600 dark:text-emerald-400">
-                    {userLocLabel || 'Locating…'}
-                  </span>
-                )}
-                <a
-                  href="https://amzn.to/4h3lyIL"
-                  target="_blank"
-                  rel="noopener noreferrer sponsored"
-                  className="flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-bold whitespace-nowrap bg-brand text-white hover:bg-brand-hi transition-colors ml-auto"
-                >
-                  Shop Ramen Products
-                </a>
-              </div>
-              {geoError && <p className="text-red-500 text-xs mt-2">{geoError}</p>}
-            </div>
-
             <AdUnit placement="filter" />
-
-            <p className="text-xs text-ink-soft mb-4">{filtered.length} {filtered.length === 1 ? noun : nounPlural}</p>
 
             {filtered.length === 0 && (
               <div className="text-center py-16 text-sm text-ink-soft">
@@ -447,52 +537,87 @@ export default function PseoListicle({
               </div>
             )}
 
-            {/* Ranked list. #page-list-view is Journey's content selector:
-                Journey auto-places in-content ads between its direct
-                children (no content hints: Journey ignores the container if any exist). */}
-            <div id="page-list-view" className="space-y-3">
-              {pagedRest.map((it, i) => {
-                // Shop-our-picks drops in once, a few listings down rather
-                // than at the very top — it reads as a natural break in the
-                // feed instead of a paywall-style interruption before anyone
-                // has seen a real result.
-                const productCarouselAt = Math.min(3, pagedRest.length)
-                return (
-                <Fragment key={it.key}>
-                <ListicleCard item={it} rank={i + 1} distanceLabel={distanceLabel(it)} noun={noun} />
-                {shouldPlaceListAd(i, pagedRest.length, 5, 2, true) && <AdUnit placement="feed" />}
-                {i + 1 === productCarouselAt && (
-                  <div className="my-3">
-                    <ProductsCarousel variant="inline" />
+            <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_360px] lg:gap-6 items-start">
+              <div className="min-w-0">
+                {/* Ranked list. #page-list-view is Journey's content selector:
+                    Journey auto-places in-content ads between its direct
+                    children (no content hints: Journey ignores the container if any exist). */}
+                <div id="page-list-view" className="space-y-3">
+                  {pagedRest.map((it, i) => {
+                    // Shop-our-picks drops in once, a few listings down.
+                    const productCarouselAt = Math.min(3, pagedRest.length)
+                    return (
+                    <Fragment key={it.key}>
+                    <ListicleCard
+                      item={it}
+                      rank={i + 1}
+                      distanceLabel={distanceLabel(it)}
+                      noun={noun}
+                      active={activeKey === it.key}
+                      onHover={pins.length > 0 ? setActiveKey : undefined}
+                      onShowOnMap={it.lat != null && pins.length > 0 ? () => setActiveKey(it.key) : undefined}
+                    />
+                    {shouldPlaceListAd(i, pagedRest.length, 5, 2, true) && <AdUnit placement="feed" />}
+                    {i + 1 === productCarouselAt && (
+                      <div className="my-3">
+                        <ProductsCarousel variant="inline" />
+                      </div>
+                    )}
+                    </Fragment>
+                    )
+                  })}
+                </div>
+
+                {remaining > 0 && (
+                  <div className="flex justify-center mt-6">
+                    <button
+                      type="button"
+                      onClick={() => setVisibleCount(v => v + (pageSize ?? 50))}
+                      className="px-6 py-3 rounded-full bg-surface border border-line/12 text-sm font-semibold text-ink hover:border-brand/50 transition-colors"
+                    >
+                      Show all ({remaining.toLocaleString()} more)
+                    </button>
                   </div>
                 )}
-                </Fragment>
-                )
-              })}
+
+                {pagedRest.length > 0 && (
+                  <div className="mt-6">
+                    <CityGuideCta cityLabel={guideCityLabel} citySlug={guideCitySlug} />
+                  </div>
+                )}
+              </div>
+
+              {/* Sticky map beside the list (desktop), numbered like the list. */}
+              {pins.length > 0 && (
+                <aside className="hidden lg:block sticky top-[calc(var(--total-header-h,64px)+16px)]">
+                  <div className="h-[calc(100vh-var(--total-header-h,64px)-90px)] min-h-[420px] rounded-2xl overflow-hidden border border-line/10 bg-sunken">
+                    <ListicleMap
+                      pins={pins}
+                      activeId={activeKey}
+                      onSelect={(id) => {
+                        setActiveKey(id)
+                        document.getElementById(`li-${id}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+                      }}
+                      fitKey={fitKey}
+                      user={userLoc}
+                      panToActive
+                      zoomPosition="topright"
+                    />
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => { setView('map'); window.scrollTo({ top: 0, behavior: 'smooth' }) }}
+                    className="mt-2 w-full flex items-center justify-center gap-1.5 px-3 py-2 rounded-full border border-line/12 bg-surface text-xs font-semibold text-ink hover:border-brand/50 transition-colors"
+                  >
+                    <MapIcon className="w-3.5 h-3.5" /> Open the full map
+                  </button>
+                </aside>
+              )}
             </div>
-
-            {pagedRest.length > 0 && (
-              <div className="mt-6">
-                <CityGuideCta cityLabel={guideCityLabel} citySlug={guideCitySlug} />
-              </div>
-            )}
-
-            {remaining > 0 && (
-              <div className="flex justify-center mt-6">
-                <button
-                  type="button"
-                  onClick={() => setVisibleCount(v => v + (pageSize ?? 50))}
-                  className="px-6 py-3 rounded-full bg-surface border border-line/12 text-sm font-semibold text-ink hover:border-brand/50 transition-colors"
-                >
-                  Show more ({remaining.toLocaleString()} more)
-                </button>
-              </div>
-            )}
-
           </>
         )}
 
-        {view === 'map' && <div className="rounded-2xl overflow-hidden border border-line/8">{mapSlot}</div>}
+        {view === 'map' && <div className="mt-4 rounded-2xl overflow-hidden border border-line/8">{mapSlot}</div>}
       </AdLayout>
     </div>
   )

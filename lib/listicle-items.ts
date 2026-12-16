@@ -137,6 +137,8 @@ export function restaurantsToListicleItems(
       // out at build time goes stale within hours. Say only whether hours exist.
       hoursLabel: r.hours ? 'Hours on listing' : 'Hours not listed — confirm directly before you go.',
       hoursOpen: null,
+      // Raw hours so the page can work out "Open now" in the visitor's browser.
+      hours: r.hours && Object.keys(r.hours).length > 0 ? r.hours : null,
       description: oneLinerDescription(r, i),
       tags: tagsFromAmenities(r),
       lat: r.latitude,
