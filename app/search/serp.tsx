@@ -253,7 +253,7 @@ function PlacesPack({ results, onMore, activeId, setActive, user }: {
             </li>
           ))}
         </ol>
-        <div className="relative md:w-[42%] h-48 md:h-auto md:min-h-[300px] border-b md:border-b-0 md:border-l border-line/10">
+        <div className="relative md:w-[42%] h-48 md:h-auto md:min-h-[220px] border-b md:border-b-0 md:border-l border-line/10">
           <PlacesMap pins={pins} fitKey={fitKey} activeId={activeId} onSelect={() => onMore()} interactive={false} user={user} />
           <button onClick={onMore}
             className="absolute bottom-3 right-3 z-[500] inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-surface text-ink text-xs font-semibold shadow-md border border-line/10 hover:text-brand-ink">
@@ -485,7 +485,7 @@ export default function Serp({ query }: { query: string }) {
   const readBits = [
     ...(read.minRating != null ? [`${read.minRating}+ stars`] : []),
     ...active.map(filterLabel),
-    ...(read.nameWords.length ? [`named “${read.nameWords.join(' ')}”`] : []),
+    ...(read.nameWords.length && !run.notes.some(n => n.startsWith('No places named')) ? [`named “${read.nameWords.join(' ')}”`] : []),
   ]
   const placeText = read.place
     ? read.place.kind === 'zip' ? `near ZIP ${read.place.zip}` : `in ${read.place.label}`
@@ -594,7 +594,7 @@ export default function Serp({ query }: { query: string }) {
       {header}
       <div className="max-w-6xl mx-auto px-4 sm:px-6 py-4">
         <div className="max-w-3xl">
-          <p className="text-xs text-ink-faint mb-3">About {results.length.toLocaleString()} results</p>
+          <p className="text-xs text-ink-faint mb-3">{results.length === 1 ? "1 result" : `About ${results.length.toLocaleString()} results`}</p>
           {notices}
           <h1 className="sr-only">Ramen search results for {query}</h1>
           {results.length > 0 && (

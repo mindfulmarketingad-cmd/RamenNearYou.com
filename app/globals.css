@@ -707,3 +707,9 @@ html.dark .leaflet-container a.leaflet-popup-close-button:focus {
 .rny-listing-adfree .ad-sidebar,
 .rny-pass .rny-ad,
 .rny-listing-adfree .rny-ad { display: none !important; }
+
+/* Dark map tiles: OpenStreetMap darkened in the browser (CARTO dark tiles need a key). */
+.leaflet-tile-pane .rny-tiles-dark,
+.rny-tiles-dark {
+  filter: invert(1) hue-rotate(180deg) brightness(0.92) contrast(0.88) saturate(0.6);
+}

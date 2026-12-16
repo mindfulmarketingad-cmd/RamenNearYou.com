@@ -127,7 +127,7 @@ export default function MapExplorer() {
         {/* Map with floating search + chips */}
         <div className="relative flex-1 h-full">
           {error && <p className="absolute inset-0 flex items-center justify-center text-sm text-ink-soft">The map couldn&apos;t load. Please refresh.</p>}
-          <PlacesMap pins={pins} cluster activeId={active} onSelect={select} onBounds={setBounds} user={user} focus={focus} fitKey={undefined} />
+          <PlacesMap pins={pins} cluster activeId={active} onSelect={select} onBounds={setBounds} user={user} focus={focus} fitKey={undefined} zoomPosition="bottomright" />
           <div className="absolute top-3 inset-x-3 z-[650] flex flex-col gap-2 pointer-events-none md:max-w-2xl">
             <form onSubmit={submit} role="search" className="pointer-events-auto flex items-center gap-2">
               <div className="relative flex-1 flex items-center h-11 bg-surface border border-line/12 rounded-full shadow-lg">

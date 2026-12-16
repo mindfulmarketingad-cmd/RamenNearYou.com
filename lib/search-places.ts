@@ -481,6 +481,14 @@ export function runSearch(
     return { list: rank(pool, null, sort, read.nameWords, best).slice(0, 40), widenedArea: true }
   }
 
+  // Fallback lists with no place to anchor them: keep to spots whose name says ramen or noodles,
+  // so a stand-in list never opens with a taco or sushi bar.
+  const ramenNamed = (l: Ranked[]) => {
+    if (center || state) return l
+    const k = l.filter(p => /ramen|noodle|\bpho\b|tsukemen|soba|udon/i.test(p.n))
+    return k.length >= 10 ? k : l
+  }
+
   const hasCriteria = filters.length > 0 || read.minRating != null
   const what = [read.minRating != null ? `${read.minRating}+ star` : '', ...filters.map(k => filterLabel(k).toLowerCase())].filter(Boolean).join(', ')
   let { list, widenedArea } = attempt(true, true)
@@ -494,18 +502,18 @@ export function runSearch(
     const r = attempt(true, false)
     if (r.list.length) {
       notes.push(`No places named “${read.nameWords.join(' ')}”${where ? ` in ${where}` : ''}. Showing ${what ? `${what} ` : 'top-rated '}ramen ${where ? 'nearby' : ''} instead.`.replace(' instead', ' instead').replace('  ', ' '))
-      list = where ? r.list : r.list.slice(0, 40); widened = true
+      list = where ? r.list : ramenNamed(r.list).slice(0, 40); widened = true
     }
   }
   if (!list.length && hasCriteria) {
     const r = attempt(false, false)
     if (r.list.length) {
       notes.push(`Nothing matched ${what}${where ? ` in ${where}` : ''}. Showing the top ramen ${where ? 'nearby' : 'we list'} instead.`)
-      list = where ? r.list : r.list.slice(0, 40); widened = true
+      list = where ? r.list : ramenNamed(r.list).slice(0, 40); widened = true
     }
   }
   if (!list.length) {
-    list = rank(places, center, center ? 'distance' : 'rating').slice(0, 40)
+    list = ramenNamed(rank(places, center, center ? 'distance' : 'rating')).slice(0, 40)
     widened = true
   }
   return { results: list, center, where, filters, notes, widened, nationwide: !center && !state }

@@ -36,6 +36,8 @@ type Props = {
   panToActive?: boolean
   /** Move the view here whenever `focus.key` changes. */
   focus?: { lat: number; lng: number; zoom: number; key: string } | null
+  /** Where the +/- buttons sit. */
+  zoomPosition?: 'topleft' | 'topright' | 'bottomleft' | 'bottomright'
 }
 
 const BRAND = '#B57F50'
@@ -59,7 +61,7 @@ function clusterIcon(count: number): L.DivIcon {
 
 export default function PlacesMap({
   pins, activeId, onSelect, fitKey, center, user, cluster = false, onBounds,
-  interactive = true, className = '', panToActive = false, focus = null,
+  interactive = true, className = '', panToActive = false, focus = null, zoomPosition = 'topleft',
 }: Props) {
   const el = useRef<HTMLDivElement>(null)
   const mapRef = useRef<L.Map | null>(null)
@@ -76,7 +78,7 @@ export default function PlacesMap({
   useEffect(() => {
     if (!el.current || mapRef.current) return
     const map = L.map(el.current, {
-      zoomControl: interactive,
+      zoomControl: false,
       attributionControl: true,
       scrollWheelZoom: interactive,
       dragging: interactive,
@@ -85,6 +87,7 @@ export default function PlacesMap({
       boxZoom: interactive,
       keyboard: interactive,
     }).setView([39.5, -98.35], 4)
+    if (interactive) L.control.zoom({ position: zoomPosition }).addTo(map)
     layerRef.current = L.layerGroup().addTo(map)
     const report = () => {
       const b = map.getBounds()
@@ -93,6 +96,7 @@ export default function PlacesMap({
     }
     map.on('moveend', report)
     mapRef.current = map
+    report()
     setReady(true)
     // The container can get its size after mount (tabs, bottom sheets).
     const ro = new ResizeObserver(() => map.invalidateSize())
@@ -106,14 +110,11 @@ export default function PlacesMap({
     const map = mapRef.current
     if (!ready || !map) return
     baseRef.current?.remove()
-    baseRef.current = (isDark
-      ? L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
-          attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, © <a href="https://carto.com/attributions">CARTO</a>',
-          subdomains: 'abcd', maxZoom: 19,
-        })
-      : L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-          attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>', maxZoom: 19,
-        })).addTo(map)
+    // Dark mode darkens the OpenStreetMap tiles with a CSS filter (no tile key needed).
+    baseRef.current = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>', maxZoom: 19,
+      className: isDark ? 'rny-tiles-dark' : '',
+    }).addTo(map)
     baseRef.current.setZIndex(0)
   }, [ready, isDark])
 
