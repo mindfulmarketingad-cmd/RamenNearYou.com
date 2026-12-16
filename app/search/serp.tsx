@@ -231,7 +231,7 @@ function PlacesPack({ results, onMore, activeId, setActive, user }: {
                 </Link>
                 <div className="flex flex-wrap items-center gap-x-1.5 text-xs text-ink-soft mt-0.5">
                   {p.r != null && <><span className="text-ink font-medium">{p.r.toFixed(1)}</span><Stars rating={p.r} size="xs" /><span>({p.rc.toLocaleString()})</span></>}
-                  {typeLine(p) && <span>· {typeLine(p)}</span>}
+                  {typeLine(p) && <span>{p.r != null ? '· ' : ''}{typeLine(p)}</span>}
                 </div>
                 <div className="text-xs text-ink-soft mt-0.5 truncate">
                   {[p.d != null ? milesLabel(p.d) : null, p.a ?? `${p.c}, ${p.s}`].filter(Boolean).join(' · ')}
@@ -293,8 +293,8 @@ function PlaceRow({ p }: { p: Ranked }) {
         <p className="text-sm text-ink-mid mt-1 leading-relaxed">{snippet(p)}</p>
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-ink-soft mt-1.5">
           {p.r != null && <><Stars rating={p.r} size="xs" /><span>Rating: {p.r.toFixed(1)} · {p.rc.toLocaleString()} reviews</span></>}
-          {p.p && <span>· {p.p}</span>}
-          <span>· <OpenLine p={p} /></span>
+          {p.p && <span>{p.r != null ? '· ' : ''}{p.p}</span>}
+          <span>{p.r != null || p.p ? '· ' : ''}<OpenLine p={p} /></span>
         </div>
         <div className="flex flex-wrap gap-4 mt-2 text-xs font-medium">
           <a href={directionsUrl(p)} target="_blank" rel="nofollow noopener noreferrer" className="inline-flex items-center gap-1 text-brand-ink hover:underline"><Navigation className="w-3.5 h-3.5" />Directions</a>
@@ -366,7 +366,7 @@ function MapsView({ results, center, user }: { results: Ranked[]; center: { lat:
                 </Link>
                 <div className="flex flex-wrap items-center gap-x-1.5 text-xs text-ink-soft mt-0.5">
                   {p.r != null && <><span className="text-ink font-medium">{p.r.toFixed(1)}</span><Stars rating={p.r} size="xs" /><span>({p.rc.toLocaleString()})</span></>}
-                  {typeLine(p) && <span>· {typeLine(p)}</span>}
+                  {typeLine(p) && <span>{p.r != null ? '· ' : ''}{typeLine(p)}</span>}
                 </div>
                 <div className="text-xs text-ink-soft mt-0.5 truncate">{[p.d != null ? milesLabel(p.d) : null, p.a ?? `${p.c}, ${p.s}`].filter(Boolean).join(' · ')}</div>
                 <div className="text-xs mt-0.5"><OpenLine p={p} /></div>
