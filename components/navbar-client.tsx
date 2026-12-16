@@ -29,6 +29,7 @@ const DEAL_ROTATE_MS = 7000
 const NAV_LINKS = [
   { href: '/', label: 'Home' },
   { href: '/search', label: 'Search' },
+  { href: '/map', label: 'Map' },
   { href: '/state', label: 'By State' },
   { href: '/reviews', label: 'Reviews' },
   { href: '/find', label: 'Find' },

@@ -443,6 +443,13 @@ const config = {
       source: '/data/(.*)',
       headers: [{ key: 'Cache-Control', value: 'public, max-age=3600' }],
     },
+    // Search result pages (/search?q=…) stay out of Google's index; the
+    // /search landing page itself stays indexable. Links are still followed.
+    {
+      source: '/search',
+      has: [{ type: 'query', key: 'q' }],
+      headers: [{ key: 'X-Robots-Tag', value: 'noindex, follow' }],
+    },
   ],
   redirects,
 }

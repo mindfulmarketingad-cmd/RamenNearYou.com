@@ -1,5 +1,6 @@
 'use client'
 
+import HomeSearchBar from '@/components/home-search-bar'
 import { useState, useEffect, useMemo, useCallback, useRef, type ReactNode } from 'react'
 import dynamic from 'next/dynamic'
 import Link from 'next/link'
@@ -257,6 +258,8 @@ interface HomeMapHeroProps {
   // with the controls floating on top and no left-hand list panel. Defaults on
   // (homepage + all /find pages); state pages opt out to keep the list layout.
   mapOnly?: boolean
+  /** Show the site search bar over the map (homepage only). */
+  searchBar?: boolean
 }
 
 export default function HomeMapHero({
@@ -271,6 +274,7 @@ export default function HomeMapHero({
   regionBoundary,
   maxDistanceMiles,
   mapOnly = true,
+  searchBar = false,
   introAnimation = false,
   radiusMiles = 20,
   autoLocate = false,
@@ -1227,6 +1231,9 @@ export default function HomeMapHero({
         ? 'absolute top-[4.25rem] inset-x-0 z-[1200] px-2 sm:px-4 flex flex-col items-stretch sm:items-center gap-2 pointer-events-none'
         : listView ? 'px-2 sm:px-4 pt-3 flex flex-col items-stretch sm:items-center gap-2' : ''}${
           introPhase ? ' map-chrome-reveal' : ''}`}>
+
+      {/* Site search, Google Maps style: the bar sits on top of the map. */}
+      {searchBar && mapOnly && !listView && <HomeSearchBar />}
 
       {/* Top filter bar — one horizontally scrollable pill strip on mobile
           (AllTrails-style); on sm+ the location/help/save controls stay pinned

@@ -381,6 +381,7 @@ export default function HomeNearbySection() {
       }
     >
       <HomeMapHero
+        searchBar
         introAnimation
         autoLocate
         radiusMiles={radius}
