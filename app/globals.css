@@ -713,3 +713,8 @@ html.dark .leaflet-container a.leaflet-popup-close-button:focus {
 .rny-tiles-dark {
   filter: invert(1) hue-rotate(180deg) brightness(0.92) contrast(0.88) saturate(0.6);
 }
+
+/* /map on phones: the list sheet covers the bottom of the map, and pinch zoom works there */
+@media (max-width: 767px) {
+  .rny-explorer-map .leaflet-control-zoom { display: none; }
+}
