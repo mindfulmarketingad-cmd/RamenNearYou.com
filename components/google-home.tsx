@@ -184,9 +184,9 @@ function HomeSearchBox({ onLucky }: { onLucky: () => void }) {
         )}
       </form>
 
-      <AdUnit placement="banner" />
+      <AdUnit placement="banner" className="!mb-0" />
 
-      <div className="flex justify-center gap-3">
+      <div className="flex justify-center gap-3 mt-5">
         <button type="submit" form={`${listId}-form`} className="h-9 px-4 rounded bg-sunken border border-line/10 text-ink text-sm font-semibold hover:border-brand/60 hover:shadow-sm">
           Search Ramen
         </button>
