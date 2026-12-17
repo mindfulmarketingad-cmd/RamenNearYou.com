@@ -112,6 +112,7 @@ function SearchHeader({
   return (
     <div className="bg-surface border-b border-line/8">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-4">
+        <div className="max-w-2xl"><AdUnit placement="banner" className="!mt-0" /></div>
         <form onSubmit={submit} role="search" className="flex items-center gap-2 max-w-2xl">
           <label htmlFor="serp-q" className="sr-only">Search ramen</label>
           <div className="relative flex-1 flex items-center h-11 bg-surface border border-line/15 rounded-full shadow-sm focus-within:border-brand focus-within:shadow-md transition-all">
@@ -137,6 +138,8 @@ function SearchHeader({
             <LocateFixed className="w-4 h-4" /> Ramen near me
           </button>
         </form>
+
+        <div className="max-w-2xl"><AdUnit placement="banner" className="!mb-1" /></div>
 
         <nav aria-label="Result type" className="flex items-center gap-1 mt-3 -mb-px overflow-x-auto scrollbar-hide">
           {tabs.map(t => (

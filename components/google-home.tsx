@@ -8,6 +8,7 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
 import RestaurantImage from '@/components/restaurant-image'
+import AdUnit from '@/components/ads/ad-unit'
 import { useRouter } from 'next/navigation'
 import { Search, X, LocateFixed, Star, Loader2 } from 'lucide-react'
 import { isOpenNow } from '@/lib/hours'
@@ -128,8 +129,9 @@ function HomeSearchBox({ onLucky }: { onLucky: () => void }) {
 
   return (
     <div className="w-full max-w-[720px]">
+      <h1 className="font-serif text-[26px] sm:text-[34px] leading-tight font-bold text-ink text-center mb-4">Find Ramen Near Me</h1>
+      <AdUnit placement="banner" />
       <form id={`${listId}-form`} role="search" onSubmit={e => { e.preventDefault(); submit() }} className="relative">
-        <h1 className="font-serif text-[26px] sm:text-[34px] leading-tight font-bold text-ink text-center mb-4">Find Ramen Near Me</h1>
         <div className={`flex items-center h-14 sm:h-16 px-4 sm:px-5 gap-3 bg-surface border border-line/15 shadow-sm focus-within:shadow-md focus-within:border-brand/60 transition-shadow ${showList ? 'rounded-t-[28px] sm:rounded-t-[32px] rounded-b-none' : 'rounded-full'}`}>
           <Search className="w-5 h-5 text-ink-faint shrink-0" aria-hidden="true" />
           <input
@@ -182,7 +184,9 @@ function HomeSearchBox({ onLucky }: { onLucky: () => void }) {
         )}
       </form>
 
-      <div className="flex justify-center gap-3 mt-7">
+      <AdUnit placement="banner" />
+
+      <div className="flex justify-center gap-3">
         <button type="submit" form={`${listId}-form`} className="h-9 px-4 rounded bg-sunken border border-line/10 text-ink text-sm font-semibold hover:border-brand/60 hover:shadow-sm">
           Search Ramen
         </button>

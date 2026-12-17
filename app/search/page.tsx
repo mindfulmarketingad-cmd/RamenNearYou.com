@@ -5,6 +5,7 @@ import Footer from '@/components/footer'
 import SearchBox from './search-box'
 import SearchExploreLinks from './search-explore-links'
 import SearchView from './search-view'
+import AdUnit from '@/components/ads/ad-unit'
 
 // Static page: results are computed in the browser from ?q= (search-view.tsx).
 export const metadata: Metadata = {
@@ -24,11 +25,13 @@ export default function SearchPage() {
             <h1 className="font-serif text-3xl sm:text-4xl font-bold text-ink mb-3">
               Search Ramen Near You
             </h1>
-            <p className="text-ink-soft text-sm sm:text-base mb-8 max-w-lg mx-auto">
+            <p className="text-ink-soft text-sm sm:text-base mb-4 max-w-lg mx-auto">
               Ask in plain English. We&apos;ll pull matching restaurants, pho listings, guides,
               reviews, and map searches from across the site.
             </p>
+            <AdUnit placement="banner" />
             <SearchBox size="hero" autoFocus />
+            <AdUnit placement="banner" />
           </div>
         </div>
     </>

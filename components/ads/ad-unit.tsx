@@ -17,7 +17,7 @@ export const AD_SLOTS = {
 } as const
 
 export type AdSlotName = keyof typeof AD_SLOTS
-export type AdPlacement = 'content' | 'feed' | 'lead' | 'filter' | 'footer' | 'sidebar'
+export type AdPlacement = 'content' | 'feed' | 'lead' | 'filter' | 'footer' | 'sidebar' | 'banner'
 
 export function slotForPlacement(placement: AdPlacement): string {
   return placement === 'sidebar' ? AD_SLOTS.vertical : AD_SLOTS.square
@@ -36,6 +36,7 @@ export function slotForPlacement(placement: AdPlacement): string {
  * - filter — directly under a listing filter bar (all viewports)
  * - footer — just above the site footer
  * - sidebar — desktop column only (Vertical unit)
+ * - banner — short horizontal unit just above or below a search bar
  */
 export default function AdUnit({
   className = '',
@@ -100,8 +101,8 @@ export default function AdUnit({
         style={{ display: 'block' }}
         data-ad-client={AD_CLIENT}
         data-ad-slot={resolvedSlot}
-        data-ad-format="auto"
-        data-full-width-responsive="true"
+        data-ad-format={placement === 'banner' ? 'horizontal' : 'auto'}
+        data-full-width-responsive={placement === 'banner' ? 'false' : 'true'}
       />
     </div>
   )

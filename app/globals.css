@@ -660,6 +660,12 @@ html.dark .leaflet-container a.leaflet-popup-close-button:focus {
 .rny-ad-label { font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-soft); margin: 0 0 0.5rem; }
 .rny-ad ins.adsbygoogle { display: block; width: 100%; min-height: 250px; }
 .rny-ad-lead { display: none; }
+/* Short horizontal banner above/below a search bar. Height is reserved so the
+   bar does not jump; 20px+ gap from the bar and buttons to avoid misclicks. */
+.rny-ad.rny-ad-banner { margin: 1.25rem auto; padding: 0; max-width: 728px; }
+.rny-ad-banner .rny-ad-label { margin-bottom: 0.25rem; }
+.rny-ad-banner ins.adsbygoogle { min-height: 90px; height: 90px; }
+.rny-ad-banner:has(ins[data-ad-status="unfilled"]) { display: none; }
 /* Directly under a filter bar: 20px from the controls, reserved height for CLS. */
 .rny-ad-filter { margin-top: 1.25rem; margin-bottom: 1.5rem; padding-top: 0; padding-bottom: 1.5rem; }
 
@@ -671,6 +677,8 @@ html.dark .leaflet-container a.leaflet-popup-close-button:focus {
      listings, capped). Never stack two manual units back to back. */
   .rny-ad + .rny-ad { display: none; }
   .rny-ad { margin: 1.5rem 0; padding: 1.5rem 0; }
+  .rny-ad.rny-ad-banner { margin: 1.25rem auto; padding: 0; }
+  .rny-ad-banner ins.adsbygoogle { min-height: 100px; height: 100px; }
 }
 
 @media print { .rny-ad { display: none !important; } }
