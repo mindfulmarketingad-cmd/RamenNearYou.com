@@ -4,27 +4,12 @@ import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
 import { usePathname } from 'next/navigation'
-import { Menu, X, Utensils, ArrowRight, Flame } from 'lucide-react'
+import { Menu, X, Utensils, Flame } from 'lucide-react'
 import ThemeToggle from '@/components/theme-toggle'
 
-const BANNER_HEIGHT = 40 // px — keep in sync with the banner's h-10
 const NAVBAR_HEIGHT = 64 // px — keep in sync with the nav row's h-16
 
 const SHOP_AFFILIATE_URL = 'https://amzn.to/4h3lyIL'
-const VIATOR_EXPERIENCES_URL =
-  'https://www.viator.com/searchResults/all?text=Ramen+experiences&pid=P00320180&mcid=42383&medium=link'
-
-// Promo banner rotation. Add or edit slides here — the banner picks up the
-// whole list automatically. `lead` renders in the accent colour, `rest` in
-// white, and each slide carries its own destination.
-const PROMO_DEALS = [
-  { lead: '70% Off', rest: 'Ceramic Ramen Bowls', href: SHOP_AFFILIATE_URL },
-  { lead: '25% Off', rest: 'Stainless Steel Chopsticks', href: SHOP_AFFILIATE_URL },
-  { lead: 'Book Local', rest: 'Ramen Experiences', href: VIATOR_EXPERIENCES_URL },
-  { lead: '50% Off', rest: 'Ramen Making Kits', href: SHOP_AFFILIATE_URL },
-  { lead: '10% Off', rest: 'Wooden Chopsticks', href: SHOP_AFFILIATE_URL },
-]
-const DEAL_ROTATE_MS = 7000
 
 const NAV_LINKS = [
   { href: '/', label: 'Home' },
@@ -43,55 +28,21 @@ export default function NavbarClient({ restaurantCount, phoCount }: { restaurant
   const [menuOpen, setMenuOpen] = useState(false)
   const [isHomepage, setIsHomepage] = useState(false)
   const [scrolled, setScrolled] = useState(false)
-  const [bannerDismissed, setBannerDismissed] = useState(true) // start hidden to avoid SSR/first-paint flash
-  const [dealIndex, setDealIndex] = useState(0)
-  const [dealPaused, setDealPaused] = useState(false)
 
   useEffect(() => {
     setIsHomepage(window.location.pathname === '/')
-    setBannerDismissed(localStorage.getItem('shopBannerDismissed') === '1')
     const onScroll = () => setScrolled(window.scrollY > 20)
     onScroll()
     window.addEventListener('scroll', onScroll, { passive: true })
     return () => window.removeEventListener('scroll', onScroll)
   }, [])
 
-  // Rotate the banner deals. Paused on hover/focus so the copy can't swap out
-  // from under someone reading it, and switched off entirely for visitors who
-  // asked for reduced motion — this is exactly the kind of persistent
-  // background movement that setting exists to stop.
+  // Full fixed-header height (just the navbar now that the promo strip is
+  // gone), exposed for full-viewport-height layouts like the map.
   useEffect(() => {
-    if (dealPaused || PROMO_DEALS.length < 2) return
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
-
-    const timer = setInterval(
-      () => setDealIndex(i => (i + 1) % PROMO_DEALS.length),
-      DEAL_ROTATE_MS,
-    )
-    return () => clearInterval(timer)
-  }, [dealPaused])
-
-  // Promo banner: single top strip. When shown, push the page down by the
-  // banner height so every page's existing top padding (calibrated for the
-  // 64px navbar) still clears the now-taller fixed header.
-  const showBanner = !bannerDismissed
-  useEffect(() => {
-    const extraHeight = showBanner ? BANNER_HEIGHT : 0
-    document.body.style.paddingTop = extraHeight ? `${extraHeight}px` : ''
-    // Full fixed-header height (banner + navbar, or just navbar), exposed so
-    // any full-viewport-height layout (e.g. the mapOnly searchmap) can size
-    // itself against the *actual* header instead of assuming just the navbar.
-    document.documentElement.style.setProperty('--total-header-h', `${extraHeight + NAVBAR_HEIGHT}px`)
-    return () => {
-      document.body.style.paddingTop = ''
-      document.documentElement.style.removeProperty('--total-header-h')
-    }
-  }, [showBanner])
-
-  function dismissBanner() {
-    setBannerDismissed(true)
-    try { localStorage.setItem('shopBannerDismissed', '1') } catch {}
-  }
+    document.documentElement.style.setProperty('--total-header-h', `${NAVBAR_HEIGHT}px`)
+    return () => { document.documentElement.style.removeProperty('--total-header-h') }
+  }, [])
 
   function isActive(href: string) {
     if (href === '/') return pathname === '/'
@@ -100,40 +51,6 @@ export default function NavbarClient({ restaurantCount, phoCount }: { restaurant
 
   return (
     <header className="fixed top-0 left-0 right-0 z-[1200]">
-      {/* Site-wide promo banner — rotates through the affiliate slides. Slides
-          now point at different destinations (shop vs. experiences), so the
-          hover/focus pause below is what keeps a rotation from swapping the
-          link out from under someone reaching to click it. */}
-      {showBanner && (
-        <div className="relative h-10 bg-contrast text-white flex items-center justify-center px-10 overflow-hidden">
-          <a
-            href={PROMO_DEALS[dealIndex].href}
-            target="_blank"
-            rel="noopener noreferrer sponsored"
-            className="group flex items-center gap-2 text-sm font-semibold whitespace-nowrap"
-            onMouseEnter={() => setDealPaused(true)}
-            onMouseLeave={() => setDealPaused(false)}
-            onFocus={() => setDealPaused(true)}
-            onBlur={() => setDealPaused(false)}
-          >
-            {/* Re-keyed per slide so the entrance animation replays. aria-live
-                announces each new deal without moving focus. */}
-            <span key={dealIndex} className="animate-deal-in" aria-live="polite">
-              <span className="text-[#E0A56A]">{PROMO_DEALS[dealIndex].lead}</span>{' '}
-              {PROMO_DEALS[dealIndex].rest}
-            </span>
-            <ArrowRight className="w-4 h-4 text-[#E0A56A] transition-transform group-hover:translate-x-1" />
-          </a>
-          <button
-            onClick={dismissBanner}
-            aria-label="Dismiss"
-            className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-white/50 hover:text-white transition-colors"
-          >
-            <X className="w-4 h-4" />
-          </button>
-        </div>
-      )}
-
       {/* Nav bar — shadow deepens slightly once the page is scrolled, so the
           header reads as "floating above" content instead of a flat static
           bar sitting on top of it. */}
