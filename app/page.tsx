@@ -1,12 +1,11 @@
 import Navbar from '@/components/navbar'
-import Hero from '@/components/hero'
-import FeaturedListings from '@/components/featured-listings'
-import BrothNearMeCarousel from '@/components/broth-near-me-carousel'
-import NearbyRestaurantsCarousel from '@/components/nearby-restaurants-carousel'
+import GoogleHome from '@/components/google-home'
 import CityStateDirectory from '@/components/city-state-directory'
-import CommunityCarousel from '@/components/community-carousel'
+import HomepageAbout from '@/components/homepage-about'
+import HomepageFAQ from '@/components/homepage-faq'
+import FindCrossLinks from '@/components/find-cross-links'
 import Footer from '@/components/footer'
-import { getSiteStats } from '@/lib/restaurants'
+import AdUnit from '@/components/ads/ad-unit'
 
 const organizationSchema = {
   '@context': 'https://schema.org',
@@ -33,63 +32,31 @@ const websiteSchema = {
 }
 
 export default function HomePage() {
-  const { restaurants, cities, states } = getSiteStats()
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationSchema) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteSchema) }} />
-      <main className="min-h-screen bg-[#ffffff]">
+      <main className="min-h-screen bg-surface">
         <Navbar />
-        <Hero restaurantCount={restaurants} cityCount={cities} stateCount={states} />
-        <NearbyRestaurantsCarousel />
-        <FeaturedListings />
-
-        <div className="broth-stack">
-          <BrothNearMeCarousel
-            brothType="Tonkotsu"
-            title="Tonkotsu Ramen Near Me"
-            description="Discover rich, creamy tonkotsu ramen near you. Slow-simmered pork bone broth with deep umami flavor — the most indulgent and iconic bowl in Japanese ramen."
-          />
-          <BrothNearMeCarousel
-            brothType="Spicy"
-            title="Spicy Ramen Near Me"
-            description="Craving heat? These top-rated ramen restaurants near you serve bold, spicy broths — from tantanmen and chili oil to volcano ramen with tongue-tingling fire."
-          />
-          <BrothNearMeCarousel
-            brothType="Miso"
-            title="Miso Ramen Near Me"
-            description="Find rich, fermented miso ramen near you. Hokkaido-style miso broth with corn, butter, and thick noodles — one of the most warming bowls in Japanese cuisine."
-          />
-          <BrothNearMeCarousel
-            brothType="Shoyu"
-            title="Shoyu Ramen Near Me"
-            description="Discover classic shoyu ramen near you. The original Tokyo-style soy sauce broth — clear, savory, and balanced. The perfect entry point into great ramen."
-          />
-          <BrothNearMeCarousel
-            brothType="Vegan"
-            title="Vegan Ramen Near Me"
-            description="Find delicious vegan ramen near you. Plant-based broths with rich umami depth — from mushroom dashi to creamy sesame — proving ramen doesn't need meat to be extraordinary."
-          />
-          <BrothNearMeCarousel
-            brothType="Vegetarian"
-            title="Vegetarian Ramen Near Me"
-            description="Discover vegetarian ramen near you. Hearty vegetable broths, miso-based soups, and egg-topped bowls — satisfying ramen options for plant-forward diners."
-          />
-          <BrothNearMeCarousel
-            brothType="Korean"
-            title="Korean Ramen Near Me"
-            description="Find Korean-style ramen near you. Explore bold, spicy ramyeon-inspired bowls, kimchi broths, and Korean-Japanese fusion spots serving unforgettable noodle dishes."
-          />
-          <BrothNearMeCarousel
-            brothType="Japanese"
-            title="Japanese Ramen Near Me"
-            description="Discover authentic Japanese ramen near you. From traditional Tokyo shoyu to Sapporo miso and Hakata tonkotsu — real Japanese ramen crafted with generations of technique."
-          />
+        {/* Google-style first screen (same layout as GolfSimulatorsNearMe.com):
+            one search box, two buttons, near-me chips, ramen near you. */}
+        <div className="pt-16">
+          <GoogleHome />
         </div>
 
-        <CommunityCarousel />
-        <CityStateDirectory />
-        <Footer />
+        {/* Below the first screen: the city/state directory, about and FAQ
+            text the homepage has always carried, so its internal links and
+            ranking content stay on the page. */}
+        <div id="page-list-view" className="relative z-10 bg-surface">
+          <div className="max-w-4xl mx-auto px-4 sm:px-6">
+            <AdUnit placement="content" />
+          </div>
+          <CityStateDirectory />
+          <HomepageAbout />
+          <HomepageFAQ />
+          <FindCrossLinks />
+          <Footer />
+        </div>
       </main>
     </>
   )
