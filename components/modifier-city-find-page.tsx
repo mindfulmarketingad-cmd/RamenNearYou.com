@@ -30,11 +30,17 @@ export default async function ModifierCityFindPage({
 }) {
   // Scoped to one URL (best-ramen-mobile-al). Other modifier pages keep the shared title and FAQs.
   const ctr = getFindModifierCtr(cityState)
-  const title = ctr?.h1 ?? modifier.title(city.cityName, city.stateName)
+  const title = ctr?.h1 ?? modifier.title(city.cityName, city.stateCode)
   const faqs = ctr?.faqs ?? modifier.faqs(city.cityName, city.stateCode)
-  const about = typeof modifier.about === 'function'
+  const copyNoun = modifier.copyNoun
+  const aboutBase = typeof modifier.about === 'function'
     ? modifier.about(city.cityName, city.stateName, city.stateCode)
     : modifier.about
+  // Static modifier blurbs never named the city, so every URL shared the same
+  // paragraph. Pin the closer to this city unless the copy already does.
+  const about = aboutBase.includes(city.cityName)
+    ? aboutBase
+    : `${aboutBase} The ${city.cityName} map on this page is filtered for ${copyNoun}, so you can compare the local spots first.`
   const cityGuideSlug = CITY_GUIDE_CONTENT_SOURCE[cityState]
   const cityGuidePost = cityGuideSlug ? getBlogPost(cityGuideSlug) : undefined
 
@@ -70,7 +76,7 @@ export default async function ModifierCityFindPage({
         initialCenter={{ lat: city.lat, lng: city.lng }}
         regionBoundary={{ cityName: city.cityName, stateName: city.stateName, citySlug: city.citySlug, stateSlug: city.stateSlug }}
         pageTitle={title}
-        pageDescription={`Showing ${modifier.metaNoun} in ${city.cityName}. Enter your ZIP or use your location to sort by distance.`}
+        pageDescription={`Showing ${copyNoun} in ${city.cityName}. Enter your ZIP or use your location to sort by distance.`}
       />
     </ErrorBoundary>
   )
@@ -91,7 +97,7 @@ export default async function ModifierCityFindPage({
           title={count > 0 ? `${title} — ${count} Spot${count === 1 ? '' : 's'}` : title}
           subtitle={ctr
             ? `2 top-rated ramen spots in Mobile, updated November 12, 2026. Happy Sushi Yester Oaks (4.4 from 440 reviews) and Kai Restaurant (4.4 from 372 reviews).`
-            : `Every spot we track for ${modifier.metaNoun} in ${city.cityName}, ranked by rating and review volume. Search by name, or switch to the map.`}
+            : `Every spot we track for ${copyNoun} in ${city.cityName}, ranked by rating and review volume. Search by name, or switch to the map.`}
           items={listicleItems}
           noun="restaurant"
           nounPlural="restaurants"
@@ -112,19 +118,19 @@ export default async function ModifierCityFindPage({
               {title}
             </h2>
             <p className="text-ink-soft text-sm leading-relaxed mb-4">
-              When I am after {modifier.metaNoun} in {city.cityName}, the list above is where I start. It is
-              already filtered toward {modifier.metaNoun}, so it is easy to compare ratings, hours, and photos
+              When I am after {copyNoun} in {city.cityName}, the list above is where I start. It is
+              already filtered toward {copyNoun}, so it is easy to compare ratings, hours, and photos
               and pick the bowl you actually want — or switch to the map and tap &quot;Use my location&quot; to
               sort the same list by distance.
             </p>
 
             <h2 className="font-serif text-xl sm:text-2xl font-bold text-ink mb-3">
-              What makes great {modifier.metaNoun}
+              What makes great {copyNoun}
             </h2>
             <p className="text-ink-soft text-sm leading-relaxed mb-6">{about}</p>
 
             <h2 className="font-serif text-xl sm:text-2xl font-bold text-ink mb-3">
-              How I find the best {modifier.metaNoun} in {city.cityName}
+              How I find the best {copyNoun} in {city.cityName}
             </h2>
             <p className="text-ink-soft text-sm leading-relaxed mb-4">
               My approach is simple: I favor shops that specialize rather than do a little of everything, and I
@@ -134,11 +140,11 @@ export default async function ModifierCityFindPage({
               distance, so you are never trading quality for a long drive.
             </p>
             <h3 className="text-ink font-semibold text-base mb-2 mt-6">
-              Tips for ordering {modifier.metaNoun}
+              Tips for ordering {copyNoun}
             </h3>
             <ul className="space-y-2.5 mb-6">
               {[
-                `Sort by distance once you set your location so the nearest ${modifier.metaNoun} in ${city.cityName} is on top.`,
+                `Sort by distance once you set your location so the nearest ${copyNoun} in ${city.cityName} is on top.`,
                 'Open a few listings and read the most recent reviews — fresh, specific praise is the best signal.',
                 'Use the Filters button to stack on what matters: open now, price, or dietary needs.',
                 'Ask the shop for noodle firmness and spice level so the bowl arrives exactly how you like it.',

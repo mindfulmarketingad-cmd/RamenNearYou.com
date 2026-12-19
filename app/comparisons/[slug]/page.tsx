@@ -27,7 +27,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!cmp) return {}
   const url = `https://www.ramennearyou.com/comparisons/${cmp.slug}`
   return {
-    title: cmp.title,
+    title: { absolute: cmp.title },
     description: cmp.description,
     alternates: { canonical: url },
     openGraph: {

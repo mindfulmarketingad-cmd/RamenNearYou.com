@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useRef } from 'react'
+import { usePathname } from 'next/navigation'
 
 declare global {
   interface Window {
@@ -37,6 +38,12 @@ export function slotForPlacement(placement: AdPlacement): string {
  * - footer — just above the site footer
  * - sidebar — desktop column only (Vertical unit)
  * - banner — short horizontal unit just above or below a search bar
+ *
+ * App Router client navigations reuse this component when the next
+ * page renders <AdUnit> in the same tree position (for example
+ * /find/dallas-tx → /find/houston-tx). Keying the <ins> by pathname
+ * remounts a fresh slot so adsbygoogle.push() runs once per page view
+ * without pushing an already-filled unit.
  */
 export default function AdUnit({
   className = '',
@@ -49,6 +56,7 @@ export default function AdUnit({
   slot?: string
 }) {
   const insRef = useRef<HTMLModElement>(null)
+  const pathname = usePathname() ?? ''
   const resolvedSlot = slot ?? slotForPlacement(placement)
 
   useEffect(() => {
@@ -90,12 +98,13 @@ export default function AdUnit({
     )
     io.observe(box ?? ins)
     return () => io.disconnect()
-  }, [])
+  }, [pathname, resolvedSlot, placement])
 
   return (
     <div className={`rny-ad rny-ad-${placement} ${className}`.trim()} aria-label="Advertisement">
       <p className="rny-ad-label">Advertisement</p>
       <ins
+        key={`${pathname}:${placement}:${resolvedSlot}`}
         ref={insRef}
         className="adsbygoogle"
         style={{ display: 'block' }}
