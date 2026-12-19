@@ -16,10 +16,15 @@ export function cityTitle(city: City): string {
   return `Ramen Restaurants in ${city.name}, ${STATE_CODE_TO_NAME[city.state] ?? city.state}`
 }
 
+// Highest review-weighted Google rating, ramen shops first, so the lead never
+// names a BBQ or sushi place as the city's top ramen spot.
 function top(results: Ranked[]): Ranked | null {
-  let best: Ranked | null = null
-  for (const p of results) if (p.r != null && p.rc >= 10 && (!best || weighted(p) > weighted(best))) best = p
-  return best
+  for (const tier of [2, 1, 0]) {
+    let best: Ranked | null = null
+    for (const p of results) if (p.x === tier && p.r != null && p.rc >= 10 && (!best || weighted(p) > weighted(best))) best = p
+    if (best) return best
+  }
+  return null
 }
 
 export function CityLead({ city, results, pages }: { city: City; results: Ranked[]; pages: CityPages | null }) {
@@ -32,7 +37,7 @@ export function CityLead({ city, results, pages }: { city: City; results: Ranked
       <p className="mt-2 text-sm text-ink-soft leading-relaxed">
         {results.length.toLocaleString()} ramen, noodle and Japanese {results.length === 1 ? 'spot' : 'spots'} in and around {city.name}, {city.state}
         {shops > 0 ? `, ${shops === results.length ? 'all' : shops} of them ramen ${shops === 1 ? 'shop' : 'shops'}` : ''}.
-        {best && <> {best.n} has the top Google rating here at {best.r!.toFixed(1)} from {best.rc.toLocaleString()} reviews.</>}
+        {best && <> {best.n} is the top-rated {best.x === 2 ? 'ramen shop' : 'spot'} on Google here, at {best.r!.toFixed(1)} from {best.rc.toLocaleString()} reviews.</>}
       </p>
       {page && (
         <Link href={page} className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-brand-ink hover:underline">
