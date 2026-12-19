@@ -2659,7 +2659,6 @@ source,destination,permanent
 /find/antelope-ca,/california,true
 /find/antioch-tn,/tennessee,true
 /find/appleton-wi,/wisconsin,true
-/find/archdale-nc,/north-carolina,true
 /find/arlington-tn,/tennessee,true
 /find/arlington-tx,/texas,true
 /find/ashland-city-tn,/tennessee,true
@@ -2710,8 +2709,6 @@ source,destination,permanent
 /find/bismarck-nd,/north-dakota,true
 /find/bixby-ok,/oklahoma,true
 /find/black-hawk-co,/colorado,true
-/find/black-mountain-nc,/north-carolina,true
-/find/blaine-wa,/washington,true
 /find/bloomingdale-il,/illinois,true
 /find/blountville-tn,/tennessee,true
 /find/blowing-rock-nc,/north-carolina,true
@@ -2814,7 +2811,6 @@ source,destination,permanent
 /find/cliffside-park-nj,/new-jersey,true
 /find/clifton-park-ny,/new-york,true
 /find/clinton-tn,/tennessee,true
-/find/clinton-township-mi,/michigan,true
 /find/clio-mi,/michigan,true
 /find/clyde-nc,/north-carolina,true
 /find/coeur-dalene-id,/idaho,true
@@ -2927,8 +2923,6 @@ source,destination,permanent
 /find/elk-city-ok,/oklahoma,true
 /find/elkhart-in,/indiana,true
 /find/elkin-nc,/north-carolina,true
-/find/elko-nv,/nevada,true
-/find/ellensburg-wa,/washington,true
 /find/elmwood-park-il,/illinois,true
 /find/elon-nc,/north-carolina,true
 /find/elwood-in,/indiana,true
@@ -3143,7 +3137,6 @@ source,destination,permanent
 /find/lake-city-mi,/michigan,true
 /find/lake-lure-nc,/north-carolina,true
 /find/lake-orion-mi,/michigan,true
-/find/lake-stevens-wa,/washington,true
 /find/lakeland-tn,/tennessee,true
 /find/lakewood-nj,/new-jersey,true
 /find/lambertville-mi,/michigan,true
@@ -3155,7 +3148,6 @@ source,destination,permanent
 /find/lansing-il,/illinois,true
 /find/larchmont-ny,/new-york,true
 /find/laughlin-nv,/nevada,true
-/find/laurinburg-nc,/north-carolina,true
 /find/lawrenceburg-in,/indiana,true
 /find/lawrenceville-il,/illinois,true
 /find/leawood-ks,/kansas,true
@@ -3167,7 +3159,6 @@ source,destination,permanent
 /find/lewiston-me,/maine,true
 /find/lewistown-mt,/montana,true
 /find/lexington-ky,/kentucky,true
-/find/lexington-nc,/north-carolina,true
 /find/lexington-sc,/south-carolina,true
 /find/lexington-tn,/tennessee,true
 /find/libby-mt,/montana,true
@@ -3233,7 +3224,6 @@ source,destination,permanent
 /find/medina-tn,/tennessee,true
 /find/meeker-co,/colorado,true
 /find/melvindale-mi,/michigan,true
-/find/mercer-island-wa,/washington,true
 /find/meridian-id,/idaho,true
 /find/meridian-ms,/mississippi,true
 /find/merrimack-nh,/new-hampshire,true
@@ -3301,7 +3291,7 @@ source,destination,permanent
 /find/new-hudson-mi,/michigan,true
 /find/new-providence-nj,/new-jersey,true
 /find/new-rochelle-ny,/new-york,true
-/find/new-york-city-ny,/new-york,true
+/find/new-york-city-ny,/find/new-york-ny,true
 /find/newark-de,/delaware,true
 /find/newcastle-ok,/oklahoma,true
 /find/newland-nc,/north-carolina,true
@@ -3509,7 +3499,6 @@ source,destination,permanent
 /find/pikeville-nc,/north-carolina,true
 /find/pine-bluff-ar,/arkansas,true
 /find/pine-co,/colorado,true
-/find/pineville-nc,/north-carolina,true
 /find/pisgah-forest-nc,/north-carolina,true
 /find/pittsboro-nc,/north-carolina,true
 /find/plainfield-il,/illinois,true
@@ -3577,7 +3566,6 @@ source,destination,permanent
 /find/reidsville-nc,/north-carolina,true
 /find/rensselaer-in,/indiana,true
 /find/reseda-ca,/california,true
-/find/richland-wa,/washington,true
 /find/richlands-nc,/north-carolina,true
 /find/richmond-il,/illinois,true
 /find/richmond-tx,/texas,true
@@ -3648,10 +3636,8 @@ source,destination,permanent
 /find/setauket-east-setauket-ny,/new-york,true
 /find/seymour-in,/indiana,true
 /find/seymour-tn,/tennessee,true
-/find/shallotte-nc,/north-carolina,true
 /find/sharpsburg-nc,/north-carolina,true
 /find/shelby-mt,/montana,true
-/find/shelby-nc,/north-carolina,true
 /find/shelbyville-il,/illinois,true
 /find/shelbyville-in,/indiana,true
 /find/shelbyville-tn,/tennessee,true
@@ -3684,7 +3670,6 @@ source,destination,permanent
 /find/south-valley-nm,/new-mexico,true
 /find/southgate-mi,/michigan,true
 /find/southport-ct,/connecticut,true
-/find/southport-nc,/north-carolina,true
 /find/southwest-ranches-fl,/florida,true
 /find/spanish-fork-ut,/utah,true
 /find/spanish-fort-al,/alabama,true
@@ -3708,7 +3693,6 @@ source,destination,permanent
 /find/stantonsburg-nc,/north-carolina,true
 /find/starkville-ms,/mississippi,true
 /find/stateline-nv,/nevada,true
-/find/statesville-nc,/north-carolina,true
 /find/staunton-il,/illinois,true
 /find/stayton-or,/oregon,true
 /find/sterling-co,/colorado,true
@@ -3843,7 +3827,6 @@ source,destination,permanent
 /find/williamston-nc,/north-carolina,true
 /find/willowbrook-il,/illinois,true
 /find/wilmington-il,/illinois,true
-/find/wilsonville-or,/oregon,true
 /find/winchester-tn,/tennessee,true
 /find/winfield-il,/illinois,true
 /find/wingate-nc,/north-carolina,true

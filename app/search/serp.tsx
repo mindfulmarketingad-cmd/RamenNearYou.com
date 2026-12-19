@@ -21,7 +21,8 @@ import {
   type Ranked, type SortKey,
 } from '@/lib/search-places'
 import { STATE_CODE_TO_NAME } from '@/lib/state-lookups'
-import { useCorpus, usePlaces, useUserLocation } from '@/lib/use-search-data'
+import { useCityPages, useCorpus, usePlaces, useUserLocation } from '@/lib/use-search-data'
+import { CityFacts, CityLead, cityTitle } from './city-search'
 import type { MapPin as Pin } from '@/components/search/places-map'
 
 const PlacesMap = dynamic(() => import('@/components/search/places-map'), {
@@ -430,17 +431,23 @@ export default function Serp({ query }: { query: string }) {
     return runSearch(data.places, read, { filters: active, sort, user: usableUser })
   }, [data, read, active, sortParam, usableUser])
   const content = useMemo(() => (corpus ? searchSite(effective, corpus) : null), [corpus, effective])
+  // A plain city search ("Seattle, WA", "ramen in seattle"): no filters, rating,
+  // name words or "near me". It gets a city H1 and facts on the All tab.
+  const cityHit = read?.place?.kind === 'city' && !read.nearMe && read.minRating == null
+    && read.nameWords.length === 0 && active.length === 0 && run && !run.widened && run.results.length > 0
+    ? read.place.city : null
+  const cityPages = useCityPages(!!cityHit)
 
   useEffect(() => { setShown(PAGE) }, [query, params])
   useEffect(() => {
-    document.title = `${query} - Ramen Search | Ramen Near You`
+    document.title = cityHit ? `${cityTitle(cityHit)} - Search | Ramen Near You` : `${query} - Ramen Search | Ramen Near You`
     // Result pages are for visitors, not for Google's index; links still count.
     let m = document.querySelector('meta[name="robots"]') as HTMLMetaElement | null
     const prev = m?.content ?? null
     if (!m) { m = document.createElement('meta'); m.name = 'robots'; document.head.appendChild(m) }
     m.content = 'noindex, follow'
     return () => { if (m) { if (prev == null) m.remove(); else m.content = prev } }
-  }, [query])
+  }, [query, cityHit])
 
   const setParams = (upd: Record<string, string | null>) => {
     const sp = new URLSearchParams(params.toString())
@@ -597,9 +604,10 @@ export default function Serp({ query }: { query: string }) {
       {header}
       <div className="max-w-6xl mx-auto px-4 sm:px-6 py-4">
         <div className="max-w-3xl">
+          {cityHit && <CityLead city={cityHit} results={results} pages={cityPages} />}
           <p className="text-xs text-ink-faint mb-3">{results.length === 1 ? "1 result" : `About ${results.length.toLocaleString()} results`}</p>
           {notices}
-          <h1 className="sr-only">Ramen search results for {query}</h1>
+          {!cityHit && <h1 className="sr-only">Ramen search results for {query}</h1>}
           {results.length > 0 && (
             <PlacesPack results={results} onMore={() => setTab('map')} activeId={packActive} setActive={setPackActive} user={usableUser} />
           )}
@@ -632,6 +640,7 @@ export default function Serp({ query }: { query: string }) {
               More results
             </button>
           )}
+          {cityHit && data && <CityFacts city={cityHit} results={results} cities={data.geo.cities} pages={cityPages} />}
           {stateName && (
             <p className="mt-6 text-xs text-ink-soft">Browse every city we list in <Link href={`/state`} className="text-brand-ink hover:underline">{stateName}</Link>.</p>
           )}

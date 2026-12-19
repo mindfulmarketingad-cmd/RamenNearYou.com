@@ -103,3 +103,17 @@ export function useUserLocation(askNow: boolean) {
 
   return { loc, state, ask }
 }
+
+let cityPagesPromise: Promise<Record<string, [string, 0 | 1]>> | null = null
+/** Built /find city pages by "city|ST" key (/data/city-pages.json). */
+export function useCityPages(enabled = true) {
+  const [pages, setPages] = useState<Record<string, [string, 0 | 1]> | null>(null)
+  useEffect(() => {
+    if (!enabled) return
+    let live = true
+    cityPagesPromise ??= fetch('/data/city-pages.json').then(r => { if (!r.ok) throw new Error(`city-pages ${r.status}`); return r.json() })
+    cityPagesPromise.then(p => { if (live) setPages(p) }, () => { cityPagesPromise = null })
+    return () => { live = false }
+  }, [enabled])
+  return pages
+}

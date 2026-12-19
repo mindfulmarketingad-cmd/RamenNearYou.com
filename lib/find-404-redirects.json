@@ -1,5 +1,5 @@
 {
- "note": "Never-built /find modifier pages that 404'd but earned >= 3 Google-referred pageviews (Vercel Web Analytics, 2026-09-01 to 2026-11-10). Each 308s to its /find city page when that page is built and indexable, otherwise to the modifier's nationwide hub. scripts/generate-vercel-json.ts packs these into one rule per target.",
+ "note": "Never-built /find modifier pages that 404'd but earned >= 3 Google-referred pageviews (Vercel Web Analytics, 2026-09-01 to 2026-11-10). Each 308s to its /find city page when that page is built and indexable, otherwise to the modifier's nationwide hub. scripts/generate-vercel-json.ts packs these into one rule per target. The /find/*-in-new-york-city-ny pages (Dec 19 2026) 308 to their /find/*-in-new-york-ny twins: New York City and New York, NY were two city records for one city.",
  "redirects": {
   "/find/best-ramen-clackamas-or": "/find/clackamas-or",
   "/find/best-ramen-commack-ny": "/find/best-ramen-near-me",
@@ -53,6 +53,11 @@
   "/find/shokku-ramen-in-hartford-ct": "/find/hartford-ct",
   "/find/sushi-near-in-brazil-in": "/find/sushi-near-me",
   "/find/vegan-ramen-in-fayetteville-ar": "/find/fayetteville-ar",
-  "/find/vegan-ramen-in-nashua-nh": "/find/nashua-nh"
+  "/find/vegan-ramen-in-nashua-nh": "/find/nashua-nh",
+  "/find/champon-ramen-in-new-york-city-ny": "/find/champon-ramen-in-new-york-ny",
+  "/find/cheap-ramen-restaurants-in-new-york-city-ny": "/find/cheap-ramen-restaurants-in-new-york-ny",
+  "/find/gluten-free-ramen-in-new-york-city-ny": "/find/gluten-free-ramen-in-new-york-ny",
+  "/find/pet-friendly-ramen-in-new-york-city-ny": "/find/pet-friendly-ramen-in-new-york-ny",
+  "/find/shokku-ramen-in-new-york-city-ny": "/find/shokku-ramen-in-new-york-ny"
  }
 }

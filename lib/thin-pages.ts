@@ -6,10 +6,11 @@
 // pages in and out (the Sep–Nov 2026 Search Console impression swings).
 //
 // Rules (data-based, evaluated at build time):
-//   - /find/{city}-{st} and /find/pho-restaurants-{city}-{st}: fewer than
-//     MIN_FIND_LISTINGS restaurants on the page. City pages use this count
-//     only — a keep-list hit does not put a 1- or 2-listing city back in
-//     the index.
+//   - /find/{city}-{st}: fewer than MIN_FIND_LISTINGS open ramen, noodle or
+//     Japanese spots (cityRamenCount). City pages use this count only — a
+//     keep-list hit does not put a thin city back in the index.
+//   - /find/pho-restaurants-{city}-{st}: fewer than MIN_FIND_LISTINGS
+//     restaurants on the page.
 //   - /find/{modifier}-{city}-{st}: noindex when the modifier applies no
 //     filter (ramen-spots-near-me-in-*, ramen-shop-in-*, …), when the
 //     filtered list is the same set as the city page or has fewer than
@@ -95,7 +96,9 @@ function modifierIsThin(param: string, modifier: FindModifier, rest: string): bo
   const matched = db.filter((r) => restaurantMatchesModifier(r, modifier.filter))
   if (matched.length < MIN_FIND_LISTINGS || matched.length === db.length) return true
   const path = `/find/${param}`
-  return !PRE_DROP.has(path) && !KEEP.has(path)
+  // A page moved from a duplicate city record keeps its old URL's history.
+  const twin = path.endsWith('-new-york-ny') ? path.replace(/-new-york-ny$/, '-new-york-city-ny') : null
+  return !PRE_DROP.has(path) && !KEEP.has(path) && !(twin && (PRE_DROP.has(twin) || KEEP.has(twin)))
 }
 
 function computeFindThin(param: string): boolean {
@@ -108,9 +111,18 @@ function computeFindThin(param: string): boolean {
   if (mod) return modifierIsThin(param, mod.modifier, mod.rest)
   const city = resolveFindCity(param)
   if (!city || !city.known) return false
-  const db = getRestaurantsByCity(city.citySlug, city.stateSlug)
-  const count = db.length > 0 ? db.length : getSupplementListings(city.citySlug, city.stateCode).length
-  return count < MIN_FIND_LISTINGS
+  return cityRamenCount(city.citySlug, city.stateSlug, city.stateCode) < MIN_FIND_LISTINGS
+}
+
+/** Open ramen, noodle or Japanese spots a city page lists (Dec 19 2026). A
+ *  city page needs MIN_FIND_LISTINGS of these to be indexed, so a "ramen in
+ *  X" page that only lists sushi bars, teriyaki or bubble tea stays out of
+ *  the index. Places-only cities (capitals, major cities) count their Places
+ *  rows, which come from a ramen search. */
+export function cityRamenCount(citySlug: string, stateSlug: string, stateCode: string): number {
+  const db = getRestaurantsByCity(citySlug, stateSlug)
+  if (db.length === 0) return getSupplementListings(citySlug, stateCode).length
+  return db.filter((r) => r.businessStatus !== 'CLOSED_PERMANENTLY' && ramenTier(r) > 0).length
 }
 
 const findCache = new Map<string, boolean>()

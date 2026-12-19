@@ -3,7 +3,6 @@ import { Playfair_Display, DM_Sans } from 'next/font/google'
 import { Analytics } from '@vercel/analytics/next'
 import Script from 'next/script'
 import { Toaster } from '@/components/ui/sonner'
-import SalePopup from '@/components/sale-popup'
 import PassGateHost from '@/components/pass/pass-gate-host'
 import AnalyticsTracker from '@/components/analytics-tracker'
 import { ThemeProvider } from '@/components/theme-provider'
@@ -149,7 +148,6 @@ export default function RootLayout({
           Skip to main content
         </a>
         <div id="main-content">{children}</div>
-        <SalePopup />
         <PassGateHost />
         <Toaster position="bottom-center" />
         {process.env.NODE_ENV === 'production' && <Analytics />}
