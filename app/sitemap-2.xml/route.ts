@@ -10,7 +10,7 @@ import { getCityListicleParams, getCityPhoListicleParams } from '@/lib/city-list
 import { CITY_GUIDE_REDIRECTS } from '@/lib/city-guide-migration'
 import { isRetiredPage } from '@/lib/retired-pages'
 import { isThinListing } from '@/lib/thin-pages'
-import { SITEMAP_BASE_URL, SITE_LAUNCH, LAST_CONTENT, buildUrlsetXml, xmlResponse, type SitemapEntry } from '@/lib/sitemap-xml'
+import { SITEMAP_BASE_URL, SITE_LAUNCH, LAST_CONTENT, LAST_RECIPES, parseContentDate, buildUrlsetXml, xmlResponse, type SitemapEntry } from '@/lib/sitemap-xml'
 
 // Everything except /find (which alone runs ~44.9k URLs and needs its own
 // sitemap): states, cities, restaurants, city × filter pages, broth-by-city
@@ -20,13 +20,21 @@ import { SITEMAP_BASE_URL, SITE_LAUNCH, LAST_CONTENT, buildUrlsetXml, xmlRespons
 // Generated once at build time and served as a static asset.
 export const dynamic = 'force-static'
 
-// A post's own date (e.g. "October 30, 2026" or "2025-06-01") as a UTC
-// midnight, so <lastmod> doesn't depend on the build machine's timezone.
-// Falls back to LAST_CONTENT if the date can't be parsed.
 function blogPostLastModified(value: string): Date {
-  const d = new Date(value)
-  if (Number.isNaN(d.getTime())) return LAST_CONTENT
-  return /^\d{4}-\d{2}-\d{2}$/.test(value) ? d : new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()))
+  return parseContentDate(value)
+}
+
+function recipeLastModified(value: string): Date {
+  return parseContentDate(value, LAST_RECIPES)
+}
+
+function latestBlogLastModified(): Date {
+  let latest = SITE_LAUNCH
+  for (const post of blogPosts) {
+    const d = blogPostLastModified(post.lastModified ?? post.date)
+    if (d > latest) latest = d
+  }
+  return latest
 }
 
 export async function GET() {
@@ -106,7 +114,7 @@ export async function GET() {
   // /recipes hub + individual recipes
   const recipePages: SitemapEntry[] = getAllRecipes().map((r) => ({
     url: `${SITEMAP_BASE_URL}/recipes/${r.slug}`,
-    lastModified: LAST_CONTENT,
+    lastModified: recipeLastModified(r.date),
     changeFrequency: 'monthly',
     priority: 0.6,
   }))
@@ -149,10 +157,10 @@ export async function GET() {
     { url: `${SITEMAP_BASE_URL}/comparisons`, lastModified: LAST_CONTENT, changeFrequency: 'weekly', priority: 0.7 },
     { url: `${SITEMAP_BASE_URL}/menu/jinya-ramen-bar-menu`, lastModified: LAST_CONTENT, changeFrequency: 'monthly', priority: 0.6 },
     { url: `${SITEMAP_BASE_URL}/catering`, lastModified: LAST_CONTENT, changeFrequency: 'monthly', priority: 0.6 },
-    { url: `${SITEMAP_BASE_URL}/blog`, lastModified: LAST_CONTENT, changeFrequency: 'weekly', priority: 0.7 },
+    { url: `${SITEMAP_BASE_URL}/blog`, lastModified: latestBlogLastModified(), changeFrequency: 'weekly', priority: 0.7 },
     { url: `${SITEMAP_BASE_URL}/products`, lastModified: LAST_CONTENT, changeFrequency: 'weekly', priority: 0.7 },
     { url: `${SITEMAP_BASE_URL}/collections`, lastModified: LAST_CONTENT, changeFrequency: 'weekly', priority: 0.7 },
-    { url: `${SITEMAP_BASE_URL}/recipes`, lastModified: LAST_CONTENT, changeFrequency: 'weekly', priority: 0.7 },
+    { url: `${SITEMAP_BASE_URL}/recipes`, lastModified: LAST_RECIPES, changeFrequency: 'weekly', priority: 0.7 },
     { url: `${SITEMAP_BASE_URL}/collections/ceramic-ramen-bowls`, lastModified: LAST_CONTENT, changeFrequency: 'monthly', priority: 0.6 },
     { url: `${SITEMAP_BASE_URL}/collections/ramen-cookers`, lastModified: LAST_CONTENT, changeFrequency: 'monthly', priority: 0.6 },
     { url: `${SITEMAP_BASE_URL}/faq`, lastModified: LAST_CONTENT, changeFrequency: 'monthly', priority: 0.6 },

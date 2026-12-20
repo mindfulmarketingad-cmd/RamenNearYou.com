@@ -21,6 +21,7 @@ import { STATE_CODE_TO_SLUG, STATE_CODE_TO_NAME } from '@/lib/state-lookups'
 import { MAJOR_CITIES_PARAMS } from '@/lib/major-cities-list'
 import { getFindCityParams, resolveFindCity } from '@/lib/find-city'
 import { matchModifier, FIND_MODIFIERS } from '@/lib/find-modifiers'
+import { restaurantMatchesModifier } from '@/lib/modifier-match'
 import ModifierCityFindPage from '@/components/modifier-city-find-page'
 import { matchNeighborhood, getNeighborhoodParams, getNeighborhoodRestaurants, neighborhoodStateName, getNeighborhoodsForCity, neighborhoodParam } from '@/lib/neighborhoods'
 import NeighborhoodFindPage from '@/components/neighborhood-find-page'
@@ -71,6 +72,28 @@ function liveParams(params: string[]): Array<{ cityState: string }> {
   return params.filter(p => !isRetiredPage(`/find/${p}`)).map(cityState => ({ cityState }))
 }
 
+function clipMeta(text: string, max = 155): string {
+  if (text.length <= max) return text
+  const sliced = text.slice(0, max - 1)
+  const trimmed = sliced.replace(/\s+\S*$/, '')
+  return `${trimmed || sliced}…`
+}
+
+function titleWithCount(base: string, count: number): string {
+  if (count <= 0) return base
+  const next = `${base} (${count} Spot${count === 1 ? '' : 's'})`
+  return next.length <= 60 ? next : base
+}
+
+/** Keep the document title inside ~60 characters once the brand suffix is added. */
+function serpTitle(title: string): string | { absolute: string } {
+  return title.length > 42 ? { absolute: title } : title
+}
+
+function searchPhrase(metaNoun: string): string {
+  return metaNoun.startsWith('best ') ? `the ${metaNoun}` : metaNoun
+}
+
 export async function generateMetadata(
   { params }: { params: Promise<{ cityState: string }> }
 ): Promise<Metadata> {
@@ -115,10 +138,20 @@ export async function generateMetadata(
     // Title and description overrides stay on the named URL. Every other
     // modifier page keeps the shared template.
     const ctr = getFindModifierCtr(cityState)
-    const title = ctr?.title ?? mod.modifier.title(city.cityName, city.stateName)
-    const description = ctr?.description ?? `Find ${mod.modifier.metaNoun} in ${city.cityName}, ${city.stateName}. Browse spots near ${city.cityName} — filter by location, price, and hours.`
+    const dbRestaurants = getRestaurantsByCity(city.citySlug, city.stateSlug).filter(r => restaurantMatchesModifier(r, mod.modifier.filter))
+    const placesResults = dbRestaurants.length === 0 ? getSupplementListings(city.citySlug, city.stateCode) : []
+    const ranked = [...(dbRestaurants.length > 0 ? dbRestaurants : placesResults)].sort(compareForRamen)
+    const count = dbRestaurants.length > 0 ? dbRestaurants.length : placesResults.length
+    const top = ranked[0]
+    const phrase = searchPhrase(mod.modifier.metaNoun)
+    const title = ctr?.title ?? titleWithCount(mod.modifier.title(city.cityName, city.stateCode), count)
+    const description = ctr?.description ?? clipMeta(
+      count > 0 && top?.name
+        ? `${top.name}${top.rating ? ` (${Number(top.rating).toFixed(1)}★)` : ''} ranks first for ${phrase} in ${city.cityName}, ${city.stateCode}. Compare ${count} ${count === 1 ? 'spot' : 'spots'}, hours, and a map.`
+        : `Find ${phrase} near you in ${city.cityName}, ${city.stateName}. Filter by location, price, and hours.`
+    )
     return {
-      title: ctr ? { absolute: title } : title,
+      title: ctr ? { absolute: title } : serpTitle(title),
       description,
       alternates: { canonical: `https://www.ramennearyou.com/find/${cityState}` },
     ...(isThinFindPage(cityState) ? { robots: NOINDEX_ROBOTS } : {}),
@@ -147,16 +180,19 @@ export async function generateMetadata(
   // "Best Ramen Restaurants In {City}" title ranked in the top 10 and barely
   // got clicks.
   const count = restaurants.length + supplements.length
-  const spotLabel = count === 1 ? 'Spot' : 'Spots'
-  const title = count > 0
-    ? `Best Ramen Near Me in ${cityName}, ${stateCode} (${count} ${spotLabel})`
-    : `Best Ramen Near Me in ${cityName}, ${stateCode}`
-  const description = count > 0
-    ? `Compare ${count} ramen ${count === 1 ? 'restaurant' : 'restaurants'} in ${cityName}, ${stateCode} — ratings, hours, and a map. Filter tonkotsu, miso, shoyu, spicy, and open-now bowls near you.`
-    : `Find ramen near you in ${cityName}, ${stateCode}. Browse spots with ratings, hours, and directions.`
+  const ranked = [...(restaurants.length > 0 ? restaurants : supplements)].sort(compareForRamen)
+  const top = ranked[0]
+  const title = titleWithCount(`Best Ramen Near Me in ${cityName}, ${stateCode}`, count)
+  const description = clipMeta(
+    count > 0 && top?.name
+      ? `${top.name}${top.rating ? ` (${Number(top.rating).toFixed(1)}★)` : ''} leads ${count} ramen ${count === 1 ? 'spot' : 'spots'} in ${cityName}, ${stateCode}. Ratings, hours, and a map for the best ramen near you.`
+      : count > 0
+        ? `Compare ${count} ramen ${count === 1 ? 'restaurant' : 'restaurants'} in ${cityName}, ${stateCode} — ratings, hours, and a map. Filter tonkotsu, miso, shoyu, spicy, and open-now bowls near you.`
+        : `Find ramen near you in ${cityName}, ${stateCode}. Browse spots with ratings, hours, and directions.`
+  )
 
   return {
-    title,
+    title: serpTitle(title),
     description,
     alternates: { canonical: `https://www.ramennearyou.com/find/${cityState}` },
     ...(isThinFindPage(cityState) ? { robots: NOINDEX_ROBOTS } : {}),
@@ -272,7 +308,7 @@ export default async function CityFindPage(
     .filter(m => isLiveFindModifier(`${m.prefix}-${cityState}`))
     .map(m => ({
       href: `/find/${m.prefix}-${cityState}`,
-      label: m.title(cityName, stateName),
+      label: m.title(cityName, stateCode),
     }))
 
   // Single source of truth for the FAQ — rendered on the page and emitted as

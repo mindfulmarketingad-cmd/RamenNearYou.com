@@ -18,6 +18,10 @@ export interface FindModifier {
   title: (city: string, stateName: string) => string
   /** Lowercase noun used in meta descriptions, e.g. "tonkotsu ramen" */
   metaNoun: string
+  /** Noun phrase for on-page headings and body copy. Kept free of words the
+   *  templates already supply ("best", "great") so headings never read
+   *  "great best ramen" or "the best best ramen". */
+  copyNoun: string
   /** Breadcrumb hub link */
   hubHref: string
   hubLabel: string
@@ -35,6 +39,7 @@ export const FIND_MODIFIERS: FindModifier[] = [
     filter: { initialFlags: ['takeout'] },
     title: (c, s) => `Ramen Takeout in ${c}, ${s}`,
     metaNoun: 'ramen takeout',
+    copyNoun: 'takeout ramen',
     hubHref: '/find/ramen-takeout',
     hubLabel: 'Ramen Takeout',
     about: (city, state, st) =>
@@ -52,6 +57,7 @@ export const FIND_MODIFIERS: FindModifier[] = [
     filter: { initialPrices: ['budget'] },
     title: (c, s) => `Cheap Ramen Restaurants in ${c}, ${s}`,
     metaNoun: 'cheap ramen',
+    copyNoun: 'cheap ramen',
     hubHref: '/find/cheap-ramen',
     hubLabel: 'Cheap Ramen',
     about: (city, state, st) =>
@@ -69,6 +75,7 @@ export const FIND_MODIFIERS: FindModifier[] = [
     filter: { initialQuery: 'jinya' },
     title: (c, s) => `Jinya Ramen Bars in ${c}, ${s}`,
     metaNoun: 'JINYA Ramen Bar locations',
+    copyNoun: 'JINYA ramen',
     hubHref: '/find/jinya-ramen',
     hubLabel: 'JINYA Ramen Bar',
     about: (city, state, st) =>
@@ -86,6 +93,7 @@ export const FIND_MODIFIERS: FindModifier[] = [
     filter: { initialBowls: ['vegan'] },
     title: (c, s) => `Vegan Ramen In ${c}, ${s}`,
     metaNoun: 'vegan ramen',
+    copyNoun: 'vegan ramen',
     hubHref: '/vegan-ramen-near-me',
     hubLabel: 'Vegan Ramen',
     about:
@@ -99,12 +107,13 @@ export const FIND_MODIFIERS: FindModifier[] = [
   {
     prefix: 'best-ramen',
     filter: { initialFlags: ['top-rated'] },
-    title: (c, s) => `Best Ramen In ${c}, ${s}`,
+    title: (c, s) => `Best Ramen Near Me in ${c}, ${s}`,
     metaNoun: 'best ramen',
+    copyNoun: 'ramen',
     hubHref: '/find/best-ramen-near-me',
     hubLabel: 'Best Ramen',
-    about:
-      'The best ramen restaurants share a few traits: a broth simmered in-house rather than shortcuts, noodles with real bite, and a rating that holds up across a large number of reviews rather than a handful of lucky five-stars. This map is sorted so the highest-rated, most-reviewed spots near you rank first.',
+    about: (city, state) =>
+      `The best ramen in ${city}, ${state} usually comes from shops that simmer broth in-house, serve noodles with real bite, and hold a strong rating across a large number of reviews rather than a handful of lucky five-stars. This map is sorted so the highest-rated, most-reviewed spots in ${city} rank first.`,
     faqs: (city, st) => [
       { q: `What is the best ramen in ${city}?`, a: `The map above is sorted so the highest-rated ramen restaurants in ${city}, ${st} rank first, with review count as the tiebreaker. Enter your ZIP or click "Use my location" to see the best bowl closest to you.` },
       { q: `How is "best" ranked on this page?`, a: `Rating first, review count as the tiebreaker, and a minimum review threshold so a perfect score from only a few reviews doesn't outrank a proven favorite with thousands behind it.` },
@@ -116,6 +125,7 @@ export const FIND_MODIFIERS: FindModifier[] = [
     filter: { initialBowls: ['tonkotsu'] },
     title: (c, s) => `Ramen Tonkotsu In ${c}, ${s}`,
     metaNoun: 'tonkotsu ramen',
+    copyNoun: 'tonkotsu ramen',
     hubHref: '/find/tonkotsu-ramen',
     hubLabel: 'Tonkotsu Ramen',
     about:
@@ -131,6 +141,7 @@ export const FIND_MODIFIERS: FindModifier[] = [
     filter: { initialBowls: ['miso'] },
     title: (c, s) => `Ramen Miso In ${c}, ${s}`,
     metaNoun: 'miso ramen',
+    copyNoun: 'miso ramen',
     hubHref: '/find/miso-ramen',
     hubLabel: 'Miso Ramen',
     about:
@@ -146,6 +157,7 @@ export const FIND_MODIFIERS: FindModifier[] = [
     filter: { initialBowls: ['spicy-miso'] },
     title: (c, s) => `Ramen Spicy Miso ${c}, ${s}`,
     metaNoun: 'spicy miso ramen',
+    copyNoun: 'spicy miso ramen',
     hubHref: '/find/ramen-spicy-miso-near-me',
     hubLabel: 'Ramen Spicy Miso',
     about:
@@ -161,6 +173,7 @@ export const FIND_MODIFIERS: FindModifier[] = [
     filter: { initialBowls: ['shoyu'] },
     title: (c, s) => `Ramen Shoyu In ${c}, ${s}`,
     metaNoun: 'shoyu ramen',
+    copyNoun: 'shoyu ramen',
     hubHref: '/find/shoyu-ramen',
     hubLabel: 'Shoyu Ramen',
     about:
@@ -176,6 +189,7 @@ export const FIND_MODIFIERS: FindModifier[] = [
     filter: { initialBowls: ['shio'] },
     title: (c, s) => `Shio Ramen In ${c}, ${s}`,
     metaNoun: 'shio ramen',
+    copyNoun: 'shio ramen',
     hubHref: '/find/shio-ramen',
     hubLabel: 'Shio Ramen',
     about:
@@ -191,6 +205,7 @@ export const FIND_MODIFIERS: FindModifier[] = [
     filter: { initialQuery: 'beef' },
     title: (c, s) => `Beef Ramen In ${c}, ${s}`,
     metaNoun: 'beef ramen',
+    copyNoun: 'beef ramen',
     hubHref: '/find/beef-ramen',
     hubLabel: 'Beef Ramen',
     about:
@@ -206,6 +221,7 @@ export const FIND_MODIFIERS: FindModifier[] = [
     filter: { initialFlags: ['open-late'] },
     title: (c, s) => `Ramen Open Late In ${c}, ${s}`,
     metaNoun: 'ramen open late',
+    copyNoun: 'late-night ramen',
     hubHref: '/find/ramen-open-late',
     hubLabel: 'Ramen Open Late',
     about:
@@ -221,6 +237,7 @@ export const FIND_MODIFIERS: FindModifier[] = [
     filter: { initialFlags: ['open-now'] },
     title: (c, s) => `Ramen Open Now In ${c}, ${s}`,
     metaNoun: 'ramen open now',
+    copyNoun: 'open-now ramen',
     hubHref: '/find/ramen-open-now',
     hubLabel: 'Ramen Open Now',
     about:
@@ -236,6 +253,7 @@ export const FIND_MODIFIERS: FindModifier[] = [
     filter: {},
     title: (c, s) => `Traditional Ramen In ${c}, ${s}`,
     metaNoun: 'traditional ramen',
+    copyNoun: 'traditional ramen',
     hubHref: '/find/traditional-ramen',
     hubLabel: 'Traditional Ramen',
     about:
@@ -251,6 +269,7 @@ export const FIND_MODIFIERS: FindModifier[] = [
     filter: {},
     title: (c, s) => `Chicken Katsu Ramen In ${c}, ${s}`,
     metaNoun: 'chicken katsu ramen',
+    copyNoun: 'chicken katsu ramen',
     hubHref: '/find/chicken-katsu-ramen',
     hubLabel: 'Chicken Katsu Ramen',
     about:
@@ -266,6 +285,7 @@ export const FIND_MODIFIERS: FindModifier[] = [
     filter: { initialFlags: ['open-midnight'] },
     title: (c, s) => `Ramen Open 24 Hours In ${c}, ${s}`,
     metaNoun: 'late-night ramen',
+    copyNoun: 'late-night ramen',
     hubHref: '/find/ramen-open-24-hours',
     hubLabel: 'Ramen Open 24 Hours',
     about:
@@ -281,6 +301,7 @@ export const FIND_MODIFIERS: FindModifier[] = [
     filter: {},
     title: (c, s) => `Ramen Shops In ${c}, ${s}`,
     metaNoun: 'ramen shops',
+    copyNoun: 'ramen shops',
     hubHref: '/find/ramen-shop',
     hubLabel: 'Ramen Shops',
     about:
@@ -296,6 +317,7 @@ export const FIND_MODIFIERS: FindModifier[] = [
     filter: { initialFlags: ['new-ramen'] },
     title: (c, s) => `New Ramen Places In ${c}, ${s}`,
     metaNoun: 'new ramen places',
+    copyNoun: 'new ramen shops',
     hubHref: '/find/new-ramen-near-me',
     hubLabel: 'New Ramen Places',
     about:
@@ -311,6 +333,7 @@ export const FIND_MODIFIERS: FindModifier[] = [
     filter: { initialFlags: ['fish-ramen'] },
     title: (c, s) => `Fish Ramen In ${c}, ${s}`,
     metaNoun: 'fish ramen',
+    copyNoun: 'fish ramen',
     hubHref: '/find/fish-ramen-near-me',
     hubLabel: 'Fish Ramen',
     about:
@@ -326,6 +349,7 @@ export const FIND_MODIFIERS: FindModifier[] = [
     filter: { initialFlags: ['ramen-sushi'] },
     title: (c, s) => `Ramen and Sushi In ${c}, ${s}`,
     metaNoun: 'ramen and sushi',
+    copyNoun: 'ramen and sushi',
     hubHref: '/find/ramen-sushi-near-me',
     hubLabel: 'Ramen and Sushi',
     about:
@@ -341,6 +365,7 @@ export const FIND_MODIFIERS: FindModifier[] = [
     filter: { initialFlags: ['sushi'] },
     title: (c, s) => `Sushi Near ${c}, ${s}`,
     metaNoun: 'sushi',
+    copyNoun: 'sushi',
     hubHref: '/find/sushi-near-me',
     hubLabel: 'Sushi',
     about:
@@ -356,6 +381,7 @@ export const FIND_MODIFIERS: FindModifier[] = [
     filter: { initialFlags: ['lo-mein'] },
     title: (c, s) => `Lo Mein Near ${c}, ${s}`,
     metaNoun: 'lo mein',
+    copyNoun: 'lo mein',
     hubHref: '/find/lo-mein-near-me',
     hubLabel: 'Lo Mein',
     about:
@@ -371,6 +397,7 @@ export const FIND_MODIFIERS: FindModifier[] = [
     filter: { initialFlags: ['full-bar'] },
     title: (c, s) => `Ramen Karaoke Bars In ${c}, ${s}`,
     metaNoun: 'ramen karaoke bars',
+    copyNoun: 'ramen karaoke bars',
     hubHref: '/find/ramen-karaoke-bar',
     hubLabel: 'Ramen Karaoke Bars',
     about:
@@ -386,6 +413,7 @@ export const FIND_MODIFIERS: FindModifier[] = [
     filter: { initialFlags: ['full-bar'] },
     title: (c, s) => `Ramen Restaurants With Happy Hour In ${c}, ${s}`,
     metaNoun: 'ramen restaurants with happy hour',
+    copyNoun: 'happy-hour ramen',
     hubHref: '/find/ramen-happy-hour',
     hubLabel: 'Happy Hour',
     about:
@@ -401,6 +429,7 @@ export const FIND_MODIFIERS: FindModifier[] = [
     filter: { initialFlags: ['top-rated'] },
     title: (c, s) => `Michelin Star Ramen Restaurants In ${c}, ${s}`,
     metaNoun: 'Michelin star ramen restaurants',
+    copyNoun: 'top-rated ramen',
     hubHref: '/find/michelin-star-ramen',
     hubLabel: 'Michelin Star Ramen',
     about:
@@ -416,6 +445,7 @@ export const FIND_MODIFIERS: FindModifier[] = [
     filter: { initialFlags: ['outdoor-seating'] },
     title: (c, s) => `Pet Friendly Ramen Restaurants In ${c}, ${s}`,
     metaNoun: 'pet friendly ramen restaurants',
+    copyNoun: 'patio-friendly ramen',
     hubHref: '/find/pet-friendly-ramen',
     hubLabel: 'Pet Friendly Ramen',
     about:
@@ -431,6 +461,7 @@ export const FIND_MODIFIERS: FindModifier[] = [
     filter: {},
     title: (c, s) => `Ramen Spots In ${c}, ${s}`,
     metaNoun: 'ramen spots',
+    copyNoun: 'ramen spots',
     hubHref: '/find/ramen-spots-near-me',
     hubLabel: 'Ramen Spots',
     about:
@@ -446,6 +477,7 @@ export const FIND_MODIFIERS: FindModifier[] = [
     filter: {},
     title: (c, s) => `Ramen Noodles In ${c}, ${s}`,
     metaNoun: 'ramen noodles',
+    copyNoun: 'ramen noodles',
     hubHref: '/find/ramen-noodles',
     hubLabel: 'Ramen Noodles',
     about:
@@ -461,6 +493,7 @@ export const FIND_MODIFIERS: FindModifier[] = [
     filter: {},
     title: (c, s) => `Gluten-Free Ramen In ${c}, ${s}`,
     metaNoun: 'gluten-free ramen',
+    copyNoun: 'gluten-free ramen',
     hubHref: '/find/gluten-free-ramen',
     hubLabel: 'Gluten-Free Ramen',
     about:
@@ -476,6 +509,7 @@ export const FIND_MODIFIERS: FindModifier[] = [
     filter: {},
     title: (c, s) => `Halal Ramen In ${c}, ${s}`,
     metaNoun: 'halal ramen',
+    copyNoun: 'halal ramen',
     hubHref: '/find/halal-ramen',
     hubLabel: 'Halal Ramen',
     about:
@@ -491,6 +525,7 @@ export const FIND_MODIFIERS: FindModifier[] = [
     filter: { initialFlags: ['hanabi'] },
     title: (c, s) => `Hanabi Ramen In ${c}, ${s}`,
     metaNoun: 'Hanabi Ramen',
+    copyNoun: 'Hanabi ramen',
     hubHref: '/find/hanabi-ramen-near-me',
     hubLabel: 'Hanabi Ramen',
     about:
@@ -506,6 +541,7 @@ export const FIND_MODIFIERS: FindModifier[] = [
     filter: { initialFlags: ['shokku'] },
     title: (c, s) => `Shokku Ramen In ${c}, ${s}`,
     metaNoun: 'Shokku Ramen',
+    copyNoun: 'Shokku ramen',
     hubHref: '/find/shokku-ramen-near-me',
     hubLabel: 'Shokku Ramen',
     about:
@@ -521,6 +557,7 @@ export const FIND_MODIFIERS: FindModifier[] = [
     filter: {},
     title: (c, s) => `Tonkatsu Ramen In ${c}, ${s}`,
     metaNoun: 'tonkatsu ramen',
+    copyNoun: 'tonkatsu ramen',
     hubHref: '/find/tonkatsu-ramen',
     hubLabel: 'Tonkatsu Ramen',
     about:
@@ -536,6 +573,7 @@ export const FIND_MODIFIERS: FindModifier[] = [
     filter: { initialFlags: ['muroran-curry'] },
     title: (c, s) => `Muroran Curry Ramen In ${c}, ${s}`,
     metaNoun: 'Muroran curry ramen',
+    copyNoun: 'Muroran curry ramen',
     hubHref: '/find/muroran-curry-ramen-near-me',
     hubLabel: 'Muroran Curry Ramen',
     about:
@@ -551,6 +589,7 @@ export const FIND_MODIFIERS: FindModifier[] = [
     filter: { initialFlags: ['kagoshima'] },
     title: (c, s) => `Kagoshima Ramen In ${c}, ${s}`,
     metaNoun: 'Kagoshima ramen',
+    copyNoun: 'Kagoshima ramen',
     hubHref: '/find/kagoshima-ramen-near-me',
     hubLabel: 'Kagoshima Ramen',
     about:
@@ -566,6 +605,7 @@ export const FIND_MODIFIERS: FindModifier[] = [
     filter: { initialFlags: ['hakata'] },
     title: (c, s) => `Hakata Ramen In ${c}, ${s}`,
     metaNoun: 'Hakata ramen',
+    copyNoun: 'Hakata ramen',
     hubHref: '/find/hakata-ramen-near-me',
     hubLabel: 'Hakata Ramen',
     about:
@@ -581,6 +621,7 @@ export const FIND_MODIFIERS: FindModifier[] = [
     filter: { initialFlags: ['champon'] },
     title: (c, s) => `Champon Ramen In ${c}, ${s}`,
     metaNoun: 'champon ramen',
+    copyNoun: 'champon ramen',
     hubHref: '/find/champon-ramen-near-me',
     hubLabel: 'Champon Ramen',
     about:
