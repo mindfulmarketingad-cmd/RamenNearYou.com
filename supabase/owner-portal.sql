@@ -314,6 +314,8 @@ begin
 end $$;
 
 -- ── Owner dashboard ─────────────────────────────────────────────────────────
+alter table public.restaurant_overrides add column if not exists order_link text;
+
 create or replace function public.my_claims()
 returns json language sql stable security definer set search_path = public as $$
   select coalesce(json_agg(x order by x.created_at desc), '[]'::json) from (
@@ -342,8 +344,6 @@ returns boolean language sql stable security definer set search_path = public as
                  where c.restaurant_slug = p_slug and c.status = 'approved'
                    and (c.user_id = auth.uid() or lower(c.contact_email) = public.rny_current_email()))
 $$;
-
-alter table public.restaurant_overrides add column if not exists order_link text;
 
 drop function if exists public.save_listing_override(text, text, text, text, text, jsonb);
 
