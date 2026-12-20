@@ -85,6 +85,11 @@ function titleWithCount(base: string, count: number): string {
   return next.length <= 60 ? next : base
 }
 
+/** Keep the document title inside ~60 characters once the brand suffix is added. */
+function serpTitle(title: string): string | { absolute: string } {
+  return title.length > 42 ? { absolute: title } : title
+}
+
 function searchPhrase(metaNoun: string): string {
   return metaNoun.startsWith('best ') ? `the ${metaNoun}` : metaNoun
 }
@@ -142,11 +147,11 @@ export async function generateMetadata(
     const title = ctr?.title ?? titleWithCount(mod.modifier.title(city.cityName, city.stateCode), count)
     const description = ctr?.description ?? clipMeta(
       count > 0 && top?.name
-        ? `${top.name}${top.rating ? ` (${Number(top.rating).toFixed(1)}★)` : ''} leads ${count} ${phrase} ${count === 1 ? 'spot' : 'spots'} in ${city.cityName}, ${city.stateCode}. Ratings, hours, and a map.`
+        ? `${top.name}${top.rating ? ` (${Number(top.rating).toFixed(1)}★)` : ''} ranks first for ${phrase} in ${city.cityName}, ${city.stateCode}. Compare ${count} ${count === 1 ? 'spot' : 'spots'}, hours, and a map.`
         : `Find ${phrase} near you in ${city.cityName}, ${city.stateName}. Filter by location, price, and hours.`
     )
     return {
-      title: ctr || title.length > 50 ? { absolute: title } : title,
+      title: ctr ? { absolute: title } : serpTitle(title),
       description,
       alternates: { canonical: `https://www.ramennearyou.com/find/${cityState}` },
     ...(isThinFindPage(cityState) ? { robots: NOINDEX_ROBOTS } : {}),
@@ -187,7 +192,7 @@ export async function generateMetadata(
   )
 
   return {
-    title: title.length > 50 ? { absolute: title } : title,
+    title: serpTitle(title),
     description,
     alternates: { canonical: `https://www.ramennearyou.com/find/${cityState}` },
     ...(isThinFindPage(cityState) ? { robots: NOINDEX_ROBOTS } : {}),
