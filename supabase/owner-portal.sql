@@ -157,9 +157,9 @@ begin
       || '<p>Sign in there with this email address (' || public.rny_html(new.contact_email) || ') and you can:</p>'
       || '<ul><li>Edit your description, hours, phone, website and menu link</li>'
       || '<li>See how many people viewed your listing and tapped call, directions or reviews</li>'
-      || '<li>Show the Verified badge</li>'
-      || '<li>Featured placement, labelled Featured / Sponsored: a gold crown pin on the homepage map, the top of your city page, and the top of your state page</li></ul>'
-      || '<p>Your $49.99/month subscription includes that placement. Edits appear with the next daily site update. The pin is already live.</p>'
+      || '<li>Show the Verified Owner badge</li>'
+      || '<li>Featured placement, labelled Featured / Sponsored: a gold crown pin on the maps, the top of your city page, and the top of your state page</li></ul>'
+      || '<p>Your $59/year subscription includes that placement. Edits appear with the next daily site update. The pin is already live.</p>'
       || '<p>Stripe emails your receipts and renewal notices.</p>'
       || '<p>Questions? Just reply to this email.</p>'
       || '<p>— David<br>RamenNearYou</p></div>');
@@ -234,7 +234,7 @@ $$;
 
 -- ── Claim ───────────────────────────────────────────────────────────────────
 -- Paid claims replace this function. supabase/listing-subscriptions.sql
--- (run after this file) makes claim_listing require a $49.99 subscription
+-- (run after this file) makes claim_listing require a $59/year subscription
 -- and approves immediately. Re-run that file if you re-run this one.
 create or replace function public.claim_listing(p_slug text, p_contact_name text default null, p_message text default null)
 returns json language plpgsql security definer set search_path = public, auth as $$
@@ -324,6 +324,7 @@ returns json language sql stable security definer set search_path = public as $$
              'phone',       coalesce(o.phone, d.phone),
              'website',     coalesce(o.website, d.website),
              'menu_link',   coalesce(o.menu_link, d.menu_link),
+             'order_link',  o.order_link,
              'hours',       coalesce(o.hours, d.hours)) as listing,
            o.updated_at as edited_at
       from public.claims c
@@ -342,8 +343,12 @@ returns boolean language sql stable security definer set search_path = public as
                    and (c.user_id = auth.uid() or lower(c.contact_email) = public.rny_current_email()))
 $$;
 
+alter table public.restaurant_overrides add column if not exists order_link text;
+
+drop function if exists public.save_listing_override(text, text, text, text, text, jsonb);
+
 create or replace function public.save_listing_override(
-  p_slug text, p_description text, p_phone text, p_website text, p_menu_link text, p_hours jsonb)
+  p_slug text, p_description text, p_phone text, p_website text, p_menu_link text, p_hours jsonb, p_order_link text default null)
 returns json language plpgsql security definer set search_path = public as $$
 declare
   k text;
@@ -354,6 +359,7 @@ begin
   if length(coalesce(p_phone, '')) > 40 then raise exception 'phone_too_long'; end if;
   if nullif(trim(p_website), '') is not null and (p_website !~* '^https?://[^\s<>"]+$' or length(p_website) > 300) then raise exception 'bad_website'; end if;
   if nullif(trim(p_menu_link), '') is not null and (p_menu_link !~* '^https?://[^\s<>"]+$' or length(p_menu_link) > 300) then raise exception 'bad_menu_link'; end if;
+  if nullif(trim(p_order_link), '') is not null and (p_order_link !~* '^https?://[^\s<>"]+$' or length(p_order_link) > 300) then raise exception 'bad_order_link'; end if;
   if p_hours is not null then
     if jsonb_typeof(p_hours) <> 'object' then raise exception 'bad_hours'; end if;
     for k, v in select * from jsonb_each(p_hours) loop
@@ -365,12 +371,13 @@ begin
     end loop;
   end if;
 
-  insert into public.restaurant_overrides (restaurant_slug, user_id, description, phone, website, menu_link, hours, updated_at)
+  insert into public.restaurant_overrides (restaurant_slug, user_id, description, phone, website, menu_link, order_link, hours, updated_at)
   values (p_slug, auth.uid(), nullif(trim(p_description), ''), nullif(trim(p_phone), ''), nullif(trim(p_website), ''),
-          nullif(trim(p_menu_link), ''), p_hours, now())
+          nullif(trim(p_menu_link), ''), nullif(trim(p_order_link), ''), p_hours, now())
   on conflict (restaurant_slug) do update set
     user_id = excluded.user_id, description = excluded.description, phone = excluded.phone,
-    website = excluded.website, menu_link = excluded.menu_link, hours = excluded.hours, updated_at = now();
+    website = excluded.website, menu_link = excluded.menu_link, order_link = excluded.order_link,
+    hours = excluded.hours, updated_at = now();
   return json_build_object('ok', true, 'updated_at', now());
 end $$;
 
@@ -430,10 +437,10 @@ end $$;
 
 -- ── Grants ──────────────────────────────────────────────────────────────────
 revoke all on function public.claim_listing(text, text, text), public.my_claims(), public.rny_owns(text),
-  public.save_listing_override(text, text, text, text, text, jsonb), public.owner_listing_stats(text),
+  public.save_listing_override(text, text, text, text, text, jsonb, text), public.owner_listing_stats(text),
   public.admin_list_claims(text), public.review_claim(uuid, boolean, text) from public, anon;
 grant execute on function public.claim_listing(text, text, text), public.my_claims(),
-  public.save_listing_override(text, text, text, text, text, jsonb), public.owner_listing_stats(text),
+  public.save_listing_override(text, text, text, text, text, jsonb, text), public.owner_listing_stats(text),
   public.admin_list_claims(text), public.review_claim(uuid, boolean, text) to authenticated;
 grant execute on function public.owner_portal_listing(text) to anon, authenticated;
 revoke all on function public.rny_claim_emails(), public.rny_current_email(), public.rny_is_portal_admin()

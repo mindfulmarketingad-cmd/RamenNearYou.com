@@ -1,82 +1,46 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import Link from 'next/link'
 import { BadgeCheck } from 'lucide-react'
-
-// Illustrative names + real city/state pairs, not tied to any specific real
-// restaurant in the directory — this is a generic social-proof strip, not a
-// claim about any particular business's actual claim history.
-const NAMES = [
-  'Golden Bowl Ramen', 'Umami Noodle House', 'Broth & Bone Ramen',
-  'Steam House Ramen', 'Noodle Alley', 'Kaedama Ramen Bar',
-  'Tonkotsu Kitchen', 'Miso Junction', 'Ramen & Co.', 'Slurp Shop Ramen',
-]
-
-const PLACES = [
-  ['Austin', 'TX'], ['Denver', 'CO'], ['Portland', 'OR'], ['Nashville', 'TN'],
-  ['Raleigh', 'NC'], ['Columbus', 'OH'], ['Sacramento', 'CA'], ['Tampa', 'FL'],
-  ['Minneapolis', 'MN'], ['Salt Lake City', 'UT'], ['Richmond', 'VA'], ['Boise', 'ID'],
-]
-
-function shuffle<T>(arr: T[]): T[] {
-  const a = [...arr]
-  for (let i = a.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1))
-    ;[a[i], a[j]] = [a[j], a[i]]
-  }
-  return a
-}
-
-function relativeDate(daysAgo: number): string {
-  if (daysAgo === 0) return 'today'
-  if (daysAgo === 1) return 'yesterday'
-  if (daysAgo < 14) return `${daysAgo} days ago`
-  const d = new Date()
-  d.setDate(d.getDate() - daysAgo)
-  return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
-}
-
-interface ClaimEntry {
-  name: string
-  city: string
-  state: string
-  when: string
-}
+import { loadPlacements, type LivePlacement } from '@/lib/live-placements'
 
 export default function RecentlyClaimed() {
-  const [entries, setEntries] = useState<ClaimEntry[] | null>(null)
+  const [entries, setEntries] = useState<LivePlacement[] | null>(null)
 
-  // Computed client-side on mount so each page load gets a fresh random pick.
   useEffect(() => {
-    const names = shuffle(NAMES).slice(0, 3)
-    const places = shuffle(PLACES).slice(0, 3)
-    setEntries(
-      names.map((name, i) => ({
-        name,
-        city: places[i][0],
-        state: places[i][1],
-        when: relativeDate(1 + Math.floor(Math.random() * 29)),
-      }))
-    )
+    let cancelled = false
+    loadPlacements()
+      .then(feed => {
+        if (cancelled) return
+        const live = feed.live.filter(row => row.claim && row.path && !feed.lapsed.has(row.slug)).slice(0, 6)
+        setEntries(live)
+      })
+      .catch(() => { if (!cancelled) setEntries([]) })
+    return () => { cancelled = true }
   }, [])
 
-  if (!entries) return null
+  if (!entries || entries.length === 0) return null
 
   return (
     <div className="mt-6 bg-surface rounded-2xl border border-line/8 p-6 sm:p-8">
-      <h2 className="font-serif text-xl font-bold text-ink mb-1">Owners are claiming their listings</h2>
-      <p className="text-ink-soft text-xs mb-4">A few restaurants that recently claimed their listing.</p>
+      <h2 className="font-serif text-xl font-bold text-ink mb-1">Verified listings</h2>
+      <p className="text-ink-soft text-xs mb-4">Restaurants whose owners have claimed and verified their listing.</p>
       <ul className="space-y-3">
         {entries.map((e) => (
-          <li key={e.name} className="flex items-center gap-3">
+          <li key={e.slug} className="flex items-center gap-3">
             <div className="w-8 h-8 rounded-full bg-emerald-500/10 flex items-center justify-center shrink-0">
               <BadgeCheck className="w-4 h-4 text-emerald-500" />
             </div>
             <div className="min-w-0 flex-1">
-              <p className="text-sm font-semibold text-ink truncate">{e.name}</p>
-              <p className="text-xs text-ink-soft">{e.city}, {e.state}</p>
+              {e.path ? (
+                <Link href={e.path} className="text-sm font-semibold text-ink truncate hover:underline block">{e.name || e.slug}</Link>
+              ) : (
+                <p className="text-sm font-semibold text-ink truncate">{e.name || e.slug}</p>
+              )}
+              <p className="text-xs text-ink-soft">{[e.city, e.state_code].filter(Boolean).join(', ')}</p>
             </div>
-            <span className="text-xs text-ink-soft/70 shrink-0">Claimed {e.when}</span>
+            <span className="text-xs text-ink-soft/70 shrink-0">Verified</span>
           </li>
         ))}
       </ul>

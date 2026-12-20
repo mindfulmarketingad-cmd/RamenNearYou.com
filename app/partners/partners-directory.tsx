@@ -6,7 +6,7 @@ import { Search, Star, Loader2, SlidersHorizontal, X, ChevronLeft, ChevronRight 
 import { BOWL_META, MOOD_META, FEATURE_META, BOWL_BY_KEY, MOOD_BY_KEY, FEATURE_BY_KEY, type MapPoint } from '@/lib/ramen-taxonomy'
 import { getOpenStatus, getTodayHoursLabel } from '@/lib/hours'
 import InquireButton from '@/components/inquire-button'
-import { claimMailto } from '@/lib/mailto'
+import { ownerClaimHref } from '@/lib/owner-links'
 
 const PAGE_SIZE = 25
 
@@ -273,7 +273,7 @@ export default function PartnersDirectory() {
                             </span>
                           ) : (
                             <a
-                              href={claimMailto(r.name, r.city, r.stateCode)}
+                              href={ownerClaimHref(r.slug, r.name, r.city, r.stateCode)}
                               className="inline-flex items-center px-3 py-1.5 rounded-full bg-brand hover:bg-brand-hi text-white text-xs font-semibold transition-colors whitespace-nowrap"
                             >
                               Claim Listing

@@ -3,11 +3,12 @@ import { Crown } from 'lucide-react'
 import Navbar from '@/components/navbar'
 import Footer from '@/components/footer'
 import ListingPlans from '@/components/listing-plans'
+import { CLAIM_PLAN } from '@/lib/paid-listings'
 
 export const metadata = {
-  title: 'Claim Your Listing | Ramen Near You',
+  title: 'Claim & Verify Your Listing | Ramen Near You',
   description:
-    'Claim your ramen restaurant for $49.99/month. Includes a gold crown pin on the homepage map and Featured placement at the top of your city and state pages.',
+    `Claim and verify your ramen restaurant for ${CLAIM_PLAN.price}/${CLAIM_PLAN.period}. Includes a Verified Owner badge, a gold crown pin on the maps, and Featured placement at the top of your city and state pages.`,
   alternates: { canonical: 'https://www.ramennearyou.com/featured-listing' },
 }
 
@@ -27,8 +28,8 @@ export default function FeaturedListingPage() {
             Claim your listing
           </h1>
           <p className="text-ink-soft leading-relaxed">
-            $49.99/month includes the owner dashboard, listing analytics, a verified badge,
-            and Featured placement labelled Featured / Sponsored: a gold crown pin on the homepage map,
+            {CLAIM_PLAN.price}/{CLAIM_PLAN.period} includes the owner dashboard, listing analytics, a Verified Owner badge,
+            an ad-free listing page, and Featured placement labelled Featured / Sponsored: a gold crown pin on the maps,
             the top of your city page, and the top of your state page.
           </p>
         </div>

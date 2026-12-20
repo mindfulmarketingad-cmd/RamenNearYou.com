@@ -138,21 +138,26 @@ export default function PseoListicle({
   placementPin,
 }: Props) {
   const [livePins, setLivePins] = useState<Set<string> | null>(null)
+  const [liveClaims, setLiveClaims] = useState<Set<string> | null>(null)
+  const [lapsedClaims, setLapsedClaims] = useState<Set<string> | null>(null)
   useEffect(() => {
-    if (!placementPin) return
     let cancelled = false
     import('@/lib/live-placements').then(({ loadPlacements }) => loadPlacements()).then(feed => {
       if (cancelled) return
       const slugs = new Set<string>()
+      const claims = new Set<string>()
       for (const row of feed.live) {
         if (feed.lapsed.has(row.slug)) continue
+        if (row.claim) claims.add(row.slug)
         if (row.tier === 'featured' || row.tier === 'premium') slugs.add(row.slug)
-      for (const slug of getFeaturedSlugSet()) slugs.add(slug)
       }
+      for (const slug of getFeaturedSlugSet()) slugs.add(slug)
       setLivePins(slugs)
+      setLiveClaims(claims)
+      setLapsedClaims(feed.lapsed)
     }).catch(() => {})
     return () => { cancelled = true }
-  }, [placementPin])
+  }, [])
   // Open/closed is worked out in the browser after load (static pages would go
   // stale), then shown as a status pill and the "Open now" filter chip.
   const [openMap, setOpenMap] = useState<Map<string, { open: boolean; label: string }> | null>(null)
@@ -175,9 +180,13 @@ export default function PseoListicle({
         return o ? { ...it, hoursOpen: o.open, hoursLabel: o.label } : it
       })
     }
-    if (!livePins) return list
-    return list.map(it => livePins.has(it.key) ? { ...it, featured: true } : it)
-  }, [items, livePins, openMap])
+    if (!livePins && !liveClaims) return list
+    return list.map(it => ({
+      ...it,
+      featured: livePins?.has(it.key) ? true : it.featured,
+      isClaimed: lapsedClaims?.has(it.key) ? false : Boolean(it.isClaimed || liveClaims?.has(it.key)),
+    }))
+  }, [items, livePins, liveClaims, lapsedClaims, openMap])
   const [view, setView] = useState<'list' | 'map'>('list')
   const [query, setQuery] = useState('')
   const [attraction, setAttraction] = useState('all')

@@ -15,8 +15,8 @@ again afterwards.
    Supabase only treats the email as verified once they've proven they own it.
    **Auth email only reaches the public after custom SMTP is set** (below).
    That setup is separate from the claim and welcome mail.
-3. They subscribe at **$49.99/month**
-   (https://buy.stripe.com/5kQaEY3LY7gQ3wi6dwfrW0A, no trial). The link sends
+3. They subscribe at **$59/year**
+   (Stripe Payment Link for the yearly price; see `docs/monetization.md`. No trial). The link sends
    `client_reference_id` as the restaurant slug and prefills their sign-in
    email. Stripe returns them to `/owner?session_id={CHECKOUT_SESSION_ID}`.
 4. `listing_claim_session()` checks the session in Stripe and **approves the
@@ -26,7 +26,7 @@ again afterwards.
    `resend_api_key`): dashboard link, what they can edit, analytics, and
    the Featured placement the subscription includes (gold crown pin on the homepage map, top of the city page, top of the state page). It is signed David / RamenNearYou.
 6. Approved owners on /owner can:
-   - edit the description, phone, website, menu link and hours
+   - edit the description, phone, website, menu link, online ordering link and hours
      (`save_listing_override()` → `restaurant_overrides`; the build applies them)
    - see 30-day views, call taps, direction taps and review clicks
    - see Featured placement turn on from `listing_placements()` without a deploy:
@@ -85,7 +85,11 @@ Do these **in order**.
 
 ## Claim payment link
 
-https://buy.stripe.com/5kQaEY3LY7gQ3wi6dwfrW0A returns to
-`https://www.ramennearyou.com/owner?session_id={CHECKOUT_SESSION_ID}`.
-The dashboard also scans recent Checkout Sessions for the signed-in email,
-so the claim still turns on when the owner opens `/owner` after paying.
+Create a **$59/year** Stripe Payment Link that returns to
+`https://www.ramennearyou.com/owner?session_id={CHECKOUT_SESSION_ID}`, then
+set `NEXT_PUBLIC_CLAIM_CHECKOUT_URL` (or update `lib/paid-listings.ts`) and
+redeploy. The previous monthly link
+(https://buy.stripe.com/5kQaEY3LY7gQ3wi6dwfrW0A) is still accepted by
+Postgres for existing subscribers. The dashboard also scans recent Checkout
+Sessions for the signed-in email, so the claim still turns on when the owner
+opens `/owner` after paying.

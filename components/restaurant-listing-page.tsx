@@ -20,6 +20,7 @@ import { jsonLdString } from '@/lib/json-ld'
 import { getRelatedGroups, getNearbyCityLinks } from '@/lib/related-listings'
 import type { Restaurant } from '@/lib/restaurants'
 import { ownerClaimHref } from '@/lib/owner-links'
+import { CLAIM_CTA_LABEL, CLAIM_PLAN } from '@/lib/paid-listings'
 
 const DAY_ORDER = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
 const DOW = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
@@ -223,15 +224,16 @@ export default function RestaurantListingPage({ r, city, state, nearby, isVerifi
                       </p>
                     ) : (
                       <p className="text-xs text-ink-soft leading-relaxed mb-3">
-                        This listing hasn&apos;t been claimed yet. Claim it for $49.99/month and manage it from your own owner dashboard.
+                        This listing hasn&apos;t been claimed yet. Claim and verify it for {CLAIM_PLAN.price}/{CLAIM_PLAN.period} and manage it from your own owner dashboard.
                       </p>
                     )}
                     <ul className="space-y-1.5 mb-4">
                       {[
-                        '$49.99/month — sign in with your email, no password',
-                        'Verified badge, and a gold crown pin on the homepage map',
-                        'Featured spot at the top of your city page and your state page',
-                        'Edit your hours, phone, menu link and description yourself',
+                        `${CLAIM_PLAN.price}/${CLAIM_PLAN.period} — sign in with your email, no password`,
+                        'Verified Owner badge on this page and on city directory cards',
+                        'Featured spot at the top of your city page, your state page, and a gold crown pin on the maps',
+                        'Edit hours, phone, website, menu, online ordering link, and description yourself',
+                        'Ad-free listing page, plus Menu / Order / Website buttons diners can tap',
                       ].map((b) => (
                         <li key={b} className="flex items-start gap-2 text-xs text-ink">
                           <span className="text-brand-ink shrink-0">✓</span>
@@ -244,7 +246,7 @@ export default function RestaurantListingPage({ r, city, state, nearby, isVerifi
                       rel="nofollow"
                       className="inline-flex items-center justify-center w-full px-4 py-3 rounded-none bg-amber-500 hover:bg-amber-400 text-white text-sm font-bold transition-colors"
                     >
-                      Claim This Listing
+                      {CLAIM_CTA_LABEL}
                     </a>
                   </div>
   )
@@ -327,6 +329,12 @@ export default function RestaurantListingPage({ r, city, state, nearby, isVerifi
                 isVerified={isVerified}
               />
 
+              {isVerified && (
+                <p className="mt-3 text-sm text-ink-soft">
+                  Verified owner listing — hours, links, and description are maintained by the restaurant.
+                </p>
+              )}
+
               {/* Hero photo */}
               <figure className="mt-5">
                 <div className="relative h-56 sm:h-[340px] rounded-2xl overflow-hidden bg-surface border border-line/8">
@@ -349,8 +357,8 @@ export default function RestaurantListingPage({ r, city, state, nearby, isVerifi
                 </div>
               )}
 
-              {/* Primary CTAs */}
-              {(orderUrl || menuUrl) && (
+              {/* Primary CTAs — verified listings also surface Website when present. */}
+              {(orderUrl || menuUrl || (isVerified && r.website)) && (
                 <div className="flex flex-col sm:flex-row gap-2.5 mt-5">
                   {orderUrl && (
                     <a href={orderUrl} target="_blank" rel="noopener noreferrer" className="flex flex-1 items-center justify-center gap-2 px-4 py-3 rounded-xl bg-brand hover:bg-brand-hi text-white text-sm font-bold transition-colors">
@@ -360,6 +368,11 @@ export default function RestaurantListingPage({ r, city, state, nearby, isVerifi
                   {menuUrl && (
                     <a href={menuUrl} target="_blank" rel="noopener noreferrer" className="flex flex-1 items-center justify-center gap-2 px-4 py-3 rounded-xl bg-surface border-2 border-brand text-brand-ink hover:bg-brand/8 text-sm font-bold transition-colors">
                       <BookOpen className="w-4 h-4" /> View Full Menu
+                    </a>
+                  )}
+                  {isVerified && r.website && (
+                    <a href={r.website} target="_blank" rel="noopener noreferrer" className="flex flex-1 items-center justify-center gap-2 px-4 py-3 rounded-xl bg-surface border-2 border-brand text-brand-ink hover:bg-brand/8 text-sm font-bold transition-colors">
+                      <Globe className="w-4 h-4" /> Website
                     </a>
                   )}
                 </div>
@@ -492,7 +505,7 @@ export default function RestaurantListingPage({ r, city, state, nearby, isVerifi
             </div>
 
             {!isVerified && (
-              <div className="hidden lg:block">
+              <div className="hidden lg:block" id="unclaimed-listing-desktop">
                 <ClaimBox />
               </div>
             )}

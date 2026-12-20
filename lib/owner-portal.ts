@@ -24,7 +24,7 @@ export type OwnerClaim = {
   city: string | null
   state_code: string | null
   path: string | null
-  listing: { description: string | null; phone: string | null; website: string | null; menu_link: string | null; hours: Record<string, string[]> | null }
+  listing: { description: string | null; phone: string | null; website: string | null; menu_link: string | null; order_link: string | null; hours: Record<string, string[]> | null }
   edited_at: string | null
 }
 
@@ -47,7 +47,8 @@ const MESSAGES: Record<string, string> = {
   bad_hours: 'Hours look off — use something like “11:30 AM – 9 PM” for each day.',
   too_long: 'One of the fields is too long.',
   not_found: 'That claim no longer exists.',
-  payment_required: 'Claiming is $49.99/month. Subscribe to verify this listing.',
+  payment_required: 'Claiming is $59/year. Subscribe to verify this listing.',
+  bad_order_link: 'Order link must start with http:// or https://',
   checkout_incomplete: 'Stripe hasn’t finished that checkout yet. Refresh in a minute.',
   session_not_yours: 'That checkout used a different email. Sign in with the email you paid with.',
   bad_session: 'We couldn’t find that checkout.',
