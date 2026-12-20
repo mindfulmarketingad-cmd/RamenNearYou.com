@@ -38,28 +38,29 @@ export const PAID_LISTINGS: PaidListing[] = [
   { slug: 'shibuya-ramen-atlanta', tier: 'featured', since: '2026-11-06' },
 ]
 
-function envOr(name: string, fallback: string): string {
-  const v = (typeof process !== 'undefined' ? process.env[name] : undefined)?.trim()
+function envOr(value: string | undefined, fallback: string): string {
+  const v = value?.trim()
   return v || fallback
 }
 
 /**
  * Verified Listing Claim. $59/year, no trial.
  *
- * Defaults still point at the previous $49.99/month Payment Link until Dave
- * creates the $59/year product and sets NEXT_PUBLIC_CLAIM_CHECKOUT_URL (or
- * replaces the constants below). Postgres accepts both prices so existing
- * monthly subscribers stay verified.
+ * Defaults point at the live $59/year Payment Link. Override at build time
+ * with NEXT_PUBLIC_CLAIM_* if needed. Access each env var as a static
+ * `process.env.NEXT_PUBLIC_*` property so Next.js can inline it into the
+ * client bundle (`output: 'export'`). Postgres accepts both prices so
+ * existing monthly subscribers stay verified.
  */
 export const CLAIM_PLAN = {
   price: '$59',
   period: 'year',
   periodShort: 'yr',
   amountCents: 5900,
-  checkoutUrl: envOr('NEXT_PUBLIC_CLAIM_CHECKOUT_URL', 'https://buy.stripe.com/5kQaEY3LY7gQ3wi6dwfrW0A'),
-  priceId: envOr('NEXT_PUBLIC_CLAIM_PRICE_ID', 'price_1UYsNILlgxXvIOfePjTxwMqP'),
-  productId: envOr('NEXT_PUBLIC_CLAIM_PRODUCT_ID', 'prod_Va2SyTAj3XBfep'),
-  paymentLinkId: envOr('NEXT_PUBLIC_CLAIM_PAYMENT_LINK_ID', 'plink_1UYsNULlgxXvIOfeAIQZ8BV5'),
+  checkoutUrl: envOr(process.env.NEXT_PUBLIC_CLAIM_CHECKOUT_URL, 'https://buy.stripe.com/7sYeVe4Q26cM1oaeK2frW0I'),
+  priceId: envOr(process.env.NEXT_PUBLIC_CLAIM_PRICE_ID, 'price_1UoZpNLlgxXvIOfehjlmKwnH'),
+  productId: envOr(process.env.NEXT_PUBLIC_CLAIM_PRODUCT_ID, 'prod_VqGMeVLGSYWMMI'),
+  paymentLinkId: envOr(process.env.NEXT_PUBLIC_CLAIM_PAYMENT_LINK_ID, 'plink_1UoZpRLlgxXvIOfec9RVf8OY'),
   /** Previous monthly price, still honoured for existing subscribers. */
   legacyMonthlyPriceId: 'price_1UYsNILlgxXvIOfePjTxwMqP',
 } as const
