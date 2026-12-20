@@ -9,14 +9,14 @@ import {
   DAYS, portalError, rpc, supabase,
   type ListingStats, type ListingSub, type OwnerClaim, type PortalListing,
 } from '@/lib/owner-portal'
-import { CLAIM_PLAN, listingCheckoutUrl } from '@/lib/paid-listings'
+import { CLAIM_CTA_LABEL, CLAIM_PLAN, listingCheckoutUrl } from '@/lib/paid-listings'
 import { claimMailto, CONTACT_EMAIL } from '@/lib/mailto'
 import SignIn from './sign-in'
 
 // The owner portal (/owner). Static page; everything happens in the browser
 // against Supabase RPCs that enforce the rules server-side
 // (supabase/owner-portal.sql):
-//   ?claim=<slug>  → sign in, then pay $49.99/month. Checkout returns to
+//   ?claim=<slug>  → sign in, then pay $59/year. Checkout returns to
 //                    /owner?session_id=… and listing_claim_session approves it.
 //   (no param)     → the owner's dashboard: claims, stats, edit form, upgrades.
 
@@ -82,7 +82,7 @@ export default function OwnerApp() {
             <h2 className="font-serif text-2xl font-bold text-ink">{name ? `Claim ${name}` : 'Owner sign-in'}</h2>
             <p className="mt-1 text-ink-mid text-sm">
               {name
-                ? `Sign in with your email, then subscribe for ${CLAIM_PLAN.price}/month. There’s no password to remember.`
+                ? `Sign in with your email, then subscribe for ${CLAIM_PLAN.price}/${CLAIM_PLAN.period}. There’s no password to remember.`
                 : 'Sign in to manage your RamenNearYou listing.'}
             </p>
           </div>
@@ -184,13 +184,13 @@ function ClaimCard({ listing, email, claimedByOther }: {
       ) : (
         <div className="space-y-3">
           <p className="text-ink-mid">
-            <strong className="text-ink">{CLAIM_PLAN.price}/{CLAIM_PLAN.period}</strong>. You get the verified badge, this dashboard (edits plus views, calls, and directions), and Featured placement: a gold crown pin on the homepage map, the top of your city page, and the top of your state page.
+            <strong className="text-ink">{CLAIM_PLAN.price}/{CLAIM_PLAN.period}</strong>. You get the Verified Owner badge, this dashboard (edits plus views, calls, and directions), an ad-free listing page, and Featured placement: a gold crown pin on the maps, the top of your city page, and the top of your state page.
           </p>
           <p className="text-xs text-ink-soft">
             Checkout uses <strong>{email}</strong>. Keep that email on the payment page so the claim attaches to this account. You’re verified as soon as payment clears — nothing to wait on.
           </p>
           <a href={pay} className="inline-block rounded-xl bg-brand px-5 py-3 font-semibold text-white hover:bg-brand-hi">
-            Subscribe and claim — {CLAIM_PLAN.price}/mo
+            {CLAIM_CTA_LABEL}
           </a>
         </div>
       )}
@@ -213,10 +213,10 @@ function ClaimPanel({ claim, subs, email, onSaved }: { claim: OwnerClaim; subs: 
       {claim.status === 'pending' && (
         <div className="space-y-3">
           <p className="text-ink-mid">
-            This claim isn’t verified yet. Subscribe at {CLAIM_PLAN.price}/month and it will be verified as soon as payment clears.
+            This claim isn’t verified yet. Subscribe at {CLAIM_PLAN.price}/{CLAIM_PLAN.period} and it will be verified as soon as payment clears.
           </p>
           <a href={listingCheckoutUrl(claim.slug, email)} className="inline-block rounded-xl bg-brand px-5 py-3 font-semibold text-white hover:bg-brand-hi">
-            Subscribe and verify — {CLAIM_PLAN.price}/mo
+            {CLAIM_CTA_LABEL}
           </a>
         </div>
       )}
@@ -274,6 +274,7 @@ function EditForm({ claim, onSaved }: { claim: OwnerClaim; onSaved: () => void }
   const [phone, setPhone] = useState(l.phone ?? '')
   const [website, setWebsite] = useState(l.website ?? '')
   const [menuLink, setMenuLink] = useState(l.menu_link ?? '')
+  const [orderLink, setOrderLink] = useState(l.order_link ?? '')
   const [hours, setHours] = useState<Record<string, string>>(
     Object.fromEntries(DAYS.map(d => [d, (l.hours?.[d] ?? []).join(', ')])),
   )
@@ -295,6 +296,7 @@ function EditForm({ claim, onSaved }: { claim: OwnerClaim; onSaved: () => void }
         p_phone: phone,
         p_website: website,
         p_menu_link: menuLink,
+        p_order_link: orderLink,
         p_hours: Object.keys(h).length ? h : null,
       })
       setMsg({ ok: true, text: 'Saved! Your changes go live with the next daily site update.' })
@@ -322,6 +324,7 @@ function EditForm({ claim, onSaved }: { claim: OwnerClaim; onSaved: () => void }
           <Field label="Website"><input value={website} onChange={e => setWebsite(e.target.value)} maxLength={300} className={input} placeholder="https://" /></Field>
           <Field label="Menu link"><input value={menuLink} onChange={e => setMenuLink(e.target.value)} maxLength={300} className={input} placeholder="https://" /></Field>
         </div>
+        <Field label="Online ordering link"><input value={orderLink} onChange={e => setOrderLink(e.target.value)} maxLength={300} className={input} placeholder="https://" /></Field>
         <fieldset>
           <legend className="text-sm font-semibold text-ink mb-2">Hours <span className="font-normal text-ink-soft">(e.g. “11:30 AM – 3 PM, 5 – 9 PM”, or “Closed”)</span></legend>
           <div className="grid sm:grid-cols-2 gap-2">
@@ -359,8 +362,8 @@ function Billing({ subs }: { subs: ListingSub[] }) {
       <h3 className="text-xs font-semibold uppercase tracking-widest text-ink-soft mb-2">Your placement</h3>
       <p className="text-sm text-ink-mid">
         {on
-          ? 'Featured is on: a gold crown pin on the homepage map, the top of your city page, and the top of your state page. Each spot is labelled Featured.'
-          : 'Featured placement turns on with your subscription: a gold crown pin on the homepage map, the top of your city page, and the top of your state page.'}
+          ? 'Verified is on: Owner badge, ad-free listing page, gold crown pin on the maps, and the top of your city page and state page. Each paid spot is labelled Featured.'
+          : 'Verified placement turns on with your subscription: Owner badge, ad-free listing page, gold crown pin on the maps, and the top of your city page and state page.'}
       </p>
       <button type="button" onClick={() => void portal()} className="mt-3 text-sm text-ink-soft underline">Manage billing or cancel</button>
       {billing && <p className="mt-1 text-sm text-red-600">{billing}</p>}

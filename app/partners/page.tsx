@@ -19,11 +19,11 @@ export const metadata = {
 const partnersFaqs = [
   {
     q: 'How do I claim my restaurant listing?',
-    a: 'Open your restaurant and choose Claim. Sign in, then subscribe at $49.99/month. You are verified as soon as payment clears, and the owner dashboard is ready.',
+    a: 'Open your restaurant and choose Claim. Sign in, then subscribe at $59/year. You are verified as soon as payment clears, and the owner dashboard is ready.',
   },
   {
     q: 'How long does claim verification take?',
-    a: 'As soon as the $49.99/month payment clears. Your listing gets a verified badge, ads come off your dedicated page, and you can edit hours, phone, menu link and description from the owner dashboard.',
+    a: 'As soon as the $59/year payment clears. Your listing gets a Verified Owner badge, ads come off your dedicated page, and you can edit hours, phone, menu link, ordering link and description from the owner dashboard.',
   },
   {
     q: "What if my restaurant isn't listed at all?",
@@ -35,7 +35,7 @@ const partnersFaqs = [
   },
   {
     q: 'How do I get my restaurant featured?',
-    a: 'It is included with claiming. $49.99/month puts a gold crown pin on the homepage map and places you at the top of your city page and your state page, labelled Featured. You also get the owner dashboard, analytics, and a verified badge. Monthly, cancel anytime.',
+    a: 'It is included with claiming. $59/year puts a gold crown pin on the maps and places you at the top of your city page and your state page, labelled Featured. You also get the owner dashboard, analytics, and a Verified Owner badge. Yearly, cancel anytime.',
   },
 ]
 
@@ -108,7 +108,7 @@ export default async function PartnersPage() {
             <h2 className="font-serif text-xl font-bold text-ink mb-3">How Do I Claim My Restaurant Listing?</h2>
             <p className="text-ink-soft text-sm leading-relaxed mb-8">
               Open your restaurant&apos;s listing page and look for the &ldquo;Own this business?&rdquo;
-              section. Sign in, then subscribe at $49.99/month. You&apos;re verified as soon as payment
+              section. Sign in, then subscribe at $59/year. You&apos;re verified as soon as payment
               clears, and the owner dashboard unlocks edits and analytics.
             </p>
 
@@ -121,7 +121,7 @@ export default async function PartnersPage() {
 
             <h2 className="font-serif text-xl font-bold text-ink mb-3">How Do I Get My Restaurant Featured?</h2>
             <p className="text-ink-soft text-sm leading-relaxed mb-8">
-              Claiming is $49.99/month and includes Featured placement, labelled Featured / Sponsored: a gold crown pin on the homepage map, the top of your city page, and the top of your state page. You also get the owner dashboard and a verified badge. See{' '}
+              Claiming is $59/year and includes Featured placement, labelled Featured / Sponsored: a gold crown pin on the maps, the top of your city page, and the top of your state page. You also get the owner dashboard and a Verified Owner badge. See{' '}
               <Link href="/claim-your-listing" className="text-brand-ink hover:underline">claim your listing</Link>{' '}
               to get started.
             </p>
@@ -130,7 +130,7 @@ export default async function PartnersPage() {
             <p className="text-ink-soft text-sm leading-relaxed">
               Yes. Pho restaurants get their own profile pages under this same directory, and the claim
               process works the same way — search for your restaurant, open its listing, and claim it
-              for $49.99/month. See the pho section below for our current pho coverage.
+              for $59/year. See the pho section below for our current pho coverage.
             </p>
           </section>
 

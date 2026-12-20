@@ -119,6 +119,11 @@ export default function ListicleCard({ item: it, rank, distanceLabel, noun = 're
                 Featured · Sponsored
               </span>
             )}
+            {it.isClaimed && (
+              <span className="px-2 py-0.5 rounded-full bg-sky-50 dark:bg-sky-500/10 border border-sky-200 dark:border-sky-500/30 text-sky-700 dark:text-sky-300 text-[10px] font-bold uppercase tracking-wide">
+                Verified
+              </span>
+            )}
             {it.hoursOpen != null && it.hoursLabel ? (
               <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full border text-[11px] font-semibold ${
                 it.hoursOpen

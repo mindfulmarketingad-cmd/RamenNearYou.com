@@ -18,7 +18,8 @@ import { jsonLdString } from '@/lib/json-ld'
 import { STATE_CODE_TO_SLUG } from '@/lib/state-lookups'
 import { createAdminClient } from '@/lib/supabase-admin'
 import { isRetiredPage } from '@/lib/retired-pages'
-import { claimMailto } from '@/lib/mailto'
+import { ownerClaimHref } from '@/lib/owner-links'
+import { CLAIM_CTA_LABEL, CLAIM_PLAN } from '@/lib/paid-listings'
 
 const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
 const SITE = 'https://www.ramennearyou.com'
@@ -368,14 +369,13 @@ export default async function PhoPartnerPage({ params }: { params: Promise<{ slu
                       <p className="text-sm font-bold text-ink">Own {p.name}?</p>
                     </div>
                     <p className="text-xs text-ink-soft leading-relaxed mb-3">
-                      This listing hasn&apos;t been claimed yet. Send us a quick email and once our team
-                      verifies ownership you&apos;re in control.
+                      This listing hasn&apos;t been claimed yet. Claim and verify it for {CLAIM_PLAN.price}/{CLAIM_PLAN.period}.
                     </p>
                     <ul className="space-y-1.5 mb-4">
                       {[
-                        'Quick ownership review by email — no account needed',
-                        'Verified badge on this page and the search map',
-                        'Send us new hours, photos, menu, or description anytime',
+                        `${CLAIM_PLAN.price}/${CLAIM_PLAN.period} — sign in with your email, no password`,
+                        'Verified Owner badge on this page and the search map',
+                        'Edit hours, phone, website, menu, and description from the owner dashboard',
                         'Ad-free listing page (no ads on your dedicated listing page)',
                       ].map((b) => (
                         <li key={b} className="flex items-start gap-2 text-xs text-ink">
@@ -385,10 +385,11 @@ export default async function PhoPartnerPage({ params }: { params: Promise<{ slu
                       ))}
                     </ul>
                     <a
-                      href={claimMailto(p.name, p.city, p.stateCode)}
+                      href={ownerClaimHref(p.slug, p.name, p.city, p.stateCode)}
+                      rel="nofollow"
                       className="inline-flex items-center justify-center px-4 py-2.5 rounded-none bg-brand hover:bg-brand-hi text-white text-xs font-bold transition-colors"
                     >
-                      Claim This Listing
+                      {CLAIM_CTA_LABEL}
                     </a>
                   </div>
                 </div>

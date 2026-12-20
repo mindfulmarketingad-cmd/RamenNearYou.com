@@ -15,10 +15,14 @@
 -- when Featured, Premium or the billboard subscription first lands.
 --
 -- Stripe (live):
---   Claim    prod_Va2SyTAj3XBfep  price_1UYsNILlgxXvIOfePjTxwMqP  plink_1UYsNULlgxXvIOfeAIQZ8BV5  $49.99/mo
+--   Verified Listing Claim is $59/year. Create a yearly Price + Payment Link
+--   and put the IDs below (or match by amount: year + 5900 cents).
+--   Previous monthly claim (still honoured for existing subscribers):
+--     prod_Va2SyTAj3XBfep  price_1UYsNILlgxXvIOfePjTxwMqP  plink_1UYsNULlgxXvIOfeAIQZ8BV5  $49.99/mo
 --   That one subscription is the Featured placement (map pin, city page, state page).
 --   Older $29 / $79 / $99 prices are not accepted.
 --   No trial. payment_status must be 'paid'.
+--   Optional: replace YEARLY_PRICE_ID after creating the $59/year price.
 -- ════════════════════════════════════════════════════════════════════════════
 
 create extension if not exists http with schema extensions;
@@ -78,13 +82,15 @@ returns text language sql immutable as $$
 $$;
 
 -- Pass price ids are rejected. Claim is matched by price id first, then by
--- the monthly amount, so a replaced price at the same dollar amount still maps.
+-- amount + interval, so a replaced price at the same dollar amount still maps.
+-- $59/year is the current offer. $49.99/month stays valid for existing subscribers.
 create or replace function public.rny_listing_product(p_price_id text, p_amount int, p_interval text, p_name text)
 returns text language sql immutable as $$
   select case
     when p_price_id in ('price_1UYGQCLlgxXvIOfeP6P9UHDx', 'price_1UYGQELlgxXvIOfeYFVTXUfa') then null
     when coalesce(p_name, '') ~* 'ramen pass' then null
     when p_price_id = 'price_1UYsNILlgxXvIOfePjTxwMqP' then 'claim'
+    when coalesce(p_interval, '') = 'year' and p_amount = 5900 then 'claim'
     when coalesce(p_interval, '') = 'month' and p_amount = 4999 then 'claim'
     else null
   end
@@ -145,7 +151,7 @@ end $$;
 revoke all on function public.rny_approve_paid_claim(uuid, text, text) from public, anon, authenticated;
 
 -- Dashboard ownership: legacy (pre-Stripe) approved claims stay.
--- Stripe claims stay only while the $49.99 subscription is live.
+-- Stripe claims stay only while the claim subscription is live.
 create or replace function public.rny_owns(p_slug text)
 returns boolean language sql stable security definer set search_path = public as $$
   select exists (
@@ -211,13 +217,14 @@ begin
     '<div style="font-family:Arial,sans-serif;font-size:15px;line-height:1.55;color:#222;max-width:560px">'
     || '<p>Hi' || coalesce(' ' || public.rny_html(nullif(new.contact_name, '')), '') || ',</p>'
     || '<p>Thanks for claiming <strong>' || v_name || '</strong> on RamenNearYou. '
-    || 'Your $49.99/month subscription is active and you''re the verified owner.</p>'
+    || 'Your $59/year Verified Listing subscription is active and you''re the verified owner.</p>'
     || '<p><a href="' || v_dash || '" style="display:inline-block;background:#b5532a;color:#fff;padding:10px 18px;text-decoration:none;border-radius:6px;font-weight:bold">Open your owner dashboard</a></p>'
     || '<p>Sign in there with this email address (' || public.rny_html(new.contact_email) || ') and you can:</p>'
-    || '<ul><li>Edit your description, hours, phone, website and menu link</li>'
+    || '<ul><li>Edit your description, hours, phone, website, menu link and online ordering link</li>'
     || '<li>See how many people viewed your listing and tapped call, directions or reviews</li>'
-    || '<li>Show the Verified badge</li>'
-    || '<li>Featured placement, labelled Featured / Sponsored: a gold crown pin on the homepage map, the top of your city page, and the top of your state page</li></ul>'
+    || '<li>Show the Verified Owner badge</li>'
+    || '<li>Ad-free listing page, with Menu / Order / Website buttons when those links are on file</li>'
+    || '<li>Featured placement, labelled Featured / Sponsored: a gold crown pin on the maps, the top of your city page, and the top of your state page</li></ul>'
     || '<p>Edits to your hours and description appear with the next daily site update. '
     || 'The pin and the Featured spots are already live. New photos? Reply to this email and we will add them.</p>'
     || '<p>Stripe emails your receipts and renewal notices. You can cancel from those emails, or from the billing button on your dashboard.</p>'
@@ -525,7 +532,7 @@ returns json language sql stable security definer set search_path = public as $$
        )
   ),
   tiers as (
-    -- The $49.99 claim is the Featured placement: gold map pin, city page, state page.
+    -- The paid claim is the Featured placement: gold map pin, city page, state page.
     select s.restaurant_slug, 'featured'::text as tier
       from public.listing_subscriptions s
       join live_claim l on l.restaurant_slug = s.restaurant_slug
@@ -596,6 +603,70 @@ revoke all on function public.listing_claim_session(text), public.listing_sync_m
 grant execute on function public.listing_claim_session(text), public.listing_sync_mine(),
   public.my_listing_subscriptions(), public.listing_portal_url() to authenticated;
 grant execute on function public.listing_placements() to anon, authenticated;
+
+-- Owner-controlled online ordering link. Safe if owner-portal.sql already added it.
+alter table public.restaurant_overrides add column if not exists order_link text;
+
+create or replace function public.my_claims()
+returns json language sql stable security definer set search_path = public as $$
+  select coalesce(json_agg(x order by x.created_at desc), '[]'::json) from (
+    select c.id, c.restaurant_slug as slug, coalesce(d.name, c.restaurant_name) as name,
+           coalesce(d.city, c.restaurant_city) as city, d.state_code, d.path, c.status, c.created_at,
+           json_build_object(
+             'description', coalesce(o.description, d.description),
+             'phone',       coalesce(o.phone, d.phone),
+             'website',     coalesce(o.website, d.website),
+             'menu_link',   coalesce(o.menu_link, d.menu_link),
+             'order_link',  o.order_link,
+             'hours',       coalesce(o.hours, d.hours)) as listing,
+           o.updated_at as edited_at
+      from public.claims c
+      left join public.listing_directory d on d.restaurant_slug = c.restaurant_slug
+      left join public.restaurant_overrides o on o.restaurant_slug = c.restaurant_slug and c.status = 'approved'
+     where auth.uid() is not null
+       and (c.user_id = auth.uid() or (lower(c.contact_email) = public.rny_current_email() and c.status = 'approved'))
+       and c.restaurant_slug <> ''
+  ) x
+$$;
+
+drop function if exists public.save_listing_override(text, text, text, text, text, jsonb);
+
+create or replace function public.save_listing_override(
+  p_slug text, p_description text, p_phone text, p_website text, p_menu_link text, p_hours jsonb, p_order_link text default null)
+returns json language plpgsql security definer set search_path = public as $$
+declare
+  k text;
+  v jsonb;
+begin
+  if not public.rny_owns(p_slug) then raise exception 'not_owner'; end if;
+  if length(coalesce(p_description, '')) > 1500 then raise exception 'description_too_long'; end if;
+  if length(coalesce(p_phone, '')) > 40 then raise exception 'phone_too_long'; end if;
+  if nullif(trim(p_website), '') is not null and (p_website !~* '^https?://[^\s<>"]+$' or length(p_website) > 300) then raise exception 'bad_website'; end if;
+  if nullif(trim(p_menu_link), '') is not null and (p_menu_link !~* '^https?://[^\s<>"]+$' or length(p_menu_link) > 300) then raise exception 'bad_menu_link'; end if;
+  if nullif(trim(p_order_link), '') is not null and (p_order_link !~* '^https?://[^\s<>"]+$' or length(p_order_link) > 300) then raise exception 'bad_order_link'; end if;
+  if p_hours is not null then
+    if jsonb_typeof(p_hours) <> 'object' then raise exception 'bad_hours'; end if;
+    for k, v in select * from jsonb_each(p_hours) loop
+      if k not in ('Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday')
+         or jsonb_typeof(v) <> 'array' or jsonb_array_length(v) > 4
+         or exists (select 1 from jsonb_array_elements(v) e where jsonb_typeof(e) <> 'string' or length(e #>> '{}') > 40) then
+        raise exception 'bad_hours';
+      end if;
+    end loop;
+  end if;
+
+  insert into public.restaurant_overrides (restaurant_slug, user_id, description, phone, website, menu_link, order_link, hours, updated_at)
+  values (p_slug, auth.uid(), nullif(trim(p_description), ''), nullif(trim(p_phone), ''), nullif(trim(p_website), ''),
+          nullif(trim(p_menu_link), ''), nullif(trim(p_order_link), ''), p_hours, now())
+  on conflict (restaurant_slug) do update set
+    user_id = excluded.user_id, description = excluded.description, phone = excluded.phone,
+    website = excluded.website, menu_link = excluded.menu_link, order_link = excluded.order_link,
+    hours = excluded.hours, updated_at = now();
+  return json_build_object('ok', true, 'updated_at', now());
+end $$;
+
+revoke all on function public.my_claims(), public.save_listing_override(text, text, text, text, text, jsonb, text) from public, anon;
+grant execute on function public.my_claims(), public.save_listing_override(text, text, text, text, text, jsonb, text) to authenticated;
 
 create extension if not exists pg_cron;
 select cron.unschedule('rny-listing-sync') where exists (select 1 from cron.job where jobname = 'rny-listing-sync');

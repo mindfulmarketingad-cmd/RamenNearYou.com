@@ -6,6 +6,7 @@ import { Search, CheckCircle2 } from 'lucide-react'
 import { searchRestaurants } from '@/lib/restaurant-search-client'
 import { sendViaMail } from '@/lib/mailto'
 import { ownerClaimHref } from '@/lib/owner-links'
+import { CLAIM_CTA_LABEL, CLAIM_PLAN } from '@/lib/paid-listings'
 
 interface SearchMatch {
   slug: string
@@ -39,6 +40,27 @@ export default function ClaimSearch() {
   const [errorMsg, setErrorMsg] = useState('')
 
   const [matches, setMatches] = useState<SearchMatch[]>([])
+  const [preselected, setPreselected] = useState<SearchMatch | null>(null)
+
+  // Listing-page CTAs land here as ?restaurant=<slug> (also accepts claim/slug).
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search)
+    const slug = (params.get('restaurant') ?? params.get('claim') ?? params.get('slug') ?? '').trim().toLowerCase()
+    if (!/^[a-z0-9-]{1,200}$/.test(slug)) return
+    let cancelled = false
+    fetch('/data/ramen-map.json')
+      .then(r => r.json())
+      .then((all: SearchMatch[]) => {
+        if (cancelled) return
+        const hit = all.find(r => r.slug === slug) ?? null
+        if (hit) {
+          setPreselected(hit)
+          setQuery(hit.name)
+        }
+      })
+      .catch(() => {})
+    return () => { cancelled = true }
+  }, [])
 
   // Debounced search over the static map data (lib/restaurant-search-client).
   useEffect(() => {
@@ -87,9 +109,9 @@ export default function ClaimSearch() {
 
         {/* Upgrade offer after the listing is added. */}
         <div className="max-w-sm mx-auto mb-6 rounded-xl border border-amber-400/50 bg-amber-500/10 p-4 text-left">
-          <p className="text-sm font-semibold text-ink mb-1">Claim it for $49.99/month</p>
+          <p className="text-sm font-semibold text-ink mb-1">Claim &amp; verify it for {CLAIM_PLAN.price}/{CLAIM_PLAN.period}</p>
           <p className="text-xs text-ink-soft leading-relaxed mb-3">
-            That includes a gold crown pin on the homepage map and Featured placement at the top of your city and state pages.
+            That includes a Verified Owner badge, a gold crown pin on the maps, and Featured placement at the top of your city and state pages.
           </p>
           <Link href="/claim-your-listing" className="inline-block px-4 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-white text-xs font-bold transition-colors">
             Claim your listing
@@ -107,6 +129,21 @@ export default function ClaimSearch() {
     <div className="bg-surface rounded-2xl border border-line/8 p-8">
       {!manual ? (
         <>
+          {preselected && (
+            <div className="mb-5 rounded-xl border border-amber-400/60 bg-amber-500/10 p-4">
+              <p className="text-xs font-semibold uppercase tracking-widest text-amber-700 dark:text-amber-300 mb-1">Selected listing</p>
+              <p className="text-sm font-bold text-ink">{preselected.name}</p>
+              <p className="text-xs text-ink-soft mb-3">{preselected.city}, {preselected.stateCode}</p>
+              <a
+                href={ownerClaimHref(preselected.slug, preselected.name, preselected.city, preselected.stateCode)}
+                rel="nofollow"
+                className="inline-flex items-center justify-center w-full px-4 py-3 rounded-lg bg-amber-500 hover:bg-amber-400 text-white text-sm font-bold transition-colors"
+              >
+                {CLAIM_CTA_LABEL}
+              </a>
+            </div>
+          )}
+
           {/* Search — the very first action on the page */}
           <div className="flex items-center justify-between mb-3">
             <p className="text-base font-bold text-ink">Start here — find your restaurant 👇</p>

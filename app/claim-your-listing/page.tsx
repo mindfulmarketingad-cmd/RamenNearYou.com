@@ -5,29 +5,28 @@ import ListingPlans from '@/components/listing-plans'
 import Link from 'next/link'
 import ClaimSearch from './claim-search'
 import RecentlyClaimed from './recently-claimed'
+import { CLAIM_PLAN } from '@/lib/paid-listings'
 
 export const metadata = {
-  title: 'Claim Your Ramen Restaurant Listing | Ramen Near You',
-  description: 'Claim your restaurant on RamenNearYou for $49.99/month. Dashboard, analytics, verified badge, a gold crown pin on the homepage map, and Featured placement at the top of your city and state pages.',
+  title: 'Claim & Verify Your Restaurant Listing | Ramen Near You',
+  description: `Claim and verify your restaurant on RamenNearYou for ${CLAIM_PLAN.price}/${CLAIM_PLAN.period}. Verified Owner badge, owner dashboard, listing edits, a gold crown pin on the maps, and Featured placement at the top of your city and state pages.`,
   alternates: { canonical: 'https://www.ramennearyou.com/claim-your-listing' },
 }
 
 const BENEFITS = [
-  'Verified badge, plus a gold crown pin on the homepage map',
-  'Featured placement at the top of your city page and your state page, labelled Featured',
-  'Your own owner dashboard: edit hours, phone, menu link, and description, and see page views, calls, and direction taps',
-  'You control what diners see — your listing, your details',
+  'Verified Owner badge on your listing page and on city / directory cards',
+  'Featured placement at the top of your city page and your state page, labelled Featured, plus a gold crown pin on the maps',
+  'Owner dashboard: edit hours, phone, website, menu link, online ordering link, and description',
+  'Ad-free listing page, with prominent Menu, Order, and Website buttons when those links are on file',
+  'Listing analytics: page views, call taps, direction taps, and review clicks',
 ]
 
 const STEPS = [
-  { title: 'Search your restaurant', text: 'Type your name and tap it from the list.' },
+  { title: 'Search your restaurant', text: 'Type your name and tap it from the list. If you opened this page from your listing, it is already selected.' },
   { title: 'Sign in with your email', text: 'We email you a sign-in link — no password. Use your restaurant\'s email address if you have one.' },
-  { title: 'Subscribe', text: 'Pay $49.99/month at checkout. You\'re verified as soon as payment clears, and we email you a link to your dashboard.' },
+  { title: 'Subscribe', text: `Pay ${CLAIM_PLAN.price}/${CLAIM_PLAN.period} at checkout. You're verified as soon as payment clears, and we email you a link to your dashboard.` },
 ]
 
-// The questions owners actually ask before paying. Answers stay factual —
-// for "does this get traffic" we point at the public /dashboard instead of
-// quoting a number we'd have to keep in sync.
 const CLAIM_FAQS = [
   {
     q: 'Does this site actually get traffic?',
@@ -35,15 +34,15 @@ const CLAIM_FAQS = [
   },
   {
     q: 'How long does verification take?',
-    a: 'Right after checkout. You sign in, pay $49.99/month, and the listing is verified on the spot. We email you a link to the owner dashboard. Edits to hours and description show up with the next daily site update; the verified badge is live immediately.',
+    a: `Right after checkout. You sign in, pay ${CLAIM_PLAN.price}/${CLAIM_PLAN.period}, and the listing is verified on the spot. We email you a link to the owner dashboard. Edits to hours and description show up with the next daily site update; the verified badge is live immediately.`,
   },
   {
     q: 'What if my restaurant isn\'t in the search?',
-    a: 'Use the contact page and tell us your restaurant name and address — we\'ll add it to the directory so you can claim it.',
+    a: 'Use the form on this page to submit your restaurant name and address. We\'ll add it to the directory so you can claim it.',
   },
   {
-    q: 'What does the $49.99/month include?',
-    a: 'The owner dashboard and listing analytics, a verified badge, edits to your hours and listing details, and Featured placement labelled Featured / Sponsored: a gold crown pin on the homepage map, the top of your city page, and the top of your state page. Monthly, cancel anytime.',
+    q: `What does the ${CLAIM_PLAN.price}/${CLAIM_PLAN.period} include?`,
+    a: 'The owner dashboard and listing analytics, a Verified Owner badge, edits to your hours and listing details, an ad-free listing page, and Featured placement labelled Featured / Sponsored: a gold crown pin on the maps, the top of your city page, and the top of your state page. Yearly, cancel anytime.',
   },
   {
     q: 'What happens if I don\'t claim my listing?',
@@ -56,27 +55,25 @@ export default function ClaimYourListingPage() {
     <main className="min-h-screen bg-sunken">
       <Navbar />
       <div className="max-w-xl mx-auto px-4 sm:px-6 pt-24 pb-20">
-        {/* Compact, enticing header — the search form is the first thing on screen */}
         <div className="text-center mb-6">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brand/10 border border-brand/20 mb-3">
             <span className="text-brand-ink text-xs font-medium uppercase tracking-widest">For Restaurant Owners</span>
           </div>
           <h1 className="font-serif text-3xl sm:text-4xl font-bold text-ink mb-2">
-            Claim Your Restaurant
+            Claim &amp; Verify Your Listing
           </h1>
           <p className="text-ink-soft text-sm leading-relaxed max-w-md mx-auto">
             Thousands of diners use RamenNearYou to decide where to eat tonight.
-            Put <strong className="text-ink">your</strong> hours, photos, and menu in front of them —
-            and get found first.
+            Put <strong className="text-ink">your</strong> hours, menu, and ordering links in front of them —
+            and get found first. <strong className="text-ink">{CLAIM_PLAN.price}/{CLAIM_PLAN.period}</strong>.
           </p>
 
-          {/* Trust chips — reinforce how effortless and low-friction it is */}
           <div className="flex flex-wrap items-center justify-center gap-2 mt-4">
             <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface border border-line/8 text-ink text-xs font-semibold">
-              <ShieldCheck className="w-3.5 h-3.5 text-brand-ink" /> Verified badge
+              <ShieldCheck className="w-3.5 h-3.5 text-brand-ink" /> Verified Owner badge
             </span>
             <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface border border-line/8 text-ink text-xs font-semibold">
-              <Zap className="w-3.5 h-3.5 text-brand-ink" /> ~1 minute
+              <Zap className="w-3.5 h-3.5 text-brand-ink" /> {CLAIM_PLAN.price}/{CLAIM_PLAN.periodShort}
             </span>
           </div>
         </div>
@@ -87,9 +84,8 @@ export default function ClaimYourListingPage() {
           <ListingPlans cardBg="bg-surface" />
         </div>
 
-        {/* What a paid claim gets you */}
         <div className="mt-6 bg-surface rounded-2xl border border-line/8 p-6 sm:p-8">
-          <h2 className="font-serif text-xl font-bold text-ink mb-4">What claiming gets you</h2>
+          <h2 className="font-serif text-xl font-bold text-ink mb-4">What a Verified listing gets you</h2>
           <ul className="space-y-3">
             {BENEFITS.map((text) => (
               <li key={text} className="flex items-start gap-3 text-sm text-ink">
@@ -100,10 +96,9 @@ export default function ClaimYourListingPage() {
           </ul>
         </div>
 
-        {/* How it works — 3 dead-simple steps */}
         <div className="mt-6 bg-surface rounded-2xl border border-line/8 p-6 sm:p-8">
           <h2 className="font-serif text-xl font-bold text-ink mb-1">How it works</h2>
-          <p className="text-ink-soft text-sm mb-5">$49.99/month. No password to remember.</p>
+          <p className="text-ink-soft text-sm mb-5">{CLAIM_PLAN.price}/{CLAIM_PLAN.period}. No password to remember.</p>
           <ol className="space-y-5">
             {STEPS.map((step, i) => (
               <li key={step.title} className="flex items-start gap-4">
@@ -119,8 +114,6 @@ export default function ClaimYourListingPage() {
           </ol>
         </div>
 
-        {/* Owners can check the real traffic numbers instead of taking our
-            word for it. */}
         <div className="mt-6 bg-surface rounded-2xl border border-line/8 p-6 sm:p-8">
           <div className="flex items-start gap-3">
             <div className="w-9 h-9 rounded-lg bg-brand/15 flex items-center justify-center shrink-0">
@@ -148,7 +141,6 @@ export default function ClaimYourListingPage() {
           </div>
         </div>
 
-        {/* Common questions — the objections owners raise before subscribing */}
         <div className="mt-6 bg-surface rounded-2xl border border-line/8 p-6 sm:p-8">
           <h2 className="font-serif text-xl font-bold text-ink mb-1">Frequently asked questions</h2>
           <p className="text-ink-soft text-sm mb-5">Everything owners usually ask before claiming.</p>

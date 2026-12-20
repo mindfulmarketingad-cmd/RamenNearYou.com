@@ -22,6 +22,8 @@ if (!KEY) {
 }
 
 const data = JSON.parse(readFileSync(new globalThis.URL('../lib/restaurants.json', import.meta.url), 'utf8'))
+const pho = JSON.parse(readFileSync(new globalThis.URL('../lib/pho-restaurants.json', import.meta.url), 'utf8'))
+const ramenSlugs = new Set(data.map(r => r.slug).filter(Boolean))
 const rows = data
   .filter(r => r.slug && r.name)
   .map(r => ({
@@ -37,6 +39,24 @@ const rows = data
     menu_link: r.menuLink || null,
     updated_at: new Date().toISOString(),
   }))
+// Pho listings live at /partners/{slug}. Only unique slugs are synced so a
+// pho shop cannot claim a ramen listing that happens to share the same slug.
+for (const p of pho) {
+  if (!p.slug || !p.name || ramenSlugs.has(p.slug)) continue
+  rows.push({
+    restaurant_slug: p.slug,
+    name: p.name,
+    city: p.city || null,
+    state_code: p.stateCode || null,
+    path: `/partners/${p.slug}`,
+    website: p.website || null,
+    phone: p.phone || null,
+    description: p.description || null,
+    hours: p.hours && typeof p.hours === 'object' ? p.hours : null,
+    menu_link: p.menuLink || null,
+    updated_at: new Date().toISOString(),
+  })
+}
 // A few hundred slugs are shared by several locations (chains, and some
 // generic names like "asian-fusion"). Claims and owner edits are keyed by
 // slug site-wide, so keep one row per slug — and when the locations don't

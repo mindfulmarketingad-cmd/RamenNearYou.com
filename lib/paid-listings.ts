@@ -1,6 +1,6 @@
 // ── Paid restaurant listings ─────────────────────────────────────────────────
 //
-// One product: a claimed listing at $49.99/month. Paying includes Featured
+// One product: a Verified Listing Claim at $59/year. Paying includes Featured
 // placement, labelled Featured / Sponsored:
 //   • a larger gold crown pin on the homepage map (and every other map)
 //   • the top of the restaurant's city page
@@ -11,6 +11,14 @@
 //
 // PAID_LISTINGS is a manual overlay for demos and comps. It is not a Stripe
 // subscription. Live customers are not added here.
+//
+// Checkout URL / Price ID can be overridden at build time:
+//   NEXT_PUBLIC_CLAIM_CHECKOUT_URL
+//   NEXT_PUBLIC_CLAIM_PRICE_ID
+//   NEXT_PUBLIC_CLAIM_PRODUCT_ID
+//   NEXT_PUBLIC_CLAIM_PAYMENT_LINK_ID
+// After creating the $59/year Payment Link in Stripe, set those (or edit the
+// defaults below) and redeploy. See docs/monetization.md.
 
 export type PaidTier = 'featured' | 'premium'
 
@@ -30,15 +38,35 @@ export const PAID_LISTINGS: PaidListing[] = [
   { slug: 'shibuya-ramen-atlanta', tier: 'featured', since: '2026-11-06' },
 ]
 
-/** Claimed listing. Stripe price price_1UYsNILlgxXvIOfePjTxwMqP, product prod_Va2SyTAj3XBfep. No trial. */
+function envOr(name: string, fallback: string): string {
+  const v = (typeof process !== 'undefined' ? process.env[name] : undefined)?.trim()
+  return v || fallback
+}
+
+/**
+ * Verified Listing Claim. $59/year, no trial.
+ *
+ * Defaults still point at the previous $49.99/month Payment Link until Dave
+ * creates the $59/year product and sets NEXT_PUBLIC_CLAIM_CHECKOUT_URL (or
+ * replaces the constants below). Postgres accepts both prices so existing
+ * monthly subscribers stay verified.
+ */
 export const CLAIM_PLAN = {
-  price: '$49.99',
-  period: 'month',
-  checkoutUrl: 'https://buy.stripe.com/5kQaEY3LY7gQ3wi6dwfrW0A',
-  priceId: 'price_1UYsNILlgxXvIOfePjTxwMqP',
-  productId: 'prod_Va2SyTAj3XBfep',
-  paymentLinkId: 'plink_1UYsNULlgxXvIOfeAIQZ8BV5',
+  price: '$59',
+  period: 'year',
+  periodShort: 'yr',
+  amountCents: 5900,
+  checkoutUrl: envOr('NEXT_PUBLIC_CLAIM_CHECKOUT_URL', 'https://buy.stripe.com/5kQaEY3LY7gQ3wi6dwfrW0A'),
+  priceId: envOr('NEXT_PUBLIC_CLAIM_PRICE_ID', 'price_1UYsNILlgxXvIOfePjTxwMqP'),
+  productId: envOr('NEXT_PUBLIC_CLAIM_PRODUCT_ID', 'prod_Va2SyTAj3XBfep'),
+  paymentLinkId: envOr('NEXT_PUBLIC_CLAIM_PAYMENT_LINK_ID', 'plink_1UYsNULlgxXvIOfeAIQZ8BV5'),
+  /** Previous monthly price, still honoured for existing subscribers. */
+  legacyMonthlyPriceId: 'price_1UYsNILlgxXvIOfePjTxwMqP',
 } as const
+
+export const CLAIM_CTA_LABEL = `Claim & Verify This Listing — ${CLAIM_PLAN.price}/${CLAIM_PLAN.periodShort}`
+
+export const CLAIM_PRICE_LABEL = `${CLAIM_PLAN.price}/${CLAIM_PLAN.period}`
 
 /** Payment Link for a signed-in owner. client_reference_id is the restaurant slug. */
 export function listingCheckoutUrl(slug: string, email?: string | null): string {
@@ -62,7 +90,7 @@ export function getFeaturedSlugSet(): Set<string> {
   return new Set(PAID_LISTINGS.map(l => l.slug))
 }
 
-/** Legacy helper. The $49.99 claim uses Featured, not a separate Premium tier. */
+/** Legacy helper. The $59/year claim uses Featured, not a separate Premium tier. */
 export function getPremiumSlugSet(): Set<string> {
   return new Set(PAID_LISTINGS.filter(l => l.tier === 'premium').map(l => l.slug))
 }

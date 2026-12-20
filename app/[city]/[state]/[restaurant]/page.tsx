@@ -79,6 +79,7 @@ type OverrideRow = {
   phone: string | null
   website: string | null
   menu_link: string | null
+  order_link: string | null
   hours: Record<string, string[]> | null
 }
 let _overrides: Promise<Map<string, OverrideRow>> | null = null
@@ -86,14 +87,22 @@ function getOverrides(): Promise<Map<string, OverrideRow>> {
   _overrides ??= (async () => {
     const admin = createAdminClient()
     if (!admin) return new Map()
-    const { data, error } = await admin
+    const full = await admin
+      .from('restaurant_overrides')
+      .select('restaurant_slug, description, phone, website, menu_link, order_link, hours')
+    if (!full.error && full.data) {
+      return new Map((full.data as OverrideRow[]).map((row) => [row.restaurant_slug, row]))
+    }
+    // order_link is added by the $59/year claim SQL. Older databases still
+    // build, just without owner-supplied ordering links.
+    const fallback = await admin
       .from('restaurant_overrides')
       .select('restaurant_slug, description, phone, website, menu_link, hours')
-    if (error || !data) {
-      console.error('[listing page] overrides query failed, building without them:', error?.message)
+    if (fallback.error || !fallback.data) {
+      console.error('[listing page] overrides query failed, building without them:', fallback.error?.message ?? full.error?.message)
       return new Map()
     }
-    return new Map((data as OverrideRow[]).map((row) => [row.restaurant_slug, row]))
+    return new Map((fallback.data as OverrideRow[]).map((row) => [row.restaurant_slug, { ...row, order_link: null }]))
   })()
   return _overrides
 }
@@ -256,6 +265,7 @@ export default async function RestaurantPage({ params }: { params: Promise<{ cit
       if (ov.phone?.trim())       r2.phone       = ov.phone
       if (ov.website?.trim())     r2.website     = ov.website
       if (ov.menu_link?.trim())   r2.menuLink    = ov.menu_link
+      if (ov.order_link?.trim())  r2.orderLinks  = ov.order_link
       if (ov.hours && Object.keys(ov.hours).length > 0) r2.hours = ov.hours
     }
   }

@@ -169,7 +169,7 @@ export default function AboutPage() {
               Owners who want a verified badge and the ability to edit hours, phone, menu link, and
               description can{' '}
               <Link href="/claim-your-listing" className="text-brand-ink hover:underline">claim their listing</Link>
-              {' '}for $49.99 a month. A correction email does not require a claim. Claimed edits appear on
+              {' '}for $59 a year. A correction email does not require a claim. Claimed edits appear on
               the next site update.
             </p>
           </div>

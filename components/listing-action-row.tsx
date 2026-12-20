@@ -3,7 +3,7 @@
 import { Navigation2, Globe, Phone, BookOpen, Store, ShoppingBag, Bike, Image as ImageIcon } from 'lucide-react'
 import InquireButton from '@/components/inquire-button'
 import { trackEvent } from '@/lib/analytics-client'
-import { claimMailto } from '@/lib/mailto'
+import { ownerClaimHref } from '@/lib/owner-links'
 import { SaveCheckInButtons } from '@/components/pass/save-check-in'
 
 const iconBtn = 'flex flex-col items-center gap-1 text-brand-ink text-[11px] font-medium shrink-0'
@@ -61,7 +61,7 @@ export default function ListingActionRow({
     <>
       <div className="flex items-center gap-5 mt-5 pb-5 border-b border-line/8 overflow-x-auto scrollbar-hide">
         {!isVerified && (
-          <a href={claimMailto(restaurantName, displayCity, stateCode)} className={iconBtn}>
+          <a href={ownerClaimHref(slug, restaurantName, displayCity, stateCode)} rel="nofollow" className={iconBtn}>
             <span className="relative">
               <span className="absolute inset-0 rounded-full bg-brand animate-ping opacity-60" />
               <span className={`relative ${iconCircle}`}><Store className="w-5 h-5" /></span>

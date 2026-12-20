@@ -94,7 +94,7 @@ for (const l of listings.values()) {
   const tier = paid.get(l.slug) ?? 'claimed'
   csv.push([l.slug, l.name, l.email, tier, ym, c.listing_view, c.call_click, c.directions_click, c.review_click, clicks])
   const upsell = tier === 'claimed'
-    ? `\nWant more of these? Featured ($29/month) puts ${l.name} first on your city page with a gold pin on our maps:\nhttps://www.ramennearyou.com/featured-listing?restaurant=${l.slug}\n`
+    ? `\nWant more of these? A Verified Listing Claim ($59/year) puts ${l.name} first on your city page with a gold pin on our maps:\nhttps://www.ramennearyou.com/claim-your-listing?restaurant=${l.slug}\n`
     : ''
   writeFileSync(join(outDir, `${l.slug}.txt`), `DRAFT — review before sending. Not sent.
 To: ${l.email || '(no email on the claim)'}
