@@ -55,6 +55,7 @@ export default function Finder({ total }: { total: number }) {
   const [origin, setOrigin] = useState<{ lat: number; lng: number } | null>(null)
   const [locating, setLocating] = useState(false)
   const [locError, setLocError] = useState('')
+  const [needPlace, setNeedPlace] = useState(false)
   const [sort, setSort] = useState<SortKey | null>(null)
   const [shown, setShown] = useState(PAGE)
   const [openKey, setOpenKey] = useState<string | null>(null)
@@ -113,20 +114,23 @@ export default function Finder({ total }: { total: number }) {
 
   function askLocation() {
     setLocError('')
-    holdLoader()
     if (!navigator.geolocation) {
+      setNeedPlace(true)
       setLocError('This browser cannot share a location. Enter a ZIP code or city instead.')
       return
     }
     setLocating(true)
     navigator.geolocation.getCurrentPosition(
       (pos) => {
+        holdLoader()
         setOrigin({ lat: pos.coords.latitude, lng: pos.coords.longitude })
         setLocating(false)
+        setNeedPlace(false)
         setSort('distance')
       },
       () => {
         setLocating(false)
+        setNeedPlace(true)
         setLocError('Location is blocked. Enter a ZIP code or city instead.')
       },
       { enableHighAccuracy: false, timeout: 10000, maximumAge: 5 * 60 * 1000 },
@@ -194,6 +198,7 @@ export default function Finder({ total }: { total: number }) {
     setOrigin(null)
     setSort(null)
     setLocError('')
+    setNeedPlace(false)
     setOpenKey(null)
   }
 
@@ -219,35 +224,36 @@ export default function Finder({ total }: { total: number }) {
             className="mt-8 w-full h-[4.5rem] sm:h-20 rounded-full bg-ink text-white text-xl sm:text-2xl font-semibold shadow-[0_12px_40px_rgba(30,32,38,0.18)] inline-flex items-center justify-center gap-3 hover:bg-ink-mid"
           >
             <LocateFixed className={`w-7 h-7 ${locating ? 'animate-spin' : ''}`} aria-hidden="true" />
-            {locating ? 'Finding you…' : origin ? 'Update my location' : 'Use my location'}
+            {locating ? 'Finding you…' : origin ? 'Update my location' : 'Find Ramen'}
           </button>
           {locError && <p className="mt-3 text-sm text-ink-soft" role="status">{locError}</p>}
-          <p className="mt-6 text-sm text-ink-soft">or enter a ZIP code or city</p>
-          <form
-            className="mt-2 flex gap-2"
-            onSubmit={(e) => {
-              e.preventDefault()
-              const next = placeDraft.trim()
-              if (!next) return
-              setPlaceQuery(next)
-              setSort('distance')
-              holdLoader()
-            }}
-          >
-            <label htmlFor={placeId} className="sr-only">ZIP code or city</label>
-            <input
-              id={placeId}
-              value={placeDraft}
-              onChange={(e) => setPlaceDraft(e.target.value)}
-              placeholder="ZIP code or city"
-              autoComplete="postal-code"
-              enterKeyHint="search"
-              className="flex-1 min-w-0 h-12 px-4 rounded-full bg-white border border-line/15 text-ink text-base outline-none focus:border-ink"
-            />
-            <button type="submit" className="h-12 px-5 rounded-full border border-line/20 bg-white font-semibold text-ink shrink-0">
-              Go
-            </button>
-          </form>
+          {needPlace && (
+            <form
+              className="mt-4 flex gap-2"
+              onSubmit={(e) => {
+                e.preventDefault()
+                const next = placeDraft.trim()
+                if (!next) return
+                setPlaceQuery(next)
+                setSort('distance')
+                holdLoader()
+              }}
+            >
+              <label htmlFor={placeId} className="sr-only">ZIP code or city</label>
+              <input
+                id={placeId}
+                value={placeDraft}
+                onChange={(e) => setPlaceDraft(e.target.value)}
+                placeholder="ZIP code or city"
+                autoComplete="postal-code"
+                enterKeyHint="search"
+                className="flex-1 min-w-0 h-12 px-4 rounded-full bg-white border border-line/15 text-ink text-base outline-none focus:border-ink"
+              />
+              <button type="submit" className="h-12 px-5 rounded-full border border-line/20 bg-white font-semibold text-ink shrink-0">
+                Go
+              </button>
+            </form>
+          )}
           </div>
           {waiting && <SlurpLoader locating={locating} />}
         </div>

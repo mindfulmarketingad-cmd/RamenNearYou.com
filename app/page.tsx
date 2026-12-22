@@ -25,10 +25,10 @@ export const metadata: Metadata = {
 const faqs = [
   {
     q: 'How do I find ramen near me?',
-    a: 'Tap Use my location and the closest ramen shops appear first, with the distance in miles on every card. If you would rather not share your location, enter a ZIP code or city instead.',
+    a: 'Tap Find Ramen and the closest ramen shops appear first, with the distance in miles on every card. If location is blocked or unavailable, a ZIP code or city box appears so you can still search.',
   },
   {
-    q: 'Does Use my location store where I am?',
+    q: 'Does Find Ramen store where I am?',
     a: 'No. The browser calculates distance on your device. Coordinates are not sent to RamenNearYou and are not saved on our servers.',
   },
   {
@@ -121,7 +121,7 @@ export default function HomePage() {
           </p>
           <ol className="mt-6 grid gap-4 sm:grid-cols-3">
             {[
-              ['1', 'Locate', 'Use your location, or type a ZIP code or city.'],
+              ['1', 'Locate', 'Tap Find Ramen. If location is blocked, enter a ZIP code or city.'],
               ['2', 'Filter', 'Narrow that nearby list by style, hours, or rating. The closest match stays first.'],
               ['3', 'Go', 'Directions, the restaurant website, or a phone call. Open a card for the full hours.'],
             ].map(([n, title, body]) => (
