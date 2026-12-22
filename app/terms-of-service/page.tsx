@@ -1,4 +1,4 @@
-import Navbar from '@/components/navbar'
+import SiteHeader from '@/components/site-header'
 import Footer from '@/components/footer'
 import type { Metadata } from 'next'
 
@@ -13,7 +13,7 @@ export default function TermsOfServicePage() {
 
   return (
     <main className="min-h-screen bg-surface">
-      <Navbar />
+      <SiteHeader />
 
       <section className="pt-28 pb-16 px-4 sm:px-6 lg:px-8">
         <div className="max-w-3xl mx-auto">
@@ -35,10 +35,10 @@ export default function TermsOfServicePage() {
             <section>
               <h2 className="text-ink text-xl font-semibold mb-3">2. Description of Service</h2>
               <p>
-                RamenNearYou is an online directory of ramen restaurants across the United States. We provide
-                information about ramen restaurants including location, ratings, hours, and menu information
-                to help users find great ramen near them. We also offer restaurant owners the ability to claim
-                and manage their listings, and offer featured listing opportunities.
+                RamenNearYou is a search tool for ramen restaurants across the United States. You can
+                search by city, ZIP code, neighborhood, or restaurant name and compare public ratings,
+                hours, and contact details. Individual restaurant, city, and state pages redirect to the
+                homepage. Listing information is compiled from public sources and may be incomplete.
               </p>
             </section>
 

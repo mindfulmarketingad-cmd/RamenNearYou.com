@@ -21,15 +21,16 @@ const dmSans = DM_Sans({
 export const metadata: Metadata = {
   metadataBase: new URL('https://www.ramennearyou.com'),
   title: {
-    default: 'Best Ramen Near Me — Find Top-Rated Ramen Restaurants Near You',
+    default: 'Find Ramen Near Me',
     template: '%s | Ramen Near You',
   },
   description:
-    'Looking for the best ramen near me? Browse top-rated ramen restaurants near you by city, broth type, or name — then visit, order nearby, or cook a bowl at home. Tonkotsu, miso, shoyu, shio, spicy and vegan ramen.',
+    'Find Ramen Near Me by city, ZIP code, or your location. The closest shops come first, with rating, hours, and directions.',
+  robots: { index: true, follow: true },
   keywords: ['ramen near me', 'ramen restaurants', 'best ramen', 'tonkotsu ramen', 'miso ramen', 'shoyu ramen', 'ramen near me Atlanta', 'local ramen'],
   openGraph: {
-    title: 'Best Ramen Near Me — Find Top-Rated Ramen Restaurants Near You',
-    description: 'Looking for the best ramen near me? Browse top-rated ramen restaurants near you by city, broth type, or name — then visit, order nearby, or cook a bowl at home.',
+    title: 'Find Ramen Near Me',
+    description: 'Find Ramen Near Me by city, ZIP code, or your location. The closest shops come first, with rating, hours, and directions.',
     type: 'website',
     url: 'https://www.ramennearyou.com',
     siteName: 'Ramen Near You',
@@ -45,8 +46,8 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Best Ramen Near Me — Find Top-Rated Ramen Restaurants Near You',
-    description: 'Looking for the best ramen near me? Browse top-rated ramen restaurants near you by city, broth type, or name — then visit, order nearby, or cook a bowl at home.',
+    title: 'Find Ramen Near Me',
+    description: 'Find Ramen Near Me by city, ZIP code, or your location. The closest shops come first, with rating, hours, and directions.',
     images: ['/images/hero-ramen.jpg'],
   },
   alternates: {

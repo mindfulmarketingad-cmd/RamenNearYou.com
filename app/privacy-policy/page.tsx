@@ -1,4 +1,4 @@
-import Navbar from '@/components/navbar'
+import SiteHeader from '@/components/site-header'
 import Footer from '@/components/footer'
 import type { Metadata } from 'next'
 
@@ -13,7 +13,7 @@ export default function PrivacyPolicyPage() {
 
   return (
     <main className="min-h-screen bg-surface">
-      <Navbar />
+      <SiteHeader />
 
       <section className="pt-28 pb-16 px-4 sm:px-6 lg:px-8">
         <div className="max-w-3xl mx-auto">
@@ -50,7 +50,8 @@ export default function PrivacyPolicyPage() {
               <ul className="list-disc list-inside space-y-1">
                 <li><strong className="text-ink">Log data:</strong> IP address, browser type and version, pages visited, time and date of visits, time spent on pages, and referring URL.</li>
                 <li><strong className="text-ink">Device data:</strong> device type, operating system, and screen resolution.</li>
-                <li><strong className="text-ink">Cookies and similar technologies:</strong> see Section 4 below for full details.</li>
+                <li><strong className="text-ink">Cookies and similar technologies:</strong> see Section 4 below for full details, including Google Analytics, Google AdSense, and Google Funding Choices.</li>
+                <li><strong className="text-ink">Location:</strong> if you tap “Use my location” or search “near me,” your browser calculates distance on your device. We do not receive, store, or sell those coordinates.</li>
               </ul>
             </section>
 

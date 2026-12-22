@@ -1,4 +1,4 @@
-import Navbar from '@/components/navbar'
+import SiteHeader from '@/components/site-header'
 import Footer from '@/components/footer'
 import Link from 'next/link'
 import Image from 'next/image'
@@ -16,7 +16,7 @@ export default function AboutPage() {
   const stats = getSiteStats()
   return (
     <main className="min-h-screen bg-surface">
-      <Navbar />
+      <SiteHeader />
 
       {/* Hero */}
       <section className="pt-28 pb-16 px-4 sm:px-6 lg:px-8 bg-sunken border-b border-line/5">
@@ -166,11 +166,8 @@ export default function AboutPage() {
               That is the public contact for the directory.
             </p>
             <p>
-              Owners who want a verified badge and the ability to edit hours, phone, menu link, and
-              description can{' '}
-              <Link href="/claim-your-listing" className="text-brand-ink hover:underline">claim their listing</Link>
-              {' '}for $59 a year. A correction email does not require a claim. Claimed edits appear on
-              the next site update.
+              Owners who want a correction published can email that address with the restaurant name
+              and city. Updates appear the next time the site is rebuilt.
             </p>
           </div>
         </div>
@@ -183,10 +180,10 @@ export default function AboutPage() {
           <p className="text-ink-soft mb-8">Browse ramen restaurants near you across the United States.</p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Link
-              href="/cities"
+              href="/"
               className="px-6 py-3 rounded-none bg-brand hover:bg-brand-hi text-white font-medium text-sm transition-colors"
             >
-              Browse by City
+              Find ramen
             </Link>
             <Link
               href="/contact"

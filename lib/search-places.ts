@@ -25,6 +25,8 @@ export type SearchPlace = {
   ph?: string          // photo URL
   hr?: Record<string, string[]>
   t?: string           // place type, e.g. "Ramen restaurant"
+  /** Normalized name, categories, and description for forgiving text match. */
+  q?: string
   w?: string           // website
   k: string[]          // time-independent filter keys
   x: 0 | 1 | 2         // ramen relevance tier (2 = ramen shop)
@@ -389,10 +391,20 @@ export function weighted(p: SearchPlace): number {
 export type SortKey = 'relevance' | 'distance' | 'rating' | 'reviews'
 export type Ranked = SearchPlace & { d: number | null; score: number }
 
+function tokenHit(blob: string, word: string): boolean {
+  if (blob.includes(word)) return true
+  if (word.length < 5) return false
+  for (const token of blob.split(' ')) {
+    if (Math.abs(token.length - word.length) > 1 || token[0] !== word[0]) continue
+    if (damerau(word, token, 1) <= 1) return true
+  }
+  return false
+}
+
 export function nameMatches(p: SearchPlace, words: string[]): boolean {
   if (!words.length) return true
-  const n = normalize(p.n)
-  return words.every(w => n.includes(w))
+  const blob = normalize(`${p.n} ${p.t ?? ''} ${p.c} ${p.a ?? ''} ${p.q ?? ''}`)
+  return words.every((w) => tokenHit(blob, w))
 }
 
 export function rank(list: SearchPlace[], center: { lat: number; lng: number } | null, sort: SortKey, nameWords: string[] = [], best = false): Ranked[] {

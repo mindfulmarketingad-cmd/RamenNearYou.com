@@ -80,24 +80,24 @@ export default function ContactForm() {
               <div className="w-9 h-9 rounded-lg bg-brand/15 flex items-center justify-center mb-3">
                 <MessageSquare className="w-4 h-4 text-brand-ink" />
               </div>
-              <h3 className="font-semibold text-ink text-sm mb-1">Catering Requests</h3>
+              <h3 className="font-semibold text-ink text-sm mb-1">Corrections</h3>
               <p className="text-ink-soft text-xs leading-relaxed">
-                Need ramen catering for an event? Request a free quote with no commitment.
+                Hours or address wrong? Send the restaurant name, city, and what should change.
               </p>
-              <Link href="/catering" className="inline-block mt-3 text-xs text-brand-ink hover:underline">
-                Request catering →
-              </Link>
+              <a href="mailto:hello@ramennearyououtreach.com" className="inline-block mt-3 text-xs text-brand-ink hover:underline">
+                Email a correction →
+              </a>
             </div>
 
             <div className="bg-sunken border border-line/5 rounded-xl p-5">
               <div className="w-9 h-9 rounded-lg bg-brand/15 flex items-center justify-center mb-3">
                 <HelpCircle className="w-4 h-4 text-brand-ink" />
               </div>
-              <h3 className="font-semibold text-ink text-sm mb-1">Ramen Questions</h3>
+              <h3 className="font-semibold text-ink text-sm mb-1">How search works</h3>
               <p className="text-ink-soft text-xs leading-relaxed">
-                Curious about broth types, toppings, or ordering tips?
+                The finder stays on the homepage. A short FAQ sits under the results.
               </p>
-              <Link href="/faq" className="inline-block mt-3 text-xs text-brand-ink hover:underline">
+              <Link href="/#faq" className="inline-block mt-3 text-xs text-brand-ink hover:underline">
                 Read the FAQ →
               </Link>
             </div>

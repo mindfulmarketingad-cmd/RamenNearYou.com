@@ -6,7 +6,9 @@
     "dev": "next dev",
     "build": "node scripts/check-static-build.mjs --source && next build && node scripts/resolve-dead-links.mjs && node scripts/check-static-build.mjs --output && node scripts/sync-listing-directory.mjs",
     "start": "next start",
-    "lint": "eslint ."
+    "lint": "eslint .",
+    "test": "tsx --test lib/finder.test.ts lib/search-nl.test.ts lib/legacy-redirect.test.ts",
+    "typecheck": "tsc --noEmit --pretty false"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.105.0",
@@ -76,6 +78,7 @@
     "@types/react-dom": "19.2.3",
     "postcss": "^8.5",
     "tailwindcss": "^4.2.0",
+    "tsx": "^4.23.16",
     "tw-animate-css": "1.3.3",
     "typescript": "5.7.3"
   }

@@ -1,4 +1,4 @@
-import Navbar from '@/components/navbar'
+import SiteHeader from '@/components/site-header'
 import Footer from '@/components/footer'
 import type { Metadata } from 'next'
 
@@ -13,7 +13,7 @@ export default function DisclaimerPage() {
 
   return (
     <main className="min-h-screen bg-surface">
-      <Navbar />
+      <SiteHeader />
 
       <section className="pt-28 pb-16 px-4 sm:px-6 lg:px-8">
         <div className="max-w-3xl mx-auto">

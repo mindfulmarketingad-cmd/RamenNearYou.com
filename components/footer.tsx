@@ -12,18 +12,13 @@ const SOCIAL_LINKS = [
 ]
 
 const footerLinks = {
-  'Find Near Me': [
-    { label: 'Ramen Open Late Near Me', href: '/find/ramen-open-late' },
-    { label: 'Ramen Open Now Near Me', href: '/find/ramen-open-now' },
-    { label: 'Tonkotsu Ramen Near Me', href: '/find/tonkotsu-ramen' },
-    { label: 'Vegan Ramen Near Me', href: '/find/vegan-ramen' },
-    { label: 'Spicy Ramen Near Me', href: '/find/spicy-ramen' },
-    { label: 'All Ramen Searches', href: '/find' },
-  ],
-  Restaurants: [
-    { label: 'Claim Your Listing', href: '/claim-your-listing' },
-    { label: 'Advertise With Us', href: '/advertise' },
-    { label: 'Become an Ambassador', href: '/ambassador' },
+  'This site': [
+    { label: 'Find ramen', href: '/' },
+    { label: 'About', href: '/about' },
+    { label: 'Contact', href: '/contact' },
+    { label: 'Disclaimer', href: '/disclaimer' },
+    { label: 'Privacy Policy', href: '/privacy-policy' },
+    { label: 'Terms of Service', href: '/terms-of-service' },
   ],
 }
 
@@ -76,7 +71,7 @@ export default function Footer() {
               <span className="font-serif text-base font-bold text-ink">RamenNearYou</span>
             </Link>
             <p className="text-ink-soft text-sm leading-relaxed">
-              A ramen restaurant directory. Compare listings by city, posted hours, and the public Google rating.
+              Search ramen restaurants by city, ZIP, neighborhood, or name. Ratings, hours, and directions on one page.
             </p>
             <a href="mailto:hello@ramennearyououtreach.com" className="inline-block mt-3 text-xs text-brand-ink hover:underline">
               hello@ramennearyououtreach.com
@@ -128,7 +123,6 @@ export default function Footer() {
             <Link href="/disclaimer" className="hover:text-ink transition-colors">Disclaimer</Link>
             <Link href="/privacy-policy" className="hover:text-ink transition-colors">Privacy</Link>
             <Link href="/terms-of-service" className="hover:text-ink transition-colors">Terms</Link>
-            <Link href="/blog/how-much-sodium-is-in-instant-ramen" className="hover:text-ink transition-colors">Sodium in Instant Ramen</Link>
             <a href="/sitemap.xml" className="hover:text-ink transition-colors">Sitemap</a>
             <a href={SUPPORT_TIP_URL} target="_blank" rel="noopener" className="hover:text-ink transition-colors">Support RamenNearYou</a>
           </div>

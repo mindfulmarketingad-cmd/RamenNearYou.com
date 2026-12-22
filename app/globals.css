@@ -555,8 +555,11 @@
   .map-reveal-veil { display: none !important; }
   .steam-wisp,
   .animate-pulse-soft,
-  .animate-deal-in {
+  .animate-deal-in,
+  .finder-drawer,
+  .finder-card {
     animation: none !important;
+    transition: none !important;
   }
 }
 
