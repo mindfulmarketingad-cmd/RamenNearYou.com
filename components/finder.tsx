@@ -8,6 +8,13 @@ import { getTodayHoursLabel, isOpenNow } from '@/lib/hours'
 import type { FinderPlace } from '@/lib/finder-index'
 import { isTopRatedHighlight } from '@/lib/top-rated'
 import {
+  luckyPlaceKey,
+  nearbyLuckyPool,
+  pickLuckyFromPool,
+  rankNearbyPlaces,
+  type LuckyRanked,
+} from '@/lib/lucky-pick'
+import {
   buildGeo,
   correctQuery,
   filterLabel,
@@ -19,6 +26,8 @@ import {
   type SearchPlace,
   type SortKey,
 } from '@/lib/search-places'
+
+type FinderMode = 'idle' | 'list' | 'lucky'
 
 const PAGE = 20
 
@@ -65,6 +74,12 @@ export default function Finder({ total }: { total: number }) {
   const [mounted, setMounted] = useState(false)
   const [hydrated, setHydrated] = useState(false)
   const [holdUntil, setHoldUntil] = useState(0)
+  const [mode, setMode] = useState<FinderMode>('idle')
+  const [pendingMode, setPendingMode] = useState<FinderMode>('list')
+  const [luckyPick, setLuckyPick] = useState<LuckyRanked<FinderPlace> | null>(null)
+  const luckySeen = useRef<Set<string>>(new Set())
+  const luckyLast = useRef<string | null>(null)
+  const luckyRef = useRef<HTMLElement>(null)
 
   function holdLoader() {
     setHoldUntil(Date.now() + 750)
@@ -82,6 +97,7 @@ export default function Finder({ total }: { total: number }) {
     if (q) {
       setPlaceQuery(q)
       setPlaceDraft(q)
+      setMode('list')
     }
     setMounted(true)
     setHydrated(true)
@@ -115,8 +131,23 @@ export default function Finder({ total }: { total: number }) {
     if (current !== next) window.history.replaceState(null, '', next)
   }, [placeQuery, hydrated])
 
-  function askLocation() {
+  function resetLucky() {
+    luckySeen.current = new Set()
+    luckyLast.current = null
+    setLuckyPick(null)
+  }
+
+  function askLocation(nextMode: FinderMode) {
+    setPendingMode(nextMode)
     setLocError('')
+    if (origin) {
+      holdLoader()
+      setMode(nextMode)
+      setNeedPlace(false)
+      setSort('distance')
+      if (nextMode === 'lucky') resetLucky()
+      return
+    }
     if (!navigator.geolocation) {
       setNeedPlace(true)
       setLocError('This browser cannot share a location. Enter a ZIP code or city instead.')
@@ -130,6 +161,8 @@ export default function Finder({ total }: { total: number }) {
         setLocating(false)
         setNeedPlace(false)
         setSort('distance')
+        setMode(nextMode)
+        if (nextMode === 'lucky') resetLucky()
       },
       () => {
         setLocating(false)
@@ -172,11 +205,12 @@ export default function Finder({ total }: { total: number }) {
     if (waiting) {
       document.getElementById('slurp-loader')?.scrollIntoView({ behavior: 'smooth', block: 'center' })
     } else if (active && (wasWaiting.current || !wasActive.current)) {
-      listRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+      const target = mode === 'lucky' ? luckyRef.current : listRef.current
+      target?.scrollIntoView({ behavior: 'smooth', block: 'start' })
     }
     wasWaiting.current = waiting
     wasActive.current = active
-  }, [active, waiting])
+  }, [active, waiting, mode])
   const run = useMemo(() => {
     if (!active || !places || !read) return null
     const sortKey: SortKey = sort ?? 'distance'
@@ -185,7 +219,10 @@ export default function Finder({ total }: { total: number }) {
 
   const ranked = run?.results ?? []
   const visible = ranked.slice(0, shown)
-  const selected = openKey == null ? null : ranked.find((p) => placeKey(p) === openKey) ?? null
+  const selected = openKey == null
+    ? null
+    : ranked.find((p) => placeKey(p) === openKey)
+      ?? (luckyPick && placeKey(luckyPick) === openKey ? luckyPick : null)
 
   const notes = [...(run?.notes ?? [])]
   if (read && read.filterFixed && read.filterFixed !== filterQuery.trim().toLowerCase() && filterQuery.trim()) {
@@ -203,7 +240,32 @@ export default function Finder({ total }: { total: number }) {
     setLocError('')
     setNeedPlace(false)
     setOpenKey(null)
+    setMode('idle')
+    setPendingMode('list')
+    resetLucky()
   }
+
+  const luckyCenter = origin ?? run?.center ?? null
+
+  function spinLucky() {
+    if (!places || !luckyCenter) return
+    const pool = nearbyLuckyPool(rankNearbyPlaces(places, luckyCenter))
+    const next = pickLuckyFromPool(pool, luckySeen.current, luckyPlaceKey, Math.random, luckyLast.current)
+    if (!next) {
+      setLuckyPick(null)
+      return
+    }
+    luckySeen.current = next.seen
+    luckyLast.current = luckyPlaceKey(next.pick)
+    setLuckyPick(next.pick)
+  }
+
+  useEffect(() => {
+    if (mode !== 'lucky' || waiting || !places || !luckyCenter || luckyPick) return
+    spinLucky()
+    // Pick once the nearby center and listing index are ready.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [mode, waiting, places, luckyCenter, luckyPick])
 
   function toggleChip(key: string) {
     setChipsOn((list) => (list.includes(key) ? list.filter((k) => k !== key) : [...list, key]))
@@ -223,11 +285,19 @@ export default function Finder({ total }: { total: number }) {
           <button
             type="button"
             id="use-my-location"
-            onClick={askLocation}
+            onClick={() => askLocation('list')}
             className="mt-8 w-full h-[4.5rem] sm:h-20 rounded-full bg-ink text-white text-xl sm:text-2xl font-semibold shadow-[0_12px_40px_rgba(30,32,38,0.18)] inline-flex items-center justify-center gap-3 hover:bg-ink-mid"
           >
-            <LocateFixed className={`w-7 h-7 ${locating ? 'animate-spin' : ''}`} aria-hidden="true" />
-            {locating ? 'Finding you…' : origin ? 'Update my location' : 'Find Ramen'}
+            <LocateFixed className={`w-7 h-7 ${locating && pendingMode === 'list' ? 'animate-spin' : ''}`} aria-hidden="true" />
+            {locating && pendingMode === 'list' ? 'Finding you…' : origin ? 'Update my location' : 'Find Ramen'}
+          </button>
+          <button
+            type="button"
+            id="feeling-lucky"
+            onClick={() => askLocation('lucky')}
+            className="mt-3 w-full h-12 sm:h-14 rounded-full border border-line/20 bg-white text-ink text-base sm:text-lg font-semibold inline-flex items-center justify-center hover:bg-sunken"
+          >
+            {locating && pendingMode === 'lucky' ? 'Picking a nearby shop…' : "I'm Feeling Lucky"}
           </button>
           {locError && <p className="mt-3 text-sm text-ink-soft" role="status">{locError}</p>}
           {needPlace && (
@@ -239,6 +309,8 @@ export default function Finder({ total }: { total: number }) {
                 if (!next) return
                 setPlaceQuery(next)
                 setSort('distance')
+                setMode(pendingMode === 'lucky' ? 'lucky' : 'list')
+                if (pendingMode === 'lucky') resetLucky()
                 holdLoader()
               }}
             >
@@ -262,8 +334,53 @@ export default function Finder({ total }: { total: number }) {
         </div>
       </section>
 
-      {active && !waiting && (
-        <section ref={listRef} id="nearby-list" className="max-w-3xl mx-auto px-4 pt-4 pb-8 scroll-mt-16" aria-live="polite">
+      {active && !waiting && mode === 'lucky' && (
+        <section ref={luckyRef} id="lucky-spotlight" className="max-w-3xl mx-auto px-4 pt-4 pb-8 scroll-mt-16" aria-live="polite">
+          <p className="text-sm text-ink-soft text-center">
+            {luckyPick
+              ? `A nearby shop, picked at random${run?.where ? ` · ${run.where}` : ''}`
+              : 'No nearby ramen shop to spotlight. Try See all nearby or another ZIP.'}
+          </p>
+          {luckyPick && (
+            <div className="mt-4 mx-auto w-full max-w-xl">
+              <SpotCard
+                place={luckyPick}
+                miles={prettyMiles(luckyPick)}
+                mounted={mounted}
+                eager
+                onOpen={() => setOpenKey(placeKey(luckyPick))}
+              />
+            </div>
+          )}
+          <div className="mt-4 flex flex-col sm:flex-row gap-2 justify-center">
+            <button
+              type="button"
+              id="lucky-try-another"
+              onClick={() => spinLucky()}
+              className="h-12 px-5 rounded-full bg-ink text-white font-semibold"
+            >
+              Try another
+            </button>
+            <button
+              type="button"
+              id="lucky-see-all"
+              onClick={() => setMode('list')}
+              className="h-12 px-5 rounded-full border border-line/20 bg-white font-semibold text-ink"
+            >
+              See all nearby
+            </button>
+          </div>
+          <div className="mt-3 text-center">
+            <button type="button" onClick={reset} className="h-9 px-3 rounded-full text-sm text-ink-soft">
+              Start over
+            </button>
+          </div>
+          <AdUnit placement="content" slotKey="finder-lucky-end" className="mt-6" />
+        </section>
+      )}
+
+      {active && !waiting && mode !== 'lucky' && (
+        <section ref={listRef} id="nearby-list" className="max-w-7xl mx-auto px-4 pt-4 pb-8 scroll-mt-16" aria-live="polite">
           <div className="sticky top-14 z-30 -mx-4 px-4 py-3 bg-surface/95 backdrop-blur border-b border-line/10">
             <form role="search" onSubmit={(e) => e.preventDefault()} className="flex items-center h-12 px-4 gap-2 rounded-full bg-white border border-line/15">
               <Search className="w-4 h-4 text-ink-faint shrink-0" aria-hidden="true" />
@@ -312,23 +429,23 @@ export default function Finder({ total }: { total: number }) {
           <p className="mt-4 text-sm text-ink-soft">
             {`${ranked.length.toLocaleString()} spots · closest first${run?.where ? ` · ${run.where}` : ''}`}
           </p>
-          <ul className="mt-3 space-y-3">
+          <ul className="mt-3 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 items-stretch">
             {visible.flatMap((place, index) => {
               const adSlot = finderListAdSlot(index, visible.length)
               const items = [
-                <li key={placeKey(place)}>
+                <li key={placeKey(place)} className="min-w-0">
                   <SpotCard
                     place={place}
                     miles={prettyMiles(place)}
                     mounted={mounted}
-                    eager={index < 2}
+                    eager={index < 3}
                     onOpen={() => setOpenKey(placeKey(place))}
                   />
                 </li>,
               ]
               if (adSlot != null) {
                 items.push(
-                  <li key={`finder-feed-${adSlot}`} className="finder-ad-slot">
+                  <li key={`finder-feed-${adSlot}`} className="finder-ad-slot col-span-full">
                     <AdUnit placement="feed" slotKey={`finder-feed-${adSlot}`} />
                   </li>,
                 )
@@ -412,7 +529,7 @@ function SpotCard({
   const topRated = isTopRatedHighlight(place.r)
   return (
     <article
-      className={`finder-card rounded-2xl border p-3 sm:p-4 ${topRated ? 'finder-card-top' : 'border-line/10 bg-white'}`}
+      className={`finder-card h-full flex flex-col rounded-2xl border p-3 sm:p-4 ${topRated ? 'finder-card-top' : 'border-line/10 bg-white'}`}
       data-top-rated={topRated ? 'true' : 'false'}
     >
       <div className="flex gap-3 min-w-0">
@@ -464,7 +581,7 @@ function SpotCard({
           Rating breakdown: {[5, 4, 3, 2, 1].map((star) => `${star}★ ${(place.rs?.[String(star)] ?? 0).toLocaleString()}`).join(' · ')}
         </p>
       )}
-      <div className="mt-3 flex flex-wrap gap-2">
+      <div className="mt-auto pt-3 flex flex-wrap gap-2">
         <Action href={directionsUrl(place)}>Directions</Action>
         {place.w && <Action href={place.w}>Website</Action>}
         {place.tel && (
