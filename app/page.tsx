@@ -37,7 +37,7 @@ const faqs = [
   },
   {
     q: 'Why is there only one search page?',
-    a: 'City, state, and individual restaurant URLs now redirect here. The details you need — rating, address, hours, directions, website, and phone — are on the result itself.',
+    a: 'City, state, and individual restaurant URLs now redirect to this homepage. Nearby results open on a separate results page. The details you need — rating, address, hours, directions, website, and phone — are on the result itself.',
   },
   {
     q: 'How do I fix a wrong listing?',
@@ -57,7 +57,7 @@ export default function HomePage() {
     url: CANONICAL,
     potentialAction: {
       '@type': 'SearchAction',
-      target: { '@type': 'EntryPoint', urlTemplate: 'https://www.ramennearyou.com/?q={search_term_string}' },
+      target: { '@type': 'EntryPoint', urlTemplate: 'https://www.ramennearyou.com/nearme?q={search_term_string}' },
       'query-input': 'required name=search_term_string',
     },
   }
@@ -116,8 +116,8 @@ export default function HomePage() {
           <h2 className="font-serif text-2xl font-bold text-ink">How the finder works</h2>
           <p className="mt-3 text-ink-soft leading-relaxed">
             RamenNearYou lists {stats.restaurants.toLocaleString()} ramen restaurants in {stats.cities.toLocaleString()} cities
-            and {stats.states} states. Search stays on this page. A shared link can include your words
-            (<span className="whitespace-nowrap">?q=</span>), and the canonical address of this page is always the homepage.
+            and {stats.states} states. Find Ramen opens a nearby results page. A shared link can include your words
+            (<span className="whitespace-nowrap">?q=</span>), and the canonical address of the site is always this homepage.
           </p>
           <ol className="mt-6 grid gap-4 sm:grid-cols-3">
             {[

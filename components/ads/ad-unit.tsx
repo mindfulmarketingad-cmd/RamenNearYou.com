@@ -71,7 +71,7 @@ function slotHasWidth(ins: HTMLElement, box: HTMLElement): boolean {
  * remounts a fresh slot so adsbygoogle.push() runs once per page view
  * without pushing an already-filled unit.
  *
- * The single-page finder stays on `/`. Pass `slotKey` so a results-view
+ * The finder results page is `/nearme`. Pass `slotKey` so a results-view
  * mount gets a fresh <ins>, while filter keystrokes keep the same key
  * and do not refresh the ad.
  *

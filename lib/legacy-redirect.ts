@@ -9,6 +9,7 @@ export const KEPT_PAGES = [
   'privacy-policy',
   'terms-of-service',
   'disclaimer',
+  'nearme',
   '404',
   '_not-found',
 ] as const

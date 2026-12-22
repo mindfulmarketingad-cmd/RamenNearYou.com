@@ -2,7 +2,7 @@
 
 > Search ramen restaurants in the United States by city, ZIP code, neighborhood, or name.
 
-The site is a single search page. Restaurant details open on that page. Older city, state, and listing URLs redirect to the homepage.
+The homepage is the search start. Nearby results open on /nearme. Older city, state, and listing URLs redirect to the homepage.
 
 ## Pages
 

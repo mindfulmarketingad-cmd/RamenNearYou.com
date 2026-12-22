@@ -35,6 +35,7 @@ describe('legacy directory redirects', () => {
       '/',
       '/about',
       '/contact',
+      '/nearme',
       '/privacy-policy',
       '/terms-of-service',
       '/disclaimer',
