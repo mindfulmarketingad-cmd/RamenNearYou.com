@@ -815,3 +815,29 @@ html.dark .leaflet-container a.leaflet-popup-close-button:focus {
 .dark .finder-card-top .text-emerald-800 {
   color: #6EE7B7;
 }
+
+.finder-closes-soon {
+  display: inline-flex;
+  align-items: center;
+  height: 1.35rem;
+  padding: 0 0.5rem;
+  border-radius: 999px;
+  border: 1px solid #D4A017;
+  background: #F8E7A0;
+  color: #3F2E08;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+.finder-map-pin {
+  background: transparent;
+  border: 0;
+}
+.finder-results-map .leaflet-container {
+  height: 100%;
+  width: 100%;
+  border-radius: 1rem;
+  z-index: 0;
+}
+.finder-compare-bar {
+  box-shadow: 0 -8px 24px rgba(30, 32, 38, 0.08);
+}

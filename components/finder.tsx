@@ -1,12 +1,14 @@
 'use client'
 
-import { useEffect, useId, useMemo, useRef, useState } from 'react'
-import { LocateFixed, MapPin, Phone, Search, Star, X } from 'lucide-react'
+import { lazy, Suspense, useEffect, useId, useMemo, useRef, useState } from 'react'
+import { LocateFixed, Search, X } from 'lucide-react'
 import AdUnit from '@/components/ads/ad-unit'
 import { finderListAdSlot } from '@/components/ads/should-place-list-ad'
-import { getTodayHoursLabel, isOpenNow } from '@/lib/hours'
+import { FinderCompareBar, FinderCompareModal } from '@/components/finder-compare'
+import FinderDetailDrawer from '@/components/finder-detail-drawer'
+import FinderSpotCard, { prettyMiles as formatPrettyMiles } from '@/components/finder-spot-card'
 import type { FinderPlace } from '@/lib/finder-index'
-import { isTopRatedHighlight } from '@/lib/top-rated'
+import { placeKey } from '@/lib/finder-spot'
 import {
   luckyPlaceKey,
   nearbyLuckyPool,
@@ -17,7 +19,6 @@ import {
 import {
   buildGeo,
   correctQuery,
-  filterLabel,
   milesLabel,
   readQuery,
   runSearch,
@@ -27,9 +28,13 @@ import {
   type SortKey,
 } from '@/lib/search-places'
 
+const FinderResultsMap = lazy(() => import('@/components/finder-results-map'))
+
 type FinderMode = 'idle' | 'list' | 'lucky'
+type ResultsView = 'list' | 'map'
 
 const PAGE = 20
+const COMPARE_MAX = 3
 
 const FILTERS: Array<{ key: string; label: string }> = [
   { key: 'spicy-miso', label: 'Spicy' },
@@ -39,17 +44,12 @@ const FILTERS: Array<{ key: string; label: string }> = [
   { key: 'vegan', label: 'Vegan' },
   { key: 'vegetarian', label: 'Vegetarian' },
   { key: 'open-now', label: 'Open now' },
+  { key: 'open-late', label: 'Open Late' },
+  { key: 'quick-lunch', label: 'Quick Lunch' },
   { key: 'rating-45', label: '4.5+ stars' },
   { key: 'budget', label: 'Budget' },
   { key: 'price-2', label: '$$' },
 ]
-
-const TAGS = new Set(['tonkotsu', 'spicy-miso', 'miso', 'shoyu', 'shio', 'tsukemen', 'tantanmen', 'vegan', 'vegetarian', 'halal', 'open-late', 'mazemen', 'budget', 'price-2', 'delivers', 'takeout'])
-
-const TAG_LABEL: Record<string, string> = {
-  'price-2': '$$',
-  budget: 'Budget',
-}
 
 export default function Finder({ total }: { total: number }) {
   const placeId = useId()
@@ -77,6 +77,9 @@ export default function Finder({ total }: { total: number }) {
   const [mode, setMode] = useState<FinderMode>('idle')
   const [pendingMode, setPendingMode] = useState<FinderMode>('list')
   const [luckyPick, setLuckyPick] = useState<LuckyRanked<FinderPlace> | null>(null)
+  const [resultsView, setResultsView] = useState<ResultsView>('list')
+  const [compareKeys, setCompareKeys] = useState<string[]>([])
+  const [compareOpen, setCompareOpen] = useState(false)
   const luckySeen = useRef<Set<string>>(new Set())
   const luckyLast = useRef<string | null>(null)
   const luckyRef = useRef<HTMLElement>(null)
@@ -217,12 +220,16 @@ export default function Finder({ total }: { total: number }) {
     return runSearch(places, read.read, { filters: read.read.filters, sort: sortKey, user: origin })
   }, [active, places, read, sort, origin])
 
-  const ranked = run?.results ?? []
+  const ranked = (run?.results ?? []) as Array<FinderPlace & { d: number | null; score: number }>
   const visible = ranked.slice(0, shown)
   const selected = openKey == null
     ? null
     : ranked.find((p) => placeKey(p) === openKey)
       ?? (luckyPick && placeKey(luckyPick) === openKey ? luckyPick : null)
+  const comparePlaces = compareKeys.flatMap((key) => {
+    const found = ranked.find((p) => placeKey(p) === key) ?? (luckyPick && placeKey(luckyPick) === key ? luckyPick : null)
+    return found ? [found] : []
+  })
 
   const notes = [...(run?.notes ?? [])]
   if (read && read.filterFixed && read.filterFixed !== filterQuery.trim().toLowerCase() && filterQuery.trim()) {
@@ -242,6 +249,9 @@ export default function Finder({ total }: { total: number }) {
     setOpenKey(null)
     setMode('idle')
     setPendingMode('list')
+    setResultsView('list')
+    setCompareKeys([])
+    setCompareOpen(false)
     resetLucky()
   }
 
@@ -269,6 +279,18 @@ export default function Finder({ total }: { total: number }) {
 
   function toggleChip(key: string) {
     setChipsOn((list) => (list.includes(key) ? list.filter((k) => k !== key) : [...list, key]))
+  }
+
+  function toggleCompare(key: string) {
+    setCompareKeys((list) => {
+      if (list.includes(key)) return list.filter((k) => k !== key)
+      if (list.length >= COMPARE_MAX) return list
+      return [...list, key]
+    })
+  }
+
+  function milesFor(place: SearchPlace & { d?: number | null }) {
+    return formatPrettyMiles(place, milesLabel)
   }
 
   return (
@@ -343,12 +365,15 @@ export default function Finder({ total }: { total: number }) {
           </p>
           {luckyPick && (
             <div className="mt-4 mx-auto w-full max-w-xl">
-              <SpotCard
+              <FinderSpotCard
                 place={luckyPick}
-                miles={prettyMiles(luckyPick)}
+                miles={milesFor(luckyPick)}
                 mounted={mounted}
                 eager
+                compareOn={compareKeys.includes(placeKey(luckyPick))}
+                compareFull={compareKeys.length >= COMPARE_MAX}
                 onOpen={() => setOpenKey(placeKey(luckyPick))}
+                onCompare={() => toggleCompare(placeKey(luckyPick))}
               />
             </div>
           )}
@@ -380,7 +405,7 @@ export default function Finder({ total }: { total: number }) {
       )}
 
       {active && !waiting && mode !== 'lucky' && (
-        <section ref={listRef} id="nearby-list" className="max-w-7xl mx-auto px-4 pt-4 pb-8 scroll-mt-16" aria-live="polite">
+        <section ref={listRef} id="nearby-list" className={`max-w-7xl mx-auto px-4 pt-4 scroll-mt-16 ${compareKeys.length ? 'pb-28' : 'pb-8'}`} aria-live="polite">
           <div className="sticky top-14 z-30 -mx-4 px-4 py-3 bg-surface/95 backdrop-blur border-b border-line/10">
             <form role="search" onSubmit={(e) => e.preventDefault()} className="flex items-center h-12 px-4 gap-2 rounded-full bg-white border border-line/15">
               <Search className="w-4 h-4 text-ink-faint shrink-0" aria-hidden="true" />
@@ -426,43 +451,83 @@ export default function Finder({ total }: { total: number }) {
             </div>
           )}
 
-          <p className="mt-4 text-sm text-ink-soft">
-            {`${ranked.length.toLocaleString()} spots · closest first${run?.where ? ` · ${run.where}` : ''}`}
-          </p>
-          <ul className="mt-3 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 items-stretch">
-            {visible.flatMap((place, index) => {
-              const adSlot = finderListAdSlot(index, visible.length)
-              const items = [
-                <li key={placeKey(place)} className="min-w-0">
-                  <SpotCard
-                    place={place}
-                    miles={prettyMiles(place)}
-                    mounted={mounted}
-                    eager={index < 3}
-                    onOpen={() => setOpenKey(placeKey(place))}
-                  />
-                </li>,
-              ]
-              if (adSlot != null) {
-                items.push(
-                  <li key={`finder-feed-${adSlot}`} className="finder-ad-slot col-span-full">
-                    <AdUnit placement="feed" slotKey={`finder-feed-${adSlot}`} />
-                  </li>,
-                )
-              }
-              return items
-            })}
-          </ul>
-          {shown < ranked.length && (
-            <button type="button" onClick={() => setShown((n) => n + PAGE)} className="mt-4 h-12 w-full rounded-full border border-line/15 bg-white font-semibold text-ink">
-              Show more
-            </button>
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+            <p className="text-sm text-ink-soft">
+              {`${ranked.length.toLocaleString()} spots · closest first${run?.where ? ` · ${run.where}` : ''}`}
+            </p>
+            <div className="inline-flex rounded-full border border-line/15 bg-white p-1" role="group" aria-label="Results view">
+              <button
+                type="button"
+                aria-pressed={resultsView === 'list'}
+                onClick={() => setResultsView('list')}
+                className={`h-9 px-4 rounded-full text-sm font-semibold ${resultsView === 'list' ? 'bg-ink text-white' : 'text-ink'}`}
+              >
+                List
+              </button>
+              <button
+                type="button"
+                aria-pressed={resultsView === 'map'}
+                onClick={() => setResultsView('map')}
+                className={`h-9 px-4 rounded-full text-sm font-semibold ${resultsView === 'map' ? 'bg-ink text-white' : 'text-ink'}`}
+              >
+                Map
+              </button>
+            </div>
+          </div>
+          {resultsView === 'map' ? (
+            <Suspense fallback={<div className="mt-3 h-[70vh] min-h-[360px] rounded-2xl border border-line/10 bg-sunken grid place-items-center text-sm text-ink-soft">Loading map…</div>}>
+              <FinderResultsMap places={ranked} onOpen={setOpenKey} />
+            </Suspense>
+          ) : (
+            <>
+              <ul className="mt-3 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 items-stretch">
+                {visible.flatMap((place, index) => {
+                  const adSlot = finderListAdSlot(index, visible.length)
+                  const key = placeKey(place)
+                  const items = [
+                    <li key={key} className="min-w-0">
+                      <FinderSpotCard
+                        place={place}
+                        miles={milesFor(place)}
+                        mounted={mounted}
+                        eager={index < 3}
+                        compareOn={compareKeys.includes(key)}
+                        compareFull={compareKeys.length >= COMPARE_MAX}
+                        onOpen={() => setOpenKey(key)}
+                        onCompare={() => toggleCompare(key)}
+                      />
+                    </li>,
+                  ]
+                  if (adSlot != null) {
+                    items.push(
+                      <li key={`finder-feed-${adSlot}`} className="finder-ad-slot col-span-full">
+                        <AdUnit placement="feed" slotKey={`finder-feed-${adSlot}`} />
+                      </li>,
+                    )
+                  }
+                  return items
+                })}
+              </ul>
+              {shown < ranked.length && (
+                <button type="button" onClick={() => setShown((n) => n + PAGE)} className="mt-4 h-12 w-full rounded-full border border-line/15 bg-white font-semibold text-ink">
+                  Show more
+                </button>
+              )}
+            </>
           )}
           <AdUnit placement="content" slotKey="finder-results-end" className="mt-6" />
         </section>
       )}
 
-      {selected && <DetailDrawer place={selected} miles={prettyMiles(selected)} mounted={mounted} onClose={() => setOpenKey(null)} />}
+      {selected && <FinderDetailDrawer place={selected} miles={milesFor(selected)} mounted={mounted} onClose={() => setOpenKey(null)} />}
+      <FinderCompareBar
+        count={comparePlaces.length}
+        onClear={() => { setCompareKeys([]); setCompareOpen(false) }}
+        onCompare={() => setCompareOpen(true)}
+      />
+      {compareOpen && comparePlaces.length >= 2 && (
+        <FinderCompareModal places={comparePlaces} mounted={mounted} onClose={() => setCompareOpen(false)} />
+      )}
     </>
   )
 }
@@ -492,212 +557,6 @@ function SlurpLoader({ locating }: { locating: boolean }) {
       <p className="mt-2 text-base font-medium text-ink">
         {locating ? 'Slurping up the closest ramen spots…' : 'Slurping up the closest ramen spots…'}
       </p>
-    </div>
-  )
-}
-
-function placeKey(p: SearchPlace): string {
-  return `${p.n}|${p.c}|${p.s}|${p.z ?? ''}|${p.la}`
-}
-
-function prettyMiles(p: SearchPlace & { d?: number | null }): string | null {
-  if (typeof p.d !== 'number') return null
-  const mi = p.d * 0.621371
-  if (mi < 0.1) return '< 0.1 mi'
-  return milesLabel(p.d)
-}
-
-function SpotCard({
-  place,
-  miles,
-  mounted,
-  eager,
-  onOpen,
-}: {
-  place: FinderPlace
-  miles: string | null
-  mounted: boolean
-  eager?: boolean
-  onOpen: () => void
-}) {
-  const open = mounted ? isOpenNow(place.hr) : null
-  const hours = mounted && place.hr ? getTodayHoursLabel(place.hr) : null
-  const tags = place.k.filter((k) => TAGS.has(k))
-  const [expanded, setExpanded] = useState(false)
-  const blurb = place.blurb ?? ''
-  const long = blurb.length > 140
-  const topRated = isTopRatedHighlight(place.r)
-  return (
-    <article
-      className={`finder-card h-full flex flex-col rounded-2xl border p-3 sm:p-4 ${topRated ? 'finder-card-top' : 'border-line/10 bg-white'}`}
-      data-top-rated={topRated ? 'true' : 'false'}
-    >
-      <div className="flex gap-3 min-w-0">
-        <SpotPhoto place={place} eager={eager} className="w-[92px] h-[92px] sm:w-28 sm:h-28 rounded-xl shrink-0" />
-        <div className="min-w-0 flex-1">
-          <div className="flex items-start justify-between gap-3">
-            <h2 className="font-semibold text-ink text-lg leading-snug">{place.n}</h2>
-            {miles && <p className="text-lg sm:text-xl font-bold text-ink tabular-nums shrink-0">{miles}</p>}
-          </div>
-          <p className="mt-1 text-sm text-ink-soft flex flex-wrap items-center gap-x-2 gap-y-1">
-            {topRated && (
-              <span className="finder-top-rated-badge">Top Rated</span>
-            )}
-            {place.r != null && (
-              <span className={topRated ? 'finder-rating-pill' : 'inline-flex items-center gap-1 text-ink'}>
-                <Star className={`w-3.5 h-3.5 ${topRated ? 'fill-[#8A6A12] text-[#8A6A12]' : 'fill-brand text-brand'}`} aria-hidden="true" />
-                {place.r.toFixed(1)}
-                <span className={topRated ? 'finder-rating-reviews' : 'text-ink-soft'}>({place.rc.toLocaleString()} reviews)</span>
-              </span>
-            )}
-            {place.p && <span className="text-ink">{place.p}</span>}
-            {open === true && <span className="text-emerald-800">Open now</span>}
-            {open === false && <span>Closed now</span>}
-          </p>
-          {hours && <p className="mt-1 text-sm text-ink-soft">Today: {hours}</p>}
-          <p className="mt-1 text-sm text-ink-soft">{place.a || `${place.c}, ${place.s}`}{place.nb ? ` · ${place.nb}` : ''}</p>
-          {place.t && <p className={`mt-1 text-xs ${topRated ? 'text-ink-soft' : 'text-ink-faint'}`}>{place.t}</p>}
-          {tags.length > 0 && (
-            <p className="mt-2 flex flex-wrap gap-1.5">
-              {tags.map((key) => (
-                <span key={key} className={`text-[11px] uppercase tracking-wide px-2 py-0.5 rounded-full ${topRated ? 'finder-top-rated-tag' : 'bg-sunken text-ink-soft'}`}>{TAG_LABEL[key] ?? filterLabel(key)}</span>
-              ))}
-            </p>
-          )}
-        </div>
-      </div>
-      {blurb && (
-        <div className="mt-3">
-          <p className="text-sm leading-relaxed text-ink-soft">{expanded || !long ? blurb : `${blurb.slice(0, 140).trim()}…`}</p>
-          {long && (
-            <button type="button" onClick={() => setExpanded((v) => !v)} className="mt-1 text-sm font-semibold text-brand-ink">
-              {expanded ? 'Show less' : 'More details'}
-            </button>
-          )}
-        </div>
-      )}
-      {expanded && place.rs && (
-        <p className="mt-2 text-xs text-ink-soft">
-          Rating breakdown: {[5, 4, 3, 2, 1].map((star) => `${star}★ ${(place.rs?.[String(star)] ?? 0).toLocaleString()}`).join(' · ')}
-        </p>
-      )}
-      <div className="mt-auto pt-3 flex flex-wrap gap-2">
-        <Action href={directionsUrl(place)}>Directions</Action>
-        {place.w && <Action href={place.w}>Website</Action>}
-        {place.tel && (
-          <a href={`tel:${place.tel.replace(/[^\d+]/g, '')}`} className="h-11 px-4 inline-flex items-center gap-2 rounded-full border border-line/15 text-sm font-semibold text-ink">
-            <Phone className="w-4 h-4" aria-hidden="true" />
-            {place.tel}
-          </a>
-        )}
-        <button type="button" onClick={onOpen} className="h-11 px-4 rounded-full border border-line/15 text-sm font-semibold text-ink">
-          Full hours
-        </button>
-      </div>
-    </article>
-  )
-}
-
-function Action({ href, children }: { href: string; children: string }) {
-  const external = href.startsWith('http')
-  return (
-    <a href={href} {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})} className="h-11 px-4 inline-flex items-center rounded-full bg-ink text-white text-sm font-semibold">
-      {children}
-    </a>
-  )
-}
-
-function SpotPhoto({ place, className, eager }: { place: FinderPlace; className: string; eager?: boolean }) {
-  const [ok, setOk] = useState(true)
-  if (!place.ph || !ok) {
-    return (
-      <div className={`${className} bg-sunken grid place-items-center`}>
-        <img src="/ramen-bowl.svg" alt="" className="w-10 h-10 opacity-80" />
-      </div>
-    )
-  }
-  return (
-    <img
-      src={place.ph}
-      alt={`${place.n} in ${place.c}, ${place.s}`}
-      loading={eager ? 'eager' : 'lazy'}
-      decoding="async"
-      referrerPolicy="no-referrer"
-      onError={() => setOk(false)}
-      className={`${className} object-cover bg-sunken`}
-    />
-  )
-}
-
-function directionsUrl(place: SearchPlace): string {
-  return `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(`${place.la},${place.lo}`)}`
-}
-
-const WEEK = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
-
-function DetailDrawer({ place, miles, mounted, onClose }: { place: FinderPlace; miles: string | null; mounted: boolean; onClose: () => void }) {
-  const closeRef = useRef<HTMLButtonElement>(null)
-  useEffect(() => {
-    closeRef.current?.focus()
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose() }
-    window.addEventListener('keydown', onKey)
-    const prev = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
-    return () => {
-      window.removeEventListener('keydown', onKey)
-      document.body.style.overflow = prev
-    }
-  }, [onClose])
-  const open = mounted ? isOpenNow(place.hr) : null
-  return (
-    <div className="fixed inset-0 z-50 flex justify-end">
-      <button type="button" aria-label="Close details" className="absolute inset-0 bg-ink/40" onClick={onClose} />
-      <div role="dialog" aria-modal="true" aria-labelledby="spot-title" className="finder-drawer relative h-full w-full sm:max-w-md bg-white shadow-2xl overflow-y-auto">
-        <SpotPhoto place={place} eager className="w-full h-52" />
-        <div className="p-5 pb-10">
-          <div className="flex items-start justify-between gap-3">
-            <h2 id="spot-title" className="font-serif text-2xl font-bold text-ink leading-tight">{place.n}</h2>
-            <button ref={closeRef} type="button" onClick={onClose} aria-label="Close" className="w-11 h-11 grid place-items-center rounded-full hover:bg-sunken shrink-0">
-              <X className="w-5 h-5" />
-            </button>
-          </div>
-          {miles && <p className="mt-2 text-xl font-bold text-ink">{miles} away</p>}
-          <p className="mt-2 text-sm text-ink-soft flex items-start gap-2">
-            <MapPin className="w-4 h-4 mt-0.5 shrink-0" aria-hidden="true" />
-            {place.a || `${place.c}, ${place.s}`}
-            {place.nb ? ` · ${place.nb}` : ''}
-          </p>
-          <p className="mt-2 text-sm text-ink">
-            {place.r != null && <span className="font-semibold">{place.r.toFixed(1)}</span>}
-            <span className="text-ink-soft"> · {place.rc.toLocaleString()} reviews</span>
-            {open === true && <span className="text-emerald-800"> · Open now</span>}
-            {open === false && <span className="text-ink-soft"> · Closed now</span>}
-          </p>
-          {place.blurb && <p className="mt-4 text-sm leading-relaxed text-ink-soft">{place.blurb}</p>}
-          {place.hr && (
-            <table className="mt-5 w-full text-sm">
-              <tbody>
-                {WEEK.map((day) => (
-                  <tr key={day} className="border-t border-line/10">
-                    <th className="py-1.5 pr-3 text-left font-medium text-ink">{day}</th>
-                    <td className="py-1.5 text-ink-soft">{(place.hr?.[day] ?? ['Hours unavailable']).join(', ')}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          )}
-          <div className="mt-5 flex flex-wrap gap-2">
-            <Action href={directionsUrl(place)}>Directions</Action>
-            {place.w && <Action href={place.w}>Website</Action>}
-            {place.tel && (
-              <a href={`tel:${place.tel.replace(/[^\d+]/g, '')}`} className="h-11 px-4 inline-flex items-center gap-2 rounded-full border border-line/15 text-sm font-semibold text-ink">
-                <Phone className="w-4 h-4" aria-hidden="true" />
-                {place.tel}
-              </a>
-            )}
-          </div>
-        </div>
-      </div>
     </div>
   )
 }

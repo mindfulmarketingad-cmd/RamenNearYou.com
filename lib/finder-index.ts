@@ -4,6 +4,7 @@
 import { restaurants, type Restaurant } from './restaurants'
 import { staticFilterKeys } from './restaurant-filters'
 import { ramenTier } from './ramen-relevance'
+import { isOpenPastTen } from './hours'
 import { normalize, rank, type SearchPlace } from './search-places'
 
 export type FinderPlace = SearchPlace & {
@@ -11,14 +12,70 @@ export type FinderPlace = SearchPlace & {
   nb?: string
   /** Google star counts, when the scrape included them. Not review text. */
   rs?: Record<string, number>
+  /** Google Place ID, used for reviews and Maps links. */
+  pid?: string
+  /** Restaurant menu URL when the scrape included one. */
+  menu?: string
+  /** Amenity / service labels for the detail drawer and compare view. */
+  am?: string[]
+  /** Two or three highlight tags for result cards. */
+  tg?: string[]
 }
 
 function lateAnyDay(hours: Restaurant['hours']): boolean {
-  if (!hours) return false
-  const blob = Object.values(hours).flat().join(' ').toUpperCase()
-  if (blob.includes('OPEN 24')) return true
-  // 10pm or later counts as late night. A 9pm close is a normal dinner service.
-  return /\b(10|11|12)(?::\d{2})?\s*PM\b|\b(12|1|2)(?::\d{2})?\s*AM\b/.test(blob)
+  return isOpenPastTen(hours)
+}
+
+/** Takeout plus a casual, reservation-light room — the closest stand-in for a fast lunch. */
+export function isQuickLunch(r: Restaurant): boolean {
+  const a = r.amenities
+  if (!a?.takeout) return false
+  if (!a.dineIn) return true
+  return Boolean(a.casual) && !a.acceptsReservations
+}
+
+const AMENITY_LABELS: Array<[keyof Restaurant['amenities'], string]> = [
+  ['dineIn', 'Dine-in'],
+  ['takeout', 'Takeout'],
+  ['delivery', 'Delivery'],
+  ['parking', 'Parking'],
+  ['vegetarianOptions', 'Vegetarian options'],
+  ['veganOptions', 'Vegan options'],
+  ['outdoorSeating', 'Outdoor seating'],
+  ['wheelchairAccessible', 'Wheelchair accessible'],
+  ['acceptsReservations', 'Reservations'],
+  ['alcohol', 'Serves alcohol'],
+  ['familyFriendly', 'Family-friendly'],
+  ['casual', 'Casual'],
+]
+
+export function amenityLabels(r: Restaurant): string[] {
+  const a = r.amenities
+  if (!a) return []
+  return AMENITY_LABELS.filter(([key]) => a[key]).map(([, label]) => label)
+}
+
+export function highlightTags(r: Restaurant, keys: Iterable<string>): string[] {
+  const keySet = keys instanceof Set ? keys : new Set(keys)
+  const tags: string[] = []
+  const push = (label: string) => {
+    if (!label || tags.includes(label) || tags.length >= 3) return
+    tags.push(label)
+  }
+  if (keySet.has('tonkotsu')) push('Tonkotsu')
+  if (keySet.has('spicy-miso')) push('Spicy')
+  if (keySet.has('miso')) push('Miso')
+  if (keySet.has('shoyu')) push('Shoyu')
+  if (keySet.has('tsukemen')) push('Tsukemen')
+  if (r.amenities?.veganOptions) push('Vegan options')
+  else if (r.amenities?.vegetarianOptions) push('Vegetarian')
+  if (r.amenities?.outdoorSeating) push('Outdoor seating')
+  if (r.amenities?.takeout) push('Takeout')
+  if (r.amenities?.delivery) push('Delivery')
+  if (r.amenities?.parking) push('Parking')
+  const subtype = (r.subtypes ?? '').split(',')[0]?.trim()
+  if (subtype && !/^ramen restaurant$/i.test(subtype)) push(subtype)
+  return tags
 }
 
 function haystack(r: Restaurant): string {
@@ -35,6 +92,10 @@ export function buildFinderIndex(): FinderPlace[] {
     if (r.latitude == null || r.longitude == null || !r.name) continue
     const keys = new Set(staticFilterKeys(r))
     if (lateAnyDay(r.hours)) keys.add('open-late')
+    // Mood matching treats every takeout shop as quick lunch. The finder chip
+    // uses the tighter casual / reservation-light definition instead.
+    keys.delete('quick-lunch')
+    if (isQuickLunch(r)) keys.add('quick-lunch')
     if (r.amenities?.vegetarianOptions) keys.add('vegetarian')
     if (r.amenities?.veganOptions) keys.add('vegan')
     if (r.priceRange === '$$') keys.add('price-2')
@@ -65,6 +126,12 @@ export function buildFinderIndex(): FinderPlace[] {
     const blurb = (r.description || '').replace(/\s+/g, ' ').trim()
     if (blurb) row.blurb = blurb
     if (r.reviewsPerScore && Object.keys(r.reviewsPerScore).length) row.rs = r.reviewsPerScore
+    if (r.placeId) row.pid = r.placeId
+    if (r.menuLink) row.menu = r.menuLink
+    const amenities = amenityLabels(r)
+    if (amenities.length) row.am = amenities
+    const tags = highlightTags(r, keys)
+    if (tags.length) row.tg = tags
     rows.push(row)
   }
   cached = rows

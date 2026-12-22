@@ -5,7 +5,7 @@
 // words; fixes obvious typos against the words the site actually knows; and
 // ranks venues from /data/search-places.json (built by lib/search-places-data.ts).
 // No server: everything here runs in the browser.
-import { isOpenNow } from './hours'
+import { isOpenNowAt } from './hours'
 import { STATE_CODE_TO_NAME } from './state-lookups'
 
 /** One venue row in /data/search-places.json. Short keys keep ~12k rows light. */
@@ -43,6 +43,7 @@ export const FILTERS: FilterDef[] = [
   { key: 'open-24', label: 'Open 24 hours', words: /\b(24\s*\/\s*7|24\s*[- ]?\s*(hours?|hrs?|hour)|open\s+24|all\s+night)\b/ },
   { key: 'open-midnight', label: 'Open past midnight', words: /\b((after|past)\s+midnight|midnight)\b/ },
   { key: 'open-late', label: 'Open late', chip: true, words: /\b(open\s+late|late[\s-]?night|late)\b/ },
+  { key: 'quick-lunch', label: 'Quick lunch', chip: true, words: /\b(quick\s+lunch|fast\s+lunch|quick\s+bite|lunch\s+rush)\b/ },
   { key: 'open-early', label: 'Opens early', words: /\b(open\s+early|early|breakfast|brunch)\b/ },
   { key: 'open-weekends', label: 'Open weekends', words: /\b(weekends?|saturdays?|sundays?)\b/ },
   { key: 'open-now', label: 'Open now', chip: true, words: /\b(open(\s+(right\s+)?now|\s+today)?|now)\b/ },
@@ -92,7 +93,7 @@ function isOpen24(p: SearchPlace): boolean {
 }
 
 export function placeMatches(p: SearchPlace, key: string): boolean {
-  if (key === 'open-now') return isOpenNow(p.hr) === true
+  if (key === 'open-now') return isOpenNowAt(p.hr, p.la, p.lo) === true
   if (key === 'open-24') return isOpen24(p)
   if (key === 'open-midnight') return isOpen24(p) || p.k.includes('open-midnight')
   return p.k.includes(key)
