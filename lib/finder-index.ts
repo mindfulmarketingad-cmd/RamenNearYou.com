@@ -6,7 +6,12 @@ import { staticFilterKeys } from './restaurant-filters'
 import { ramenTier } from './ramen-relevance'
 import { normalize, rank, type SearchPlace } from './search-places'
 
-export type FinderPlace = SearchPlace & { blurb?: string; nb?: string }
+export type FinderPlace = SearchPlace & {
+  blurb?: string
+  nb?: string
+  /** Google star counts, when the scrape included them. Not review text. */
+  rs?: Record<string, number>
+}
 
 function lateAnyDay(hours: Restaurant['hours']): boolean {
   if (!hours) return false
@@ -32,6 +37,8 @@ export function buildFinderIndex(): FinderPlace[] {
     if (lateAnyDay(r.hours)) keys.add('open-late')
     if (r.amenities?.vegetarianOptions) keys.add('vegetarian')
     if (r.amenities?.veganOptions) keys.add('vegan')
+    if (r.priceRange === '$$') keys.add('price-2')
+    if (r.priceRange === '$') keys.add('budget')
     const row: FinderPlace = {
       n: r.name,
       h: '/',
@@ -56,7 +63,8 @@ export function buildFinderIndex(): FinderPlace[] {
     if (type) row.t = type
     if (r.county) row.nb = r.county
     const blurb = (r.description || '').replace(/\s+/g, ' ').trim()
-    if (blurb) row.blurb = blurb.slice(0, 220)
+    if (blurb) row.blurb = blurb
+    if (r.reviewsPerScore && Object.keys(r.reviewsPerScore).length) row.rs = r.reviewsPerScore
     rows.push(row)
   }
   cached = rows

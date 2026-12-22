@@ -557,11 +557,26 @@
   .animate-pulse-soft,
   .animate-deal-in,
   .finder-drawer,
-  .finder-card {
+  .finder-card,
+  .slurp-noodles,
+  .slurp-steam,
+  .slurp-sticks {
     animation: none !important;
     transition: none !important;
   }
 }
+
+@keyframes slurp-lift {
+  0%, 100% { transform: translateY(6px); }
+  50% { transform: translateY(-14px); }
+}
+@keyframes slurp-steam {
+  0%, 100% { opacity: 0.25; transform: translateY(3px); }
+  50% { opacity: 0.9; transform: translateY(-7px); }
+}
+.slurp-noodles { animation: slurp-lift 1.15s ease-in-out infinite; transform-origin: center; }
+.slurp-sticks { animation: slurp-lift 1.15s ease-in-out infinite; }
+.slurp-steam { animation: slurp-steam 1.6s ease-in-out infinite; }
 
 /* Alternating broth carousel backgrounds — nth-child counts only rendered sections */
 .broth-stack > section.broth-carousel-section:nth-child(odd) {

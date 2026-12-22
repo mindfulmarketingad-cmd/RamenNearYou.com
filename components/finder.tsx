@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { LocateFixed, MapPin, Phone, Search, Star, X } from 'lucide-react'
-import { isOpenNow } from '@/lib/hours'
+import { getTodayHoursLabel, isOpenNow } from '@/lib/hours'
 import type { FinderPlace } from '@/lib/finder-index'
 import {
   buildGeo,
@@ -22,18 +22,29 @@ const PAGE = 20
 const FILTERS: Array<{ key: string; label: string }> = [
   { key: 'spicy-miso', label: 'Spicy' },
   { key: 'tonkotsu', label: 'Tonkotsu' },
+  { key: 'miso', label: 'Miso' },
+  { key: 'shoyu', label: 'Shoyu' },
   { key: 'vegan', label: 'Vegan' },
+  { key: 'vegetarian', label: 'Vegetarian' },
   { key: 'open-now', label: 'Open now' },
-  { key: 'rating-45', label: '4.5+' },
+  { key: 'rating-45', label: '4.5+ stars' },
+  { key: 'budget', label: 'Budget' },
+  { key: 'price-2', label: '$$' },
 ]
 
-const TAGS = new Set(['tonkotsu', 'spicy-miso', 'miso', 'shoyu', 'shio', 'tsukemen', 'tantanmen', 'vegan', 'vegetarian', 'halal', 'open-late', 'mazemen'])
+const TAGS = new Set(['tonkotsu', 'spicy-miso', 'miso', 'shoyu', 'shio', 'tsukemen', 'tantanmen', 'vegan', 'vegetarian', 'halal', 'open-late', 'mazemen', 'budget', 'price-2', 'delivers', 'takeout'])
+
+const TAG_LABEL: Record<string, string> = {
+  'price-2': '$$',
+  budget: 'Budget',
+}
 
 export default function Finder({ total }: { total: number }) {
   const placeId = useId()
   const filterId = useId()
   const listRef = useRef<HTMLElement>(null)
   const wasActive = useRef(false)
+  const wasWaiting = useRef(false)
   const [places, setPlaces] = useState<FinderPlace[] | null>(null)
   const [geo, setGeo] = useState<Geo | null>(null)
   const [failed, setFailed] = useState(false)
@@ -49,6 +60,18 @@ export default function Finder({ total }: { total: number }) {
   const [openKey, setOpenKey] = useState<string | null>(null)
   const [mounted, setMounted] = useState(false)
   const [hydrated, setHydrated] = useState(false)
+  const [holdUntil, setHoldUntil] = useState(0)
+
+  function holdLoader() {
+    setHoldUntil(Date.now() + 750)
+  }
+
+  useEffect(() => {
+    if (!holdUntil) return
+    const wait = Math.max(0, holdUntil - Date.now())
+    const timer = window.setTimeout(() => setHoldUntil(0), wait)
+    return () => window.clearTimeout(timer)
+  }, [holdUntil])
 
   useEffect(() => {
     const q = new URLSearchParams(window.location.search).get('q')
@@ -90,6 +113,7 @@ export default function Finder({ total }: { total: number }) {
 
   function askLocation() {
     setLocError('')
+    holdLoader()
     if (!navigator.geolocation) {
       setLocError('This browser cannot share a location. Enter a ZIP code or city instead.')
       return
@@ -134,14 +158,18 @@ export default function Finder({ total }: { total: number }) {
     setShown(PAGE)
   }, [placeQuery, filterQuery, chipsOn, origin, sort])
 
+  const holding = holdUntil > Date.now()
+  const waiting = locating || holding || (active && (!places || !geo) && !failed)
+
   useEffect(() => {
-    if (active && !wasActive.current) {
+    if (waiting) {
+      document.getElementById('slurp-loader')?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+    } else if (active && (wasWaiting.current || !wasActive.current)) {
       listRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
     }
+    wasWaiting.current = waiting
     wasActive.current = active
-  }, [active])
-
-  const waiting = active && !places && !failed
+  }, [active, waiting])
   const run = useMemo(() => {
     if (!active || !places || !read) return null
     const sortKey: SortKey = sort ?? 'distance'
@@ -176,13 +204,14 @@ export default function Finder({ total }: { total: number }) {
   return (
     <>
       <section className={active ? 'px-4 pt-8 pb-2' : 'min-h-[calc(100svh-3.5rem)] px-4 flex flex-col items-center justify-center text-center'}>
-        <div className="w-full max-w-md mx-auto">
-          <h1 className="font-serif text-4xl sm:text-6xl font-bold text-ink leading-[1.05] tracking-tight">
+        <div className="w-full max-w-3xl mx-auto">
+          <h1 className="font-serif font-bold text-ink leading-none tracking-tight whitespace-nowrap text-[clamp(1.35rem,6.1vw,3.35rem)]">
             Find Ramen Near Me
           </h1>
           <p className="mt-3 text-ink-soft text-base sm:text-lg">
             {total.toLocaleString()} shops. Closest first.
           </p>
+          <div className="w-full max-w-md mx-auto">
           <button
             type="button"
             id="use-my-location"
@@ -202,6 +231,7 @@ export default function Finder({ total }: { total: number }) {
               if (!next) return
               setPlaceQuery(next)
               setSort('distance')
+              holdLoader()
             }}
           >
             <label htmlFor={placeId} className="sr-only">ZIP code or city</label>
@@ -218,10 +248,12 @@ export default function Finder({ total }: { total: number }) {
               Go
             </button>
           </form>
+          </div>
+          {waiting && <SlurpLoader locating={locating} />}
         </div>
       </section>
 
-      {active && (
+      {active && !waiting && (
         <section ref={listRef} id="nearby-list" className="max-w-3xl mx-auto px-4 pt-4 pb-8 scroll-mt-16" aria-live="polite">
           <div className="sticky top-14 z-30 -mx-4 px-4 py-3 bg-surface/95 backdrop-blur border-b border-line/10">
             <form role="search" onSubmit={(e) => e.preventDefault()} className="flex items-center h-12 px-4 gap-2 rounded-full bg-white border border-line/15">
@@ -241,7 +273,7 @@ export default function Finder({ total }: { total: number }) {
                 </button>
               )}
             </form>
-            <div className="mt-2 flex gap-2 overflow-x-auto pb-1">
+            <div className="mt-2 flex flex-wrap gap-2">
               {FILTERS.map((item) => {
                 const on = chipsOn.includes(item.key) || Boolean(read?.read.filters.includes(item.key))
                 return (
@@ -269,7 +301,7 @@ export default function Finder({ total }: { total: number }) {
           )}
 
           <p className="mt-4 text-sm text-ink-soft">
-            {waiting ? 'Loading the closest shops…' : `${ranked.length.toLocaleString()} spots · closest first${run?.where ? ` · ${run.where}` : ''}`}
+            {`${ranked.length.toLocaleString()} spots · closest first${run?.where ? ` · ${run.where}` : ''}`}
           </p>
           <ul className="mt-3 space-y-3">
             {visible.map((place, index) => (
@@ -284,7 +316,7 @@ export default function Finder({ total }: { total: number }) {
               </li>
             ))}
           </ul>
-          {!waiting && shown < ranked.length && (
+          {shown < ranked.length && (
             <button type="button" onClick={() => setShown((n) => n + PAGE)} className="mt-4 h-12 w-full rounded-full border border-line/15 bg-white font-semibold text-ink">
               Show more
             </button>
@@ -294,6 +326,35 @@ export default function Finder({ total }: { total: number }) {
 
       {selected && <DetailDrawer place={selected} miles={prettyMiles(selected)} mounted={mounted} onClose={() => setOpenKey(null)} />}
     </>
+  )
+}
+
+function SlurpLoader({ locating }: { locating: boolean }) {
+  return (
+    <div id="slurp-loader" className="max-w-md mx-auto px-4 py-8 text-center" role="status" aria-live="polite">
+      <svg viewBox="0 0 160 120" className="w-36 h-28 mx-auto" aria-hidden="true">
+        <g className="slurp-steam" fill="none" stroke="#B57F50" strokeWidth="2.5" strokeLinecap="round">
+          <path d="M58 28c0-8 8-8 8-16" />
+          <path d="M78 26c0-9 8-9 8-18" />
+          <path d="M98 28c0-8 8-8 8-16" />
+        </g>
+        <g className="slurp-sticks" fill="none" stroke="#1E2026" strokeWidth="3" strokeLinecap="round">
+          <path d="M96 18 L118 62" />
+          <path d="M108 14 L124 60" />
+        </g>
+        <g className="slurp-noodles" fill="none" stroke="#E7C27A" strokeWidth="3" strokeLinecap="round">
+          <path d="M62 70c8-10 6-22 16-28" />
+          <path d="M72 72c6-12 4-24 14-32" />
+          <path d="M82 72c4-10 8-22 16-30" />
+        </g>
+        <path d="M36 68h88c0 22-18 36-44 36S36 90 36 68z" fill="#F4EFE8" stroke="#1E2026" strokeWidth="3" />
+        <path d="M42 68h76" stroke="#B57F50" strokeWidth="4" strokeLinecap="round" />
+        <ellipse cx="80" cy="104" rx="28" ry="4" fill="#1E2026" opacity="0.08" />
+      </svg>
+      <p className="mt-2 text-base font-medium text-ink">
+        {locating ? 'Slurping up the closest ramen spots…' : 'Slurping up the closest ramen spots…'}
+      </p>
+    </div>
   )
 }
 
@@ -322,7 +383,11 @@ function SpotCard({
   onOpen: () => void
 }) {
   const open = mounted ? isOpenNow(place.hr) : null
-  const tags = place.k.filter((k) => TAGS.has(k)).slice(0, 3)
+  const hours = mounted && place.hr ? getTodayHoursLabel(place.hr) : null
+  const tags = place.k.filter((k) => TAGS.has(k))
+  const [expanded, setExpanded] = useState(false)
+  const blurb = place.blurb ?? ''
+  const long = blurb.length > 140
   return (
     <article className="finder-card rounded-2xl border border-line/10 bg-white p-3 sm:p-4">
       <div className="flex gap-3 min-w-0">
@@ -332,33 +397,56 @@ function SpotCard({
             <h2 className="font-semibold text-ink text-lg leading-snug">{place.n}</h2>
             {miles && <p className="text-lg sm:text-xl font-bold text-ink tabular-nums shrink-0">{miles}</p>}
           </div>
-          <p className="mt-1 text-sm text-ink-soft flex flex-wrap gap-x-2">
+          <p className="mt-1 text-sm text-ink-soft flex flex-wrap gap-x-2 gap-y-1">
             {place.r != null && (
               <span className="inline-flex items-center gap-1 text-ink">
                 <Star className="w-3.5 h-3.5 fill-brand text-brand" aria-hidden="true" />
                 {place.r.toFixed(1)}
-                <span className="text-ink-soft">({place.rc.toLocaleString()})</span>
+                <span className="text-ink-soft">({place.rc.toLocaleString()} reviews)</span>
               </span>
             )}
-            {open === true && <span className="text-emerald-800">Open</span>}
-            {open === false && <span>Closed</span>}
+            {place.p && <span className="text-ink">{place.p}</span>}
+            {open === true && <span className="text-emerald-800">Open now</span>}
+            {open === false && <span>Closed now</span>}
           </p>
-          <p className="mt-1 text-sm text-ink-soft truncate">{place.a || `${place.c}, ${place.s}`}</p>
+          {hours && <p className="mt-1 text-sm text-ink-soft">Today: {hours}</p>}
+          <p className="mt-1 text-sm text-ink-soft">{place.a || `${place.c}, ${place.s}`}{place.nb ? ` · ${place.nb}` : ''}</p>
+          {place.t && <p className="mt-1 text-xs text-ink-faint">{place.t}</p>}
           {tags.length > 0 && (
             <p className="mt-2 flex flex-wrap gap-1.5">
               {tags.map((key) => (
-                <span key={key} className="text-[11px] uppercase tracking-wide px-2 py-0.5 rounded-full bg-sunken text-ink-soft">{filterLabel(key)}</span>
+                <span key={key} className="text-[11px] uppercase tracking-wide px-2 py-0.5 rounded-full bg-sunken text-ink-soft">{TAG_LABEL[key] ?? filterLabel(key)}</span>
               ))}
             </p>
           )}
         </div>
       </div>
+      {blurb && (
+        <div className="mt-3">
+          <p className="text-sm leading-relaxed text-ink-soft">{expanded || !long ? blurb : `${blurb.slice(0, 140).trim()}…`}</p>
+          {long && (
+            <button type="button" onClick={() => setExpanded((v) => !v)} className="mt-1 text-sm font-semibold text-brand-ink">
+              {expanded ? 'Show less' : 'More details'}
+            </button>
+          )}
+        </div>
+      )}
+      {expanded && place.rs && (
+        <p className="mt-2 text-xs text-ink-soft">
+          Rating breakdown: {[5, 4, 3, 2, 1].map((star) => `${star}★ ${(place.rs?.[String(star)] ?? 0).toLocaleString()}`).join(' · ')}
+        </p>
+      )}
       <div className="mt-3 flex flex-wrap gap-2">
         <Action href={directionsUrl(place)}>Directions</Action>
         {place.w && <Action href={place.w}>Website</Action>}
-        {place.tel && <Action href={`tel:${place.tel.replace(/[^\d+]/g, '')}`}>Call</Action>}
+        {place.tel && (
+          <a href={`tel:${place.tel.replace(/[^\d+]/g, '')}`} className="h-11 px-4 inline-flex items-center gap-2 rounded-full border border-line/15 text-sm font-semibold text-ink">
+            <Phone className="w-4 h-4" aria-hidden="true" />
+            {place.tel}
+          </a>
+        )}
         <button type="button" onClick={onOpen} className="h-11 px-4 rounded-full border border-line/15 text-sm font-semibold text-ink">
-          Details
+          Full hours
         </button>
       </div>
     </article>
