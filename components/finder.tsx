@@ -6,6 +6,7 @@ import AdUnit from '@/components/ads/ad-unit'
 import { finderListAdSlot } from '@/components/ads/should-place-list-ad'
 import { getTodayHoursLabel, isOpenNow } from '@/lib/hours'
 import type { FinderPlace } from '@/lib/finder-index'
+import { isTopRatedHighlight } from '@/lib/top-rated'
 import {
   buildGeo,
   correctQuery,
@@ -408,8 +409,12 @@ function SpotCard({
   const [expanded, setExpanded] = useState(false)
   const blurb = place.blurb ?? ''
   const long = blurb.length > 140
+  const topRated = isTopRatedHighlight(place.r)
   return (
-    <article className="finder-card rounded-2xl border border-line/10 bg-white p-3 sm:p-4">
+    <article
+      className={`finder-card rounded-2xl border p-3 sm:p-4 ${topRated ? 'finder-card-top' : 'border-line/10 bg-white'}`}
+      data-top-rated={topRated ? 'true' : 'false'}
+    >
       <div className="flex gap-3 min-w-0">
         <SpotPhoto place={place} eager={eager} className="w-[92px] h-[92px] sm:w-28 sm:h-28 rounded-xl shrink-0" />
         <div className="min-w-0 flex-1">
@@ -417,12 +422,15 @@ function SpotCard({
             <h2 className="font-semibold text-ink text-lg leading-snug">{place.n}</h2>
             {miles && <p className="text-lg sm:text-xl font-bold text-ink tabular-nums shrink-0">{miles}</p>}
           </div>
-          <p className="mt-1 text-sm text-ink-soft flex flex-wrap gap-x-2 gap-y-1">
+          <p className="mt-1 text-sm text-ink-soft flex flex-wrap items-center gap-x-2 gap-y-1">
+            {topRated && (
+              <span className="finder-top-rated-badge">Top Rated</span>
+            )}
             {place.r != null && (
-              <span className="inline-flex items-center gap-1 text-ink">
-                <Star className="w-3.5 h-3.5 fill-brand text-brand" aria-hidden="true" />
+              <span className={topRated ? 'finder-rating-pill' : 'inline-flex items-center gap-1 text-ink'}>
+                <Star className={`w-3.5 h-3.5 ${topRated ? 'fill-[#8A6A12] text-[#8A6A12]' : 'fill-brand text-brand'}`} aria-hidden="true" />
                 {place.r.toFixed(1)}
-                <span className="text-ink-soft">({place.rc.toLocaleString()} reviews)</span>
+                <span className={topRated ? 'finder-rating-reviews' : 'text-ink-soft'}>({place.rc.toLocaleString()} reviews)</span>
               </span>
             )}
             {place.p && <span className="text-ink">{place.p}</span>}
@@ -431,11 +439,11 @@ function SpotCard({
           </p>
           {hours && <p className="mt-1 text-sm text-ink-soft">Today: {hours}</p>}
           <p className="mt-1 text-sm text-ink-soft">{place.a || `${place.c}, ${place.s}`}{place.nb ? ` · ${place.nb}` : ''}</p>
-          {place.t && <p className="mt-1 text-xs text-ink-faint">{place.t}</p>}
+          {place.t && <p className={`mt-1 text-xs ${topRated ? 'text-ink-soft' : 'text-ink-faint'}`}>{place.t}</p>}
           {tags.length > 0 && (
             <p className="mt-2 flex flex-wrap gap-1.5">
               {tags.map((key) => (
-                <span key={key} className="text-[11px] uppercase tracking-wide px-2 py-0.5 rounded-full bg-sunken text-ink-soft">{TAG_LABEL[key] ?? filterLabel(key)}</span>
+                <span key={key} className={`text-[11px] uppercase tracking-wide px-2 py-0.5 rounded-full ${topRated ? 'finder-top-rated-tag' : 'bg-sunken text-ink-soft'}`}>{TAG_LABEL[key] ?? filterLabel(key)}</span>
               ))}
             </p>
           )}

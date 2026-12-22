@@ -748,3 +748,70 @@ html.dark .leaflet-container a.leaflet-popup-close-button:focus {
 @media (max-width: 767px) {
   .rny-explorer-map .leaflet-control-zoom { display: none; }
 }
+
+/* 4.5+ finder cards: warm yellow highlight that stays readable on the ink palette. */
+.finder-card-top {
+  background: #FEF9E7;
+  border-color: #F5C842;
+  box-shadow: 0 0 0 1px rgba(245, 200, 66, 0.28);
+}
+.finder-top-rated-badge {
+  display: inline-flex;
+  align-items: center;
+  height: 1.35rem;
+  padding: 0 0.5rem;
+  border-radius: 999px;
+  border: 1px solid #D4A017;
+  background: #F3D56A;
+  color: #3F2E08;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.finder-rating-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  border: 1px solid #E0B83A;
+  background: #F8E7A0;
+  color: #1E2026;
+  font-weight: 600;
+}
+.finder-rating-reviews {
+  color: #3F2E08;
+  font-weight: 500;
+}
+.finder-top-rated-tag {
+  background: #F8E7A0;
+  color: #3F2E08;
+  border: 1px solid #E0B83A;
+}
+.dark .finder-card-top {
+  background: #2A2616;
+  border-color: #C9A227;
+  box-shadow: 0 0 0 1px rgba(201, 162, 39, 0.35);
+}
+.dark .finder-top-rated-badge {
+  background: #C9A227;
+  border-color: #E0B83A;
+  color: #1A1404;
+}
+.dark .finder-rating-pill {
+  background: #3A3218;
+  border-color: #C9A227;
+  color: #F6E7B0;
+}
+.dark .finder-rating-reviews {
+  color: #E8D48A;
+}
+.dark .finder-top-rated-tag {
+  background: #3A3218;
+  color: #F6E7B0;
+  border-color: #C9A227;
+}
+.dark .finder-card-top .text-emerald-800 {
+  color: #6EE7B7;
+}
