@@ -30,8 +30,14 @@ live in the footer bottom bar).
   (never above the H1), under listing filter bars (20px from the controls),
   between directory listings (every ~5, cap 2), in-article every 4
   paragraphs on long posts (cap 2), in the desktop sidebar, and just above
-  the footer. Units lazy-load via IntersectionObserver as they near the
-  viewport. On small screens (<768px) the sidebar is hidden, back-to-back
+  the footer. On the single-page finder the hero stays clear of ads; a
+  below-the-fold unit sits above the FAQ, and after Find Ramen the
+  closest-first list gets an in-feed unit after the first 4 cards and then
+  every 6 (cap 3), plus one unit at the bottom of the results. Those
+  in-feed slots keep stable keys so filter typing does not refresh ads.
+  Units lazy-load via IntersectionObserver as they near the viewport, and
+  `adsbygoogle.push({})` waits until the `<ins>` has a non-zero width.
+  On small screens (<768px) the sidebar is hidden, back-to-back
   manual units are suppressed, and pages stay at about 3–4 units. Do not
   place ads above the H1, in the nav, or next to buttons. No custom
   sticky/anchor units on mobile — Auto ads can place those. Claimed

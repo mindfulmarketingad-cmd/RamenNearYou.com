@@ -19,3 +19,28 @@ export function shouldPlaceListAd(
   if (total <= every) return n === 3 && total > 3
   return n % every === 0 && n / every <= maxAds
 }
+
+/** Closest-first finder list: first unit after 4 cards (or after 3 when
+ *  the list has exactly 4), then every 6, capped at 3. Never after the
+ *  last visible card so the unit does not sit on Show more. */
+export const FINDER_LIST_AD_FIRST = 4
+export const FINDER_LIST_AD_EVERY = 6
+export const FINDER_LIST_AD_MAX = 3
+
+export function finderListAdSlot(
+  indexZero: number,
+  total: number,
+  first = FINDER_LIST_AD_FIRST,
+  every = FINDER_LIST_AD_EVERY,
+  maxAds = FINDER_LIST_AD_MAX,
+): number | null {
+  const n = indexZero + 1
+  if (total <= 3 || n >= total) return null
+  const lead = total === first ? first - 1 : first
+  if (n === lead) return 0
+  if (n > first && (n - first) % every === 0) {
+    const slot = (n - first) / every
+    if (slot > 0 && slot < maxAds) return slot
+  }
+  return null
+}

@@ -42,6 +42,14 @@ function unitIsHidden(box: HTMLElement): boolean {
   return false
 }
 
+function slotAlreadyFilled(ins: HTMLElement): boolean {
+  return ins.dataset.adsbygoogleStatus === 'done' || Boolean(ins.getAttribute('data-adsbygoogle-status'))
+}
+
+function slotHasWidth(ins: HTMLElement, box: HTMLElement): boolean {
+  return ins.offsetWidth > 0 && box.offsetWidth > 0
+}
+
 /**
  * Responsive display unit for ca-pub-9332749804326149.
  * Every unit gets a real slot: Vertical (4836005533) in the desktop
@@ -63,23 +71,35 @@ function unitIsHidden(box: HTMLElement): boolean {
  * remounts a fresh slot so adsbygoogle.push() runs once per page view
  * without pushing an already-filled unit.
  *
+ * The single-page finder stays on `/`. Pass `slotKey` so a results-view
+ * mount gets a fresh <ins>, while filter keystrokes keep the same key
+ * and do not refresh the ad.
+ *
  * Hidden units unmount their <ins> so they cannot intercept a later
  * push() meant for a visible slot.
+ *
+ * adsbygoogle.push({}) runs only once per mounted <ins>, and only after
+ * the container is near the viewport with a non-zero width. That avoids
+ * "No slot size for availableWidth=0" and duplicate-push errors.
  */
 export default function AdUnit({
   className = '',
   placement = 'content',
   slot,
+  slotKey,
 }: {
   className?: string
   placement?: AdPlacement
   /** AdSense data-ad-slot. Defaults from placement when omitted. */
   slot?: string
+  /** Extra remount key for client-only view changes that keep the same path. */
+  slotKey?: string
 }) {
   const wrapRef = useRef<HTMLDivElement>(null)
   const insRef = useRef<HTMLModElement>(null)
   const pathname = usePathname() ?? ''
   const resolvedSlot = slot ?? slotForPlacement(placement)
+  const insKey = `${pathname}:${slotKey ?? placement}:${resolvedSlot}`
   // Start inactive so the first client paint does not leave hidden <ins>
   // nodes in the document for adsbygoogle.push() to consume.
   const [slotActive, setSlotActive] = useState(false)
@@ -91,39 +111,86 @@ export default function AdUnit({
     update()
     window.addEventListener('resize', update)
     return () => window.removeEventListener('resize', update)
-  }, [pathname, placement])
+  }, [pathname, placement, slotKey])
 
   useEffect(() => {
     if (!slotActive) return
     const ins = insRef.current
-    if (!ins || ins.getAttribute('data-adsbygoogle-status')) return
     const box = wrapRef.current
-    if (!box || unitIsHidden(box)) return
+    if (!ins || !box) return
+
+    let cancelled = false
+    let pushed = false
+    let raf = 0
+    let tries = 0
+
+    const canPush = () => {
+      const el = insRef.current
+      const wrap = wrapRef.current
+      if (!el || !wrap) return false
+      if (unitIsHidden(wrap)) return false
+      if (!slotHasWidth(el, wrap)) return false
+      if (slotAlreadyFilled(el)) return false
+      return true
+    }
 
     const push = () => {
-      if (!insRef.current || insRef.current.getAttribute('data-adsbygoogle-status')) return
-      if (unitIsHidden(box)) return
+      if (cancelled || pushed) return
+      if (!canPush()) return
+      pushed = true
       try {
         ;(window.adsbygoogle = window.adsbygoogle || []).push({})
       } catch {
         // Script not ready, or this <ins> was already filled.
+        pushed = false
       }
+    }
+
+    const attempt = () => {
+      if (cancelled || pushed) return
+      if (canPush()) {
+        push()
+        io.disconnect()
+        ro.disconnect()
+        return
+      }
+      tries += 1
+      // Width can still be 0 on the first frames after the results list
+      // mounts. Retry a short burst, then wait for resize / intersection.
+      if (tries < 45) raf = requestAnimationFrame(attempt)
+    }
+
+    const schedule = () => {
+      if (cancelled || pushed) return
+      tries = 0
+      cancelAnimationFrame(raf)
+      raf = requestAnimationFrame(attempt)
     }
 
     // Load only as the unit nears the viewport so off-screen slots
     // do not inflate unviewed impressions.
     const io = new IntersectionObserver(
       (entries) => {
-        if (entries.some((e) => e.isIntersecting)) {
-          push()
-          io.disconnect()
+        if (entries.some((e) => e.isIntersecting || e.intersectionRatio > 0)) {
+          schedule()
         }
       },
       { root: null, rootMargin: '320px 0px', threshold: 0 },
     )
     io.observe(box)
-    return () => io.disconnect()
-  }, [slotActive, pathname, resolvedSlot, placement])
+
+    const ro = new ResizeObserver(() => {
+      if (!pushed) schedule()
+    })
+    ro.observe(box)
+
+    return () => {
+      cancelled = true
+      cancelAnimationFrame(raf)
+      io.disconnect()
+      ro.disconnect()
+    }
+  }, [slotActive, pathname, resolvedSlot, placement, slotKey, insKey])
 
   return (
     <div
@@ -134,7 +201,7 @@ export default function AdUnit({
       <p className="rny-ad-label">Advertisement</p>
       {slotActive && (
         <ins
-          key={`${pathname}:${placement}:${resolvedSlot}`}
+          key={insKey}
           ref={insRef}
           className="adsbygoogle"
           style={{ display: 'block' }}
@@ -147,3 +214,5 @@ export default function AdUnit({
     </div>
   )
 }
+
+export { AdUnit as AdSlot }

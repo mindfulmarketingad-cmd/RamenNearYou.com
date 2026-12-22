@@ -2,6 +2,8 @@
 
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { LocateFixed, MapPin, Phone, Search, Star, X } from 'lucide-react'
+import AdUnit from '@/components/ads/ad-unit'
+import { finderListAdSlot } from '@/components/ads/should-place-list-ad'
 import { getTodayHoursLabel, isOpenNow } from '@/lib/hours'
 import type { FinderPlace } from '@/lib/finder-index'
 import {
@@ -310,23 +312,35 @@ export default function Finder({ total }: { total: number }) {
             {`${ranked.length.toLocaleString()} spots · closest first${run?.where ? ` · ${run.where}` : ''}`}
           </p>
           <ul className="mt-3 space-y-3">
-            {visible.map((place, index) => (
-              <li key={placeKey(place)}>
-                <SpotCard
-                  place={place}
-                  miles={prettyMiles(place)}
-                  mounted={mounted}
-                  eager={index < 2}
-                  onOpen={() => setOpenKey(placeKey(place))}
-                />
-              </li>
-            ))}
+            {visible.flatMap((place, index) => {
+              const adSlot = finderListAdSlot(index, visible.length)
+              const items = [
+                <li key={placeKey(place)}>
+                  <SpotCard
+                    place={place}
+                    miles={prettyMiles(place)}
+                    mounted={mounted}
+                    eager={index < 2}
+                    onOpen={() => setOpenKey(placeKey(place))}
+                  />
+                </li>,
+              ]
+              if (adSlot != null) {
+                items.push(
+                  <li key={`finder-feed-${adSlot}`} className="finder-ad-slot">
+                    <AdUnit placement="feed" slotKey={`finder-feed-${adSlot}`} />
+                  </li>,
+                )
+              }
+              return items
+            })}
           </ul>
           {shown < ranked.length && (
             <button type="button" onClick={() => setShown((n) => n + PAGE)} className="mt-4 h-12 w-full rounded-full border border-line/15 bg-white font-semibold text-ink">
               Show more
             </button>
           )}
+          <AdUnit placement="content" slotKey="finder-results-end" className="mt-6" />
         </section>
       )}
 
