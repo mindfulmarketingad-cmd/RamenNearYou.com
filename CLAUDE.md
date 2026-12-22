@@ -30,11 +30,13 @@ live in the footer bottom bar).
   (never above the H1), under listing filter bars (20px from the controls),
   between directory listings (every ~5, cap 2), in-article every 4
   paragraphs on long posts (cap 2), in the desktop sidebar, and just above
-  the footer. On the single-page finder the hero stays clear of ads; a
-  below-the-fold unit sits above the FAQ, and after Find Ramen the
-  closest-first list gets an in-feed unit after the first 4 cards and then
-  every 6 (cap 3), plus one unit at the bottom of the results. Those
-  in-feed slots keep stable keys so filter typing does not refresh ads.
+  the footer. On the homepage finder the hero stays clear of ads; a
+  below-the-fold unit sits above the FAQ. After Find Ramen, `/nearme`
+  gets a filter-bar unit under the sticky search, an in-feed unit after
+  the first 3 cards and then every 6 (cap 3), plus one unit at the
+  bottom of the results. Those in-feed slots keep stable keys so filter
+  typing does not refresh ads. `/nearme` is noindex,follow and stays
+  out of the sitemap so homepage SEO stays on `/`.
   Units lazy-load via IntersectionObserver as they near the viewport, and
   `adsbygoogle.push({})` waits until the `<ins>` has a non-zero width.
   On small screens (<768px) the sidebar is hidden, back-to-back

@@ -20,11 +20,10 @@ export function shouldPlaceListAd(
   return n % every === 0 && n / every <= maxAds
 }
 
-/** Closest-first finder grid: first unit after a full 3-column row pair
- *  (6 cards), or after 3 cards on a short 4–6 card list, then every 6,
- *  capped at 3. Never after the last visible card so the unit does not
- *  sit on Show more, and never mid-row on desktop. */
-export const FINDER_LIST_AD_FIRST = 6
+/** Closest-first finder grid: first unit after the first 3-column row
+ *  (3 cards), then every 6, capped at 3. Never after the last visible
+ *  card so the unit does not sit on Show more, and never mid-row on desktop. */
+export const FINDER_LIST_AD_FIRST = 3
 export const FINDER_LIST_AD_EVERY = 6
 export const FINDER_LIST_AD_MAX = 3
 export const FINDER_LIST_AD_SHORT = 3

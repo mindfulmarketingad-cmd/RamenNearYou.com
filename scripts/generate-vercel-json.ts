@@ -54,11 +54,15 @@ const config = {
       source: '/data/(.*)',
       headers: [{ key: 'Cache-Control', value: 'public, max-age=86400' }],
     },
-    // Shared searches (?q=) are the same document as /. The header keeps those
-    // URLs out of the index; the page itself stays index,follow.
+    // Shared homepage searches (?q=) redirect in the browser to /nearme.
+    // Keep those URLs, and the results page itself, out of the index.
     {
       source: '/',
       has: [{ type: 'query', key: 'q' }],
+      headers: [{ key: 'X-Robots-Tag', value: 'noindex, follow' }],
+    },
+    {
+      source: '/nearme',
       headers: [{ key: 'X-Robots-Tag', value: 'noindex, follow' }],
     },
   ],
