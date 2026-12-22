@@ -1,0 +1,56 @@
+import { describe, it } from 'node:test'
+import assert from 'node:assert/strict'
+import { createRequire } from 'node:module'
+import { legacyRedirectSource } from './legacy-redirect'
+
+const require = createRequire(import.meta.url)
+const { pathToRegexp } = require('next/dist/compiled/path-to-regexp')
+
+const re = pathToRegexp(legacyRedirectSource(), [], { strict: true, sensitive: false, delimiter: '/' })
+
+function redirected(path: string): boolean {
+  return re.test(path)
+}
+
+describe('legacy directory redirects', () => {
+  it('sends old listing, city, state, and find URLs home', () => {
+    for (const path of [
+      '/georgia',
+      '/atlanta/georgia',
+      '/atlanta/georgia/okiboru-tsukemen-ramen',
+      '/find/tonkotsu-ramen',
+      '/find/chicago-il',
+      '/blog/how-to-make-ramen',
+      '/cities',
+      '/search',
+      '/reviews/some-shop',
+      '/claim-your-listing',
+    ]) {
+      assert.equal(redirected(path), true, path)
+    }
+  })
+
+  it('leaves the homepage, legal pages, data, ads, and assets alone', () => {
+    for (const path of [
+      '/',
+      '/about',
+      '/contact',
+      '/privacy-policy',
+      '/terms-of-service',
+      '/disclaimer',
+      '/404',
+      '/_not-found',
+      '/ads.txt',
+      '/robots.txt',
+      '/sitemap.xml',
+      '/llms.txt',
+      '/data/finder.json',
+      '/images/hero-ramen.jpg',
+      '/ramen-bowl.svg',
+      '/_next/static/chunks/app.js',
+      '/api/contact',
+    ]) {
+      assert.equal(redirected(path), false, path)
+    }
+  })
+})

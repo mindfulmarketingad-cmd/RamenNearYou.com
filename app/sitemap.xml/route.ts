@@ -1,16 +1,18 @@
-import { SITEMAP_BASE_URL, buildSitemapIndexXml, xmlResponse } from '@/lib/sitemap-xml'
+import { buildUrlsetXml, SITEMAP_BASE_URL, xmlResponse, type SitemapEntry } from '@/lib/sitemap-xml'
 
-// Sitemap index — Google discovers this at the standard /sitemap.xml location
-// (see public/robots.txt) and crawls each sitemap below. Split into exactly
-// two: /find alone (~44.9k URLs) is too big to combine with anything else,
-// so sitemap-1 is /find and sitemap-2 is everything else on the site
-// (~16.5k) — both comfortably under Google's 50,000-URL single-sitemap cap.
+// One sitemap. Directory, listing, city, and state URLs are redirects, not pages.
 export const dynamic = 'force-static'
 
-export async function GET() {
-  const xml = buildSitemapIndexXml([
-    `${SITEMAP_BASE_URL}/sitemap-1.xml`,
-    `${SITEMAP_BASE_URL}/sitemap-2.xml`,
-  ])
-  return xmlResponse(xml)
+const UPDATED = new Date('2026-12-21')
+
+export function GET() {
+  const entries: SitemapEntry[] = [
+    { url: SITEMAP_BASE_URL, lastModified: UPDATED, changeFrequency: 'weekly', priority: 1 },
+    { url: `${SITEMAP_BASE_URL}/about`, lastModified: UPDATED, changeFrequency: 'yearly', priority: 0.4 },
+    { url: `${SITEMAP_BASE_URL}/contact`, lastModified: UPDATED, changeFrequency: 'yearly', priority: 0.4 },
+    { url: `${SITEMAP_BASE_URL}/privacy-policy`, lastModified: UPDATED, changeFrequency: 'yearly', priority: 0.3 },
+    { url: `${SITEMAP_BASE_URL}/terms-of-service`, lastModified: UPDATED, changeFrequency: 'yearly', priority: 0.3 },
+    { url: `${SITEMAP_BASE_URL}/disclaimer`, lastModified: UPDATED, changeFrequency: 'yearly', priority: 0.3 },
+  ]
+  return xmlResponse(buildUrlsetXml(entries))
 }

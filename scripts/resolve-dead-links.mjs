@@ -17,7 +17,6 @@ const { pathToRegexp, compile } = require('next/dist/compiled/path-to-regexp')
 const OUT = 'out'
 const vercel = JSON.parse(fs.readFileSync('vercel.json', 'utf8'))
 const retired = JSON.parse(fs.readFileSync('lib/retired-pages.json', 'utf8'))
-const { FIND_MODIFIER_PREFIXES, STATE_CODE_TO_SLUG } = JSON.parse(fs.readFileSync(path.join(OUT, 'data', 'link-rules.json'), 'utf8'))
 
 // Every built page, as the clean URL Vercel serves it.
 const files = []
@@ -52,25 +51,11 @@ function viaVercel(p) {
   }
   return null
 }
-const stateOfCs = (cs) => STATE_CODE_TO_SLUG[cs.slice(cs.lastIndexOf('-') + 1)]
-// Mirrors components/retired-page-redirect.tsx.
 function fallback(p) {
-  if (retired.redirects[p]) return retired.redirects[p]
-  const seg = p.split('/').filter(Boolean)
-  if (seg[0] === 'find' && seg.length === 2) {
-    const prefix = FIND_MODIFIER_PREFIXES.find((x) => seg[1].startsWith(`${x}-`))
-    if (prefix) return `/find/${seg[1].slice(prefix.length + 1)}`
-    const st = stateOfCs(seg[1])
-    return st ? `/${st}` : '/find'
-  }
-  if (seg[0] === 'reviews' && seg.length === 2) return '/reviews'
-  if (seg[0] === 'partners' && seg.length === 2) return '/partners'
-  if (seg[0] === 'blog' && seg.length === 2) {
-    const m = seg[1].match(/^best-(?:ramen|pho)-restaurants-(.+)$/)
-    return m ? `/find/${m[1]}` : '/blog'
-  }
-  if (['tonkotsu', 'miso', 'spicy', 'vegan'].includes(seg[0]) && seg.length === 3) return `/${seg[2]}`
-  if (seg.length === 3 && Object.values(STATE_CODE_TO_SLUG).includes(seg[1])) return `/${seg[1]}`
+  if (!p || p === '/' || built.has(p)) return null
+  // Old directory links in exported HTML point at pages that are not built.
+  // Send them to the finder in one hop.
+  if (retired.redirects[p] || p.startsWith('/')) return '/'
   return null
 }
 const memo = new Map()

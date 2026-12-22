@@ -14,7 +14,7 @@ export default function Error({ error, reset }: { error: Error & { digest?: stri
     <main className="min-h-screen flex flex-col items-center justify-center gap-5 px-4 text-center bg-surface">
       <h1 className="font-serif text-2xl font-bold text-ink">Something went wrong</h1>
       <p className="text-ink-soft text-sm max-w-xs">
-        That hiccup is on us. Try again, or head back to the ramen map.
+        That hiccup is on us. Try again, or head back to the finder.
       </p>
       <div className="flex gap-3">
         <button
