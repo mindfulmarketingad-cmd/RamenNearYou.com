@@ -25,7 +25,7 @@ export const metadata: Metadata = {
 const faqs = [
   {
     q: 'How do I find ramen near me?',
-    a: 'Tap Find Ramen and the closest ramen shops appear first, with the distance in miles on every card. If location is blocked or unavailable, a ZIP code or city box appears so you can still search.',
+    a: 'Tap Find Ramen and the closest ramen shops appear first, with the distance in miles on every card. I’m Feeling Lucky picks one nearby shop at random. If location is blocked or unavailable, a ZIP code or city box appears so you can still search.',
   },
   {
     q: 'Does Find Ramen store where I am?',
@@ -121,7 +121,7 @@ export default function HomePage() {
           </p>
           <ol className="mt-6 grid gap-4 sm:grid-cols-3">
             {[
-              ['1', 'Locate', 'Tap Find Ramen. If location is blocked, enter a ZIP code or city.'],
+              ['1', 'Locate', 'Tap Find Ramen or I’m Feeling Lucky. If location is blocked, enter a ZIP code or city.'],
               ['2', 'Filter', 'Narrow that nearby list by style, hours, or rating. The closest match stays first.'],
               ['3', 'Go', 'Directions, the restaurant website, or a phone call. Open a card for the full hours.'],
             ].map(([n, title, body]) => (

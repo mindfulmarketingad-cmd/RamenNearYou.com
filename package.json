@@ -7,7 +7,7 @@
     "build": "node scripts/check-static-build.mjs --source && next build && node scripts/resolve-dead-links.mjs && node scripts/check-static-build.mjs --output && node scripts/sync-listing-directory.mjs",
     "start": "next start",
     "lint": "eslint .",
-    "test": "tsx --test lib/finder.test.ts lib/search-nl.test.ts lib/legacy-redirect.test.ts lib/top-rated.test.ts components/ads/finder-list-ad.test.ts",
+    "test": "tsx --test lib/finder.test.ts lib/search-nl.test.ts lib/legacy-redirect.test.ts lib/top-rated.test.ts lib/lucky-pick.test.ts components/ads/finder-list-ad.test.ts",
     "typecheck": "tsc --noEmit --pretty false"
   },
   "dependencies": {

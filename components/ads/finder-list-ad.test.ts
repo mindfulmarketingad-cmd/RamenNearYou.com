@@ -8,20 +8,23 @@ describe('finder list ads', () => {
     assert.equal(finderListAdSlot(2, 3), null)
   })
 
-  it('places the first unit after 3 cards when the list has 4', () => {
+  it('places the first unit after 3 cards on a short 4–6 card list', () => {
     assert.equal(finderListAdSlot(2, 4), 0)
     assert.equal(finderListAdSlot(3, 4), null)
+    assert.equal(finderListAdSlot(2, 6), 0)
+    assert.equal(finderListAdSlot(5, 6), null)
   })
 
-  it('places the first unit after 4 cards on a longer list', () => {
-    assert.equal(finderListAdSlot(3, 20), 0)
+  it('places the first unit after 6 cards so a 3-column row stays intact', () => {
+    assert.equal(finderListAdSlot(5, 20), 0)
+    assert.equal(finderListAdSlot(4, 20), null)
     assert.equal(finderListAdSlot(2, 20), null)
   })
 
   it('repeats every 6 cards and caps at 3 in-feed slots', () => {
-    assert.equal(finderListAdSlot(9, 20), 1)
-    assert.equal(finderListAdSlot(15, 20), 2)
-    assert.equal(finderListAdSlot(21, 40), null)
+    assert.equal(finderListAdSlot(11, 20), 1)
+    assert.equal(finderListAdSlot(17, 20), 2)
+    assert.equal(finderListAdSlot(23, 40), null)
     assert.equal(finderListAdSlot(19, 20), null)
   })
 })
