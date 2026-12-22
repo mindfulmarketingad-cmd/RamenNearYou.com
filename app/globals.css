@@ -686,6 +686,10 @@ html.dark .leaflet-container a.leaflet-popup-close-button:focus {
 .rny-ad-banner:has(ins[data-ad-status="unfilled"]) { display: none; }
 /* Directly under a filter bar: 20px from the controls, reserved height for CLS. */
 .rny-ad-filter { margin-top: 1.25rem; margin-bottom: 1.5rem; padding-top: 0; padding-bottom: 1.5rem; }
+/* Finder in-feed units sit between result cards with reserved height so
+   the list does not jump when AdSense fills the slot. */
+.finder-ad-slot { list-style: none; margin: 0; padding: 0.75rem 0; }
+.finder-ad-slot .rny-ad { margin: 0; padding-top: 1.25rem; padding-bottom: 1.25rem; }
 
 @media (max-width: 767px) {
   .ad-layout { display: block; }
