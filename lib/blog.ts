@@ -52,11 +52,29 @@ function livePath(href: string): string | null {
   return absolute ? SITE_ORIGIN : '/'
 }
 
+function pathOf(href: string): string {
+  const path = href.startsWith(SITE_ORIGIN) ? href.slice(SITE_ORIGIN.length) || '/' : href
+  return path.split(/[?#]/)[0] || '/'
+}
+
+function isRemovedListingPath(href: string): boolean {
+  const bare = pathOf(href)
+  if (!bare.startsWith('/')) return false
+  if (bare.startsWith('/reviews/')) return true
+  const parts = bare.split('/').filter(Boolean)
+  return parts.length >= 2 && parts[0] !== 'blog'
+}
+
 /** Point in-article links at pages that still exist on the finder site. */
 export function rewriteBlogHtml(html: string): string {
-  return html.replace(/href=(["'])([^"']+)\1/g, (match, quote: string, href: string) => {
+  return html.replace(/<a\b([^>]*)>([\s\S]*?)<\/a>/gi, (match, attrs: string, inner: string) => {
+    const hrefMatch = /\bhref=(["'])([^"']+)\1/i.exec(attrs)
+    if (!hrefMatch) return match
+    const href = hrefMatch[2]
+    if (isRemovedListingPath(href)) return inner
     const next = livePath(href)
-    return next == null || next === href ? match : `href=${quote}${next}${quote}`
+    if (next == null || next === href) return match
+    return `<a${attrs.replace(hrefMatch[0], `href=${hrefMatch[1]}${next}${hrefMatch[1]}`)}>${inner}</a>`
   })
 }
 

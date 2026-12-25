@@ -28,7 +28,7 @@ export default function BlogSearch({ groups }: { groups: BlogGroup[] }) {
           type="text"
           value={q}
           onChange={(e) => setQ(e.target.value)}
-          placeholder="Search articles — e.g. tonkotsu, recipes, Houston…"
+          placeholder="Search articles"
           aria-label="Search blog posts"
           className="w-full pl-10 pr-10 py-3 text-sm bg-surface border border-line/12 rounded-xl outline-none text-ink placeholder-ink-faint focus:border-brand transition-colors"
         />

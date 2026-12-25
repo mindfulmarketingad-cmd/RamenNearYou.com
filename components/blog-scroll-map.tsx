@@ -159,7 +159,7 @@ export default function BlogScrollMap({
 
       marker.bindPopup(`
         <div style="min-width:180px;font-family:sans-serif">
-          ${card.photo ? `<img src="${card.photo}" style="width:100%;height:100px;object-fit:cover;border-radius:6px;margin-bottom:8px;" />` : ''}
+          ${card.photo ? `<img src="${card.photo}" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/images/hero-ramen.jpg'" style="width:100%;height:100px;object-fit:cover;border-radius:6px;margin-bottom:8px;" />` : ''}
           <div style="font-weight:700;font-size:13px;color:var(--ink);margin-bottom:2px;">${card.name}</div>
           <div style="font-size:11px;color:#6B6862;">${card.address}</div>
         </div>
