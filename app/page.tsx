@@ -3,6 +3,7 @@ import AdUnit from '@/components/ads/ad-unit'
 import Finder from '@/components/finder'
 import Footer from '@/components/footer'
 import SiteHeader from '@/components/site-header'
+import StateTopRamen from '@/components/state-top-ramen'
 import { buildFinderIndex, curateHome } from '@/lib/finder-index'
 import { getSiteStats } from '@/lib/restaurants'
 
@@ -89,6 +90,7 @@ export default function HomePage() {
       <SiteHeader />
       <main className="bg-surface min-h-screen overflow-x-clip">
         <Finder total={spots.length} />
+        <StateTopRamen />
         <section className="max-w-3xl mx-auto px-4 pt-4 pb-8" aria-label="Popular ramen">
           <h2 className="font-serif text-2xl font-bold text-ink">Popular bowls</h2>
           <p className="mt-2 text-sm text-ink-soft">A few highly rated shops from the directory. Use your location above to sort the full list by distance.</p>
