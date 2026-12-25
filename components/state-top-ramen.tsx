@@ -44,7 +44,7 @@ export default function StateTopRamen() {
           </ul>
         </nav>
 
-        <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-8 grid items-start gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {states.map((state) => (
             <article
               key={state.code}
