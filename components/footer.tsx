@@ -14,6 +14,7 @@ const SOCIAL_LINKS = [
 const footerLinks = {
   'This site': [
     { label: 'Find ramen', href: '/' },
+    { label: 'Blog', href: '/blog' },
     { label: 'About', href: '/about' },
     { label: 'Contact', href: '/contact' },
     { label: 'Disclaimer', href: '/disclaimer' },
@@ -118,6 +119,7 @@ export default function Footer() {
         <div className="mt-10 pt-6 border-t border-line/5 flex flex-col items-center gap-5 text-ink-soft text-xs">
           <div className="flex flex-wrap items-center justify-center gap-4">
             <Link href="/" className="hover:text-ink transition-colors">Home</Link>
+            <Link href="/blog" className="hover:text-ink transition-colors">Blog</Link>
             <Link href="/about" className="hover:text-ink transition-colors">About</Link>
             <Link href="/contact" className="hover:text-ink transition-colors">Contact</Link>
             <Link href="/disclaimer" className="hover:text-ink transition-colors">Disclaimer</Link>

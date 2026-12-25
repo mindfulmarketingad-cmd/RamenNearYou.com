@@ -2,12 +2,10 @@
 
 import { Fragment, useEffect, useRef, useState, useCallback } from 'react'
 import Link from 'next/link'
-import Image from 'next/image'
 import { MapPin, Phone, ChevronRight, Star, BadgeCheck, Map as MapIcon } from 'lucide-react'
 import RestaurantImage from '@/components/restaurant-image'
 import AdUnit from '@/components/ads/ad-unit'
 import { shouldPlaceListAd } from '@/components/ads/should-place-list-ad'
-import { STATE_SLUG_TO_CODE } from '@/lib/state-lookups'
 // Leaflet touches `window` when it loads, so it's imported lazily in the map
 // effect. That keeps this component server-renderable: the card list ships in
 // the static HTML (and is there when the Journey ad script looks for
@@ -161,7 +159,7 @@ export default function BlogScrollMap({
 
       marker.bindPopup(`
         <div style="min-width:180px;font-family:sans-serif">
-          ${card.photo ? `<img src="${card.photo}" style="width:100%;height:100px;object-fit:cover;border-radius:6px;margin-bottom:8px;" />` : ''}
+          ${card.photo ? `<img src="${card.photo}" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/images/hero-ramen.jpg'" style="width:100%;height:100px;object-fit:cover;border-radius:6px;margin-bottom:8px;" />` : ''}
           <div style="font-weight:700;font-size:13px;color:var(--ink);margin-bottom:2px;">${card.name}</div>
           <div style="font-size:11px;color:#6B6862;">${card.address}</div>
         </div>
@@ -231,8 +229,7 @@ export default function BlogScrollMap({
 
   const withCoords = cards.filter(c => c.lat && c.lng)
   const first = cards[0]
-  const stateCode = first ? STATE_SLUG_TO_CODE[first.stateSlug] : undefined
-  const findMapHref = first && stateCode ? `/find/${first.citySlug}-${stateCode.toLowerCase()}` : null
+  const findMapHref = first ? '/' : null
 
   return (
     <div className="lg:flex lg:gap-0 lg:-mx-8">
@@ -251,7 +248,7 @@ export default function BlogScrollMap({
             href={findMapHref}
             className="lg:hidden flex items-center justify-center gap-2 mb-6 px-4 py-3 rounded-xl bg-contrast hover:bg-contrast-hi text-white text-sm font-semibold transition-colors"
           >
-            <MapIcon className="w-4 h-4" /> View these spots on the interactive map
+            <MapIcon className="w-4 h-4" /> Find ramen near you
           </Link>
         )}
         <div id={adList ? 'page-list-view' : undefined} className="flex flex-col gap-5">
@@ -285,13 +282,8 @@ export default function BlogScrollMap({
               <div className="flex flex-col flex-1 p-5 gap-2.5">
                 <div>
                   <div className="flex flex-wrap items-center gap-2 mb-1">
-                    <h2 className="font-semibold text-lg leading-snug">
-                      <Link
-                        href={`/${card.citySlug}/${card.stateSlug}/${card.slug}`}
-                        className="text-ink hover:text-brand-ink hover:underline transition-colors"
-                      >
-                        {card.name}
-                      </Link>
+                    <h2 className="font-semibold text-lg leading-snug text-ink">
+                      {card.name}
                     </h2>
                     {card.featured && (
                       <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-brand/15 border border-brand/40 text-brand-ink text-xs font-semibold shrink-0">
@@ -301,13 +293,7 @@ export default function BlogScrollMap({
                   </div>
                   <div className="flex flex-wrap items-center gap-2">
                     <StarRating rating={card.rating} />
-                    {card.reviewSlug ? (
-                      <Link href={`/reviews/${card.reviewSlug}`} className="text-ink/70 hover:text-brand-ink hover:underline text-xs">
-                        {card.rating.toFixed(1)} ({card.reviewCount.toLocaleString()}+ reviews)
-                      </Link>
-                    ) : (
-                      <span className="text-ink/70 text-xs">{card.rating.toFixed(1)} ({card.reviewCount.toLocaleString()}+ reviews)</span>
-                    )}
+                    <span className="text-ink/70 text-xs">{card.rating.toFixed(1)} ({card.reviewCount.toLocaleString()}+ reviews)</span>
                     <span className="text-ink/20 text-xs">·</span>
                     {card.tags.map((tag) => (
                       <span key={tag} className="px-2 py-0.5 rounded-full bg-brand/15 text-brand-ink text-xs font-medium">{tag}</span>
@@ -341,23 +327,13 @@ export default function BlogScrollMap({
                   </span>
                 </div>
 
-                {/* Route readers into the pages that already exist for this
-                    restaurant rather than ending the journey at the article. */}
                 <div className="mt-auto pt-1 flex flex-wrap gap-2">
                   <Link
-                    href={`/${card.citySlug}/${card.stateSlug}/${card.slug}`}
+                    href="/"
                     className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-brand/15 hover:bg-brand/25 text-brand-hi text-xs font-semibold transition-colors border border-brand/20"
                   >
-                    View Listing <ChevronRight className="w-3.5 h-3.5" />
+                    Find ramen <ChevronRight className="w-3.5 h-3.5" />
                   </Link>
-                  {card.reviewSlug && (
-                    <Link
-                      href={`/reviews/${card.reviewSlug}`}
-                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border border-line/12 text-ink hover:border-brand hover:text-brand-ink text-xs font-semibold transition-colors"
-                    >
-                      Read Reviews <ChevronRight className="w-3.5 h-3.5" />
-                    </Link>
-                  )}
                 </div>
               </div>
             </article>

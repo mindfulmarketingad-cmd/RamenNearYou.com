@@ -10,6 +10,7 @@ export default function SiteHeader() {
           <span className="font-serif text-[17px] font-bold text-ink tracking-tight truncate">RamenNearYou</span>
         </Link>
         <nav aria-label="Site" className="flex items-center gap-4 text-sm">
+          <Link href="/blog" className="text-ink-soft hover:text-ink">Blog</Link>
           <Link href="/about" className="text-ink-soft hover:text-ink">About</Link>
           <Link href="/contact" className="text-ink-soft hover:text-ink">Contact</Link>
         </nav>
