@@ -17614,7 +17614,7 @@ blogPosts.push({
 <p>Tonkotsu is probably the most famous ramen style in the United States, and for good reason — it's the boldest, most indulgent bowl you can order. When you see a thick, milky white broth with a rich, porky aroma drifting up from the bowl, you're looking at tonkotsu.</p>
 
 <img
-  src="/images/blog/tonkotsu-ramen.jpg"
+  src="/images/blog/houston/tonkotsu-ramen.webp"
   alt="Tonkotsu ramen — opaque, creamy pork-bone broth with sliced chashu, scallions, sesame, and chili oil"
   loading="lazy"
   style="width:100%;border-radius:12px;margin:1.5rem 0;object-fit:cover;"
@@ -17647,7 +17647,7 @@ blogPosts.push({
 <p>Shoyu ramen is the oldest of the four major ramen styles and the one that shaped what most people picture when they think of a classic bowl of ramen: a clear-to-amber broth, wavy noodles, sliced chashu, bamboo shoots, and a soft-boiled egg. It's the baseline. The reference point. If tonkotsu is the showboat, shoyu is the craftsman.</p>
 
 <img
-  src="/images/blog/shoyu-ramen.jpg"
+  src="/images/blog/houston/shoyu-ramen.webp"
   alt="Shoyu ramen — clear amber soy-seasoned broth with chashu pork, nori, menma bamboo shoots, and scallions"
   loading="lazy"
   style="width:100%;border-radius:12px;margin:1.5rem 0;object-fit:cover;"
@@ -17681,7 +17681,7 @@ blogPosts.push({
 <p>Shio is also the oldest ramen style by origin — the very earliest iterations of ramen in Japan were seasoned with salt rather than soy sauce. It fell out of fashion as shoyu became dominant, but has experienced a major revival in modern ramen culture among chefs who appreciate the technical challenge of building deep flavor without the crutch of fermented soy.</p>
 
 <img
-  src="/images/blog/shio-ramen.jpg"
+  src="/images/comparisons/shio-bowl.jpg"
   alt="Shio ramen — pale, near-clear salt-seasoned broth with chashu, a soft-boiled egg, and shredded negi"
   loading="lazy"
   style="width:100%;border-radius:12px;margin:1.5rem 0;object-fit:cover;"
@@ -17714,7 +17714,7 @@ blogPosts.push({
 <p>Miso ramen is the fourth and youngest of the classic ramen styles — and also the one that generates the most creative experimentation. It's hearty, earthy, and warming in a way that makes it feel like the most complete meal of the four. If tonkotsu is bold and shoyu is classic, miso is the one that feels most like comfort food: deeply savory, slightly sweet, with a fermented complexity that rewards every sip.</p>
 
 <img
-  src="/images/blog/miso-ramen.jpg"
+  src="/images/blog/minneapolis/miso-ramen.webp"
   alt="Miso ramen — hearty fermented soybean broth with a miso tare dollop, corn, mushrooms, nori, egg, and chashu"
   loading="lazy"
   style="width:100%;border-radius:12px;margin:1.5rem 0;object-fit:cover;"
@@ -17863,7 +17863,7 @@ blogPosts.push({
   content: `<p><strong>Tonkotsu ramen is a Japanese noodle soup built on a rich, milky-white pork bone broth, made by boiling pork bones at a hard rolling boil for 8 to 20 hours until the collagen, marrow, and fat break down and emulsify into the liquid.</strong> The result is one of Japan's four major ramen styles — thick, creamy, and intensely savory — traditionally served with thin, straight noodles, sliced chashu pork, and a soft-boiled egg. Born in the Kyushu region of southern Japan in the 1930s, tonkotsu has become the most recognized ramen style outside of Japan, prized for its deep umami and velvety, coat-your-spoon texture.</p>
 
 <img
-  src="/images/blog/tonkotsu-ramen.jpg"
+  src="/images/blog/houston/tonkotsu-ramen.webp"
   alt="Tonkotsu ramen — opaque, creamy pork-bone broth with sliced chashu, scallions, sesame, and chili oil"
   loading="lazy"
   style="width:100%;border-radius:12px;margin:1.5rem 0;object-fit:cover;"
@@ -18413,7 +18413,7 @@ blogPosts.push({
   content: `<p><strong>Shoyu ramen is a Japanese noodle soup built on a clear, amber-brown broth seasoned with soy sauce (shoyu) — typically a chicken or chicken-and-pork stock rounded out with kombu and bonito dashi, then finished with a soy-based tare just before serving.</strong> It's the original ramen style, tracing back to Tokyo in the early 1900s, and it's the light-to-medium-bodied, savory-but-balanced bowl most people picture by default when they hear the word "ramen." Where <a href="/blog/what-is-tonkotsu-ramen" style="color:#B57F50;text-decoration:underline;font-weight:600;">tonkotsu ramen</a> is defined by its broth base, shoyu is defined by its seasoning — the same chicken stock can become an entirely different bowl depending on which tare is stirred in.</p>
 
 <img
-  src="/images/blog/shoyu-ramen.jpg"
+  src="/images/blog/houston/shoyu-ramen.webp"
   alt="Shoyu ramen — clear amber soy-seasoned broth with chashu pork, nori, menma bamboo shoots, and scallions"
   loading="lazy"
   style="width:100%;border-radius:12px;margin:1.5rem 0;object-fit:cover;"
@@ -18631,7 +18631,7 @@ blogPosts.push({
   content: `<p><strong>Shio ramen is a Japanese noodle soup seasoned primarily with a salt-based tare rather than soy sauce or miso paste, producing a pale, near-transparent broth that showcases the underlying chicken, seafood, or dashi stock with almost nothing in the way.</strong> "Shio" (塩) simply means "salt" in Japanese. It's the lightest and most delicate of <a href="/blog/tonkotsu-vs-shoyu-vs-shio-vs-miso-4-types-of-ramen" style="color:#B57F50;text-decoration:underline;font-weight:600;">Japan's four main ramen styles</a>, and — despite looking the simplest on paper — it's often considered the hardest style to execute well, since there's no rich fat or fermented paste to hide behind.</p>
 
 <img
-  src="/images/blog/shio-ramen.jpg"
+  src="/images/comparisons/shio-bowl.jpg"
   alt="Shio ramen — pale, near-clear salt-seasoned broth with chashu, a soft-boiled egg, and shredded negi"
   loading="lazy"
   style="width:100%;border-radius:12px;margin:1.5rem 0;object-fit:cover;"
@@ -18849,7 +18849,7 @@ blogPosts.push({
   content: `<p><strong>Miso ramen is a Japanese noodle soup featuring a hearty, opaque broth seasoned with fermented soybean paste (miso) — most often blended into a pork or chicken stock alongside garlic, ginger, and sometimes ground pork.</strong> Invented in Sapporo, Hokkaido, in the 1950s, it's the youngest of <a href="/blog/tonkotsu-vs-shoyu-vs-shio-vs-miso-4-types-of-ramen" style="color:#B57F50;text-decoration:underline;font-weight:600;">Japan's four main ramen styles</a> and also the boldest in terms of pure ingredient experimentation — earthy, savory-sweet, and warming in a way built specifically for cold weather.</p>
 
 <img
-  src="/images/blog/miso-ramen.jpg"
+  src="/images/blog/minneapolis/miso-ramen.webp"
   alt="Miso ramen — hearty fermented soybean broth with a miso tare dollop, corn, mushrooms, nori, egg, and chashu"
   loading="lazy"
   style="width:100%;border-radius:12px;margin:1.5rem 0;object-fit:cover;"

@@ -1,6 +1,8 @@
 // Writes vercel.json for the static export. Old directory, listing, city,
-// state, and blog URLs 301 to /. Legal pages, /api, and extensioned files
+// and state URLs 301 to /. Legal pages, the blog, /api, and extensioned files
 // (ads.txt, robots.txt, sitemap.xml, images, /data/*.json) are not caught.
+// Generated /blog/best-ramen-restaurants-* and /blog/best-pho-restaurants-*
+// listicles were directory pages, so those still 301 to /.
 //
 //   npx tsx --tsconfig tsconfig.json scripts/generate-vercel-json.ts
 import fs from 'fs'
@@ -12,6 +14,14 @@ type Redirect = { source: string; destination: string; statusCode?: number }
 const redirects: Redirect[] = [
   { source: '/sitemap-1.xml', destination: '/sitemap.xml', statusCode: 301 },
   { source: '/sitemap-2.xml', destination: '/sitemap.xml', statusCode: 301 },
+  { source: '/blog/best-low-sodium-ramen', destination: '/blog', statusCode: 301 },
+  { source: '/blog/best-low-sodium-ramen-hourglass', destination: '/blog', statusCode: 301 },
+  { source: '/blog/how-to-cook-ramen-in-beef-broth-for-better-taste', destination: '/blog', statusCode: 301 },
+  { source: '/blog/what-are-ramen-noodles-of-the-complete-guide', destination: '/blog', statusCode: 301 },
+  { source: '/blog/what-are-the-hottest-nodes-in-the-world', destination: '/blog', statusCode: 301 },
+  { source: '/blog/what-is-the-lightest-ramen-style', destination: '/blog', statusCode: 301 },
+  { source: '/blog/what-is-the-scoville-rating-of-fire-bull-ramen-and-why-it-matters', destination: '/blog', statusCode: 301 },
+  { source: '/blog/what-is-the-spiciest-noodles', destination: '/blog', statusCode: 301 },
   { source: legacyRedirectSource(), destination: '/', statusCode: 301 },
 ]
 

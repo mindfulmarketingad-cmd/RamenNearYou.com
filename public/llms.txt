@@ -2,11 +2,12 @@
 
 > Search ramen restaurants in the United States by city, ZIP code, neighborhood, or name.
 
-The homepage is the search start. Nearby results open on /nearme. Older city, state, and listing URLs redirect to the homepage.
+The homepage is the search start. Nearby results open on /nearme. Older city, state, and listing URLs redirect to the homepage. The ramen blog is at /blog.
 
 ## Pages
 
 - [Find ramen](https://www.ramennearyou.com/): Search the scraped ramen listings.
+- [Blog](https://www.ramennearyou.com/blog): Recipes, broth guides, city ramen roundups, and cooking tips.
 - [About](https://www.ramennearyou.com/about)
 - [Contact](https://www.ramennearyou.com/contact)
 - [Privacy Policy](https://www.ramennearyou.com/privacy-policy)
