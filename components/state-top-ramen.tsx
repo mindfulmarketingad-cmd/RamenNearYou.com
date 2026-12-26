@@ -1,9 +1,50 @@
+import { Fragment } from 'react'
+import AdUnit from '@/components/ads/ad-unit'
 import { isTopRatedHighlight } from '@/lib/top-rated'
 import {
   getStateTopRamen,
   stateAnchorId,
   stateTopHeading,
+  type StateTopGroup,
 } from '@/lib/state-top-ramen'
+
+const STATE_AD_EVERY = 12
+const STATE_AD_MAX = 2
+
+function StateCard({ state }: { state: StateTopGroup }) {
+  return (
+    <article
+      id={stateAnchorId(state.slug)}
+      className="scroll-mt-20 rounded-2xl border border-line/10 bg-white p-4 min-w-0"
+    >
+      <h3 className="font-serif text-lg font-bold text-ink leading-snug">
+        {stateTopHeading(state.name, state.shops.length)}
+      </h3>
+      <ol className="mt-3 space-y-2">
+        {state.shops.map((shop, index) => {
+          const topRated = isTopRatedHighlight(shop.rating)
+          return (
+            <li key={`${shop.name}|${shop.city}|${index}`} className="flex gap-2 min-w-0 text-sm leading-snug">
+              <span className="w-4 shrink-0 tabular-nums text-ink-faint">{index + 1}.</span>
+              <span className="min-w-0">
+                <span className="font-semibold text-ink">{shop.name}</span>
+                <span className="block text-ink-soft">
+                  {shop.city}
+                  {' · '}
+                  <span className={topRated ? 'font-semibold text-[#8A6A12]' : 'text-ink'}>
+                    {shop.rating.toFixed(1)}
+                  </span>
+                  {' · '}
+                  {shop.reviewCount.toLocaleString('en-US')} reviews
+                </span>
+              </span>
+            </li>
+          )
+        })}
+      </ol>
+    </article>
+  )
+}
 
 export default function StateTopRamen() {
   const states = getStateTopRamen()
@@ -45,39 +86,20 @@ export default function StateTopRamen() {
         </nav>
 
         <div className="mt-8 grid items-start gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {states.map((state) => (
-            <article
-              key={state.code}
-              id={stateAnchorId(state.slug)}
-              className="scroll-mt-20 rounded-2xl border border-line/10 bg-white p-4 min-w-0"
-            >
-              <h3 className="font-serif text-lg font-bold text-ink leading-snug">
-                {stateTopHeading(state.name, state.shops.length)}
-              </h3>
-              <ol className="mt-3 space-y-2">
-                {state.shops.map((shop, index) => {
-                  const topRated = isTopRatedHighlight(shop.rating)
-                  return (
-                    <li key={`${shop.name}|${shop.city}|${index}`} className="flex gap-2 min-w-0 text-sm leading-snug">
-                      <span className="w-4 shrink-0 tabular-nums text-ink-faint">{index + 1}.</span>
-                      <span className="min-w-0">
-                        <span className="font-semibold text-ink">{shop.name}</span>
-                        <span className="block text-ink-soft">
-                          {shop.city}
-                          {' · '}
-                          <span className={topRated ? 'font-semibold text-[#8A6A12]' : 'text-ink'}>
-                            {shop.rating.toFixed(1)}
-                          </span>
-                          {' · '}
-                          {shop.reviewCount.toLocaleString('en-US')} reviews
-                        </span>
-                      </span>
-                    </li>
-                  )
-                })}
-              </ol>
-            </article>
-          ))}
+          {states.map((state, index) => {
+            const n = index + 1
+            const showAd = n % STATE_AD_EVERY === 0 && n / STATE_AD_EVERY <= STATE_AD_MAX && n < states.length
+            return (
+              <Fragment key={state.code}>
+                <StateCard state={state} />
+                {showAd && (
+                  <div className="col-span-full">
+                    <AdUnit placement="feed" slotKey={`home-state-${n}`} />
+                  </div>
+                )}
+              </Fragment>
+            )
+          })}
         </div>
       </div>
     </section>

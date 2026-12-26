@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import SiteHeader from '@/components/site-header'
 import Footer from '@/components/footer'
 import AdLayout from '@/components/ads/ad-layout'
+import AdUnit from '@/components/ads/ad-unit'
 import RestaurantImage from '@/components/restaurant-image'
 import { pickStockPhoto } from '@/lib/stock-photos'
 import BlogSearch from './blog-search'
@@ -70,6 +71,7 @@ export default function BlogPage() {
         <p className="text-ink-soft text-sm mb-8">
           Recipes, city guides, cooking tips, health guides and everything else about ramen culture.
         </p>
+        <AdUnit placement="content" slotKey="blog-index" />
         <BlogSearch groups={groups} />
       </AdLayout>
       <Footer />

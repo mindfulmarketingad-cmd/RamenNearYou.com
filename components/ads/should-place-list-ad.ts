@@ -20,28 +20,22 @@ export function shouldPlaceListAd(
   return n % every === 0 && n / every <= maxAds
 }
 
-/** Closest-first finder grid: first unit after the first 3-column row
- *  (3 cards), then every 6, capped at 3. Never after the last visible
- *  card so the unit does not sit on Show more, and never mid-row on desktop. */
-export const FINDER_LIST_AD_FIRST = 3
+/** Closest-first finder grid: in-feed units every 6 cards, capped at 3.
+ *  Never after the last visible card so the unit does not sit on Show more.
+ *  Six cards is two full 3-column desktop rows and about one mobile screen. */
+export const FINDER_LIST_AD_FIRST = 6
 export const FINDER_LIST_AD_EVERY = 6
 export const FINDER_LIST_AD_MAX = 3
-export const FINDER_LIST_AD_SHORT = 3
+export const FINDER_LIST_AD_SHORT = 6
 
 export function finderListAdSlot(
   indexZero: number,
   total: number,
-  first = FINDER_LIST_AD_FIRST,
   every = FINDER_LIST_AD_EVERY,
   maxAds = FINDER_LIST_AD_MAX,
 ): number | null {
   const n = indexZero + 1
   if (total <= FINDER_LIST_AD_SHORT || n >= total) return null
-  if (total <= first) return n === FINDER_LIST_AD_SHORT ? 0 : null
-  if (n === first) return 0
-  if (n > first && (n - first) % every === 0) {
-    const slot = (n - first) / every
-    if (slot > 0 && slot < maxAds) return slot
-  }
+  if (n % every === 0 && n / every <= maxAds) return n / every - 1
   return null
 }
