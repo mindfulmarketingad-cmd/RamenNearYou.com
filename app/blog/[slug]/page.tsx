@@ -1,4 +1,3 @@
-import { Fragment } from 'react'
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
@@ -14,7 +13,7 @@ import { extractToc } from '@/lib/blog-toc'
 import type { MapCard } from '@/components/blog-scroll-map'
 import { getPerfectFor } from '@/lib/perfect-for'
 import { pickStockPhoto } from '@/lib/stock-photos'
-import { splitLongParagraphs, splitEveryParagraphs } from '@/lib/split-paragraphs'
+import { splitLongParagraphs, splitAfterParagraphs } from '@/lib/split-paragraphs'
 import SupportTip from '@/components/support-tip'
 import { getPublishedBlogPost, publishedBlogPosts, rewriteBlogHtml, rewriteBlogSchema } from '@/lib/blog'
 
@@ -115,7 +114,7 @@ export default async function BlogPostPage({ params }: Props) {
   }
 
   const bodyHtml = splitLongParagraphs(tocHtml)
-  const articleChunks = hasCards ? [bodyHtml] : splitEveryParagraphs(bodyHtml, 4, 3)
+  const [articleLead, articleRest] = splitAfterParagraphs(bodyHtml, 3)
   const outroHtml = post.outroContent ? splitLongParagraphs(rewriteBlogHtml(post.outroContent)) : null
 
   return (
@@ -218,20 +217,18 @@ export default async function BlogPostPage({ params }: Props) {
                 </nav>
               )}
 
-              {hasCards ? (
-                <div className="prose-ramen" dangerouslySetInnerHTML={{ __html: articleChunks[0] }} />
-              ) : (
-                articleChunks.map((chunk, i) => (
-                  <Fragment key={i}>
-                    {i > 0 ? <AdUnit placement="content" /> : null}
-                    <div
-                      id={i === 0 ? 'page-list-view' : undefined}
-                      className="prose-ramen"
-                      dangerouslySetInnerHTML={{ __html: chunk }}
-                    />
-                  </Fragment>
-                ))
-              )}
+              <div
+                id="page-list-view"
+                className="prose-ramen"
+                dangerouslySetInnerHTML={{ __html: articleLead }}
+              />
+              <AdUnit placement="content" slotKey="blog-after-intro" />
+              {articleRest ? (
+                <div className="prose-ramen" dangerouslySetInnerHTML={{ __html: articleRest }} />
+              ) : null}
+              {(articleRest || hasCards || outroHtml) ? (
+                <AdUnit placement="content" slotKey="blog-mid-article" />
+              ) : null}
 
               {hasCards && (
                 <section className="mt-10 mb-6 bg-sunken border border-line/5 rounded-2xl p-6 sm:p-8">

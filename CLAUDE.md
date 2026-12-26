@@ -26,17 +26,17 @@ live in the footer bottom bar).
   Vertical (`4836005533`) in the desktop sidebar (sticky within the column,
   ~600px reserved height at ≥1024px only, including wide blog/article
   layouts). Both use `data-ad-format="auto"` and `data-full-width-responsive`.
-  Units sit in policy-safe spots: the first unit is just below the fold
-  (never above the H1), under listing filter bars (20px from the controls),
-  between directory listings (every ~5, cap 2), in-article every 4
-  paragraphs on long posts (cap 2), in the desktop sidebar, and just above
-  the footer. On the homepage finder the hero stays clear of ads; a
-  below-the-fold unit sits above the FAQ. After Find Ramen, `/nearme`
-  gets a filter-bar unit under the sticky search, an in-feed unit after
-  the first 3 cards and then every 6 (cap 3), plus one unit at the
-  bottom of the results. Those in-feed slots keep stable keys so filter
-  typing does not refresh ads. `/nearme` is noindex,follow and stays
-  out of the sitemap so homepage SEO stays on `/`.
+  Units sit in policy-safe spots: the homepage hero stays clear of ads;
+  homepage units sit below the photo gallery, mid-grid in Top 10 by State
+  (after 12 and 24 cards), and above the FAQ. `/nearme` gets a filter-bar
+  unit under the sticky search, in-feed units every 6 cards (cap 3), plus
+  one unit at the bottom of the results. `/blog` has one unit between the
+  intro and the post list. Blog posts get one unit after the first
+  section and one mid-article. Desktop sidebar and footer units stay.
+  Those in-feed slots keep stable keys so filter typing does not refresh
+  ads. `/nearme` is noindex,follow and stays out of the sitemap so
+  homepage SEO stays on `/`. Manual `<ins class="adsbygoogle">` tags are
+  in the static HTML.
   Units lazy-load via IntersectionObserver as they near the viewport, and
   `adsbygoogle.push({})` waits until the `<ins>` has a non-zero width.
   On small screens (<768px) the sidebar is hidden, back-to-back
