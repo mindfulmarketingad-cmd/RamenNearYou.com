@@ -1,33 +1,42 @@
+import { Fragment } from 'react'
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import Image from 'next/image'
-import { Star, MapPin, Phone, ChevronRight } from 'lucide-react'
-import Navbar from '@/components/navbar'
+import { ChevronRight } from 'lucide-react'
+import SiteHeader from '@/components/site-header'
 import Footer from '@/components/footer'
-import { getBlogPost, blogPosts } from '@/lib/blog-posts'
-import type { RestaurantCard } from '@/lib/blog-posts'
+import AdLayout from '@/components/ads/ad-layout'
+import AdUnit from '@/components/ads/ad-unit'
 import { getRestaurantBySlug } from '@/lib/restaurants'
 import BlogScrollMapWrapper from '@/components/blog-scroll-map-wrapper'
+import { extractToc } from '@/lib/blog-toc'
 import type { MapCard } from '@/components/blog-scroll-map'
-import { getPerfectFor, slugifyAuthor } from '@/lib/perfect-for'
+import { getPerfectFor } from '@/lib/perfect-for'
+import { pickStockPhoto } from '@/lib/stock-photos'
+import { splitLongParagraphs, splitEveryParagraphs } from '@/lib/split-paragraphs'
+import SupportTip from '@/components/support-tip'
+import { getPublishedBlogPost, publishedBlogPosts, rewriteBlogHtml, rewriteBlogSchema } from '@/lib/blog'
 
 interface Props {
   params: Promise<{ slug: string }>
 }
 
+export const dynamicParams = false
+
 export async function generateStaticParams() {
-  return blogPosts.map((post) => ({ slug: post.slug }))
+  return publishedBlogPosts.map((post) => ({ slug: post.slug }))
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params
-  const post = getBlogPost(slug)
+  const post = getPublishedBlogPost(slug)
   if (!post) return {}
   const url = `https://www.ramennearyou.com/blog/${post.slug}`
   return {
     title: post.title,
     description: post.description,
+    robots: { index: true, follow: true },
     alternates: { canonical: url },
     openGraph: {
       title: post.title,
@@ -39,89 +48,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   }
 }
 
-function StarRating({ rating }: { rating: number }) {
-  const full = Math.floor(rating)
-  const half = rating - full >= 0.5
-  return (
-    <span className="flex items-center gap-0.5">
-      {[1, 2, 3, 4, 5].map((i) => (
-        <Star
-          key={i}
-          className={`w-3.5 h-3.5 ${i <= full ? 'text-amber-400 fill-amber-400' : i === full + 1 && half ? 'text-amber-400 fill-amber-400/50' : 'text-[#1E2026]/20'}`}
-        />
-      ))}
-    </span>
-  )
-}
-
-function RestaurantCardItem({ card }: { card: RestaurantCard }) {
-  return (
-    <article className="flex flex-col sm:flex-row bg-[#ffffff] rounded-xl border border-black/5 overflow-hidden hover:border-[#B57F50]/40 transition-colors">
-      {/* Photo */}
-      <div className="relative w-full sm:w-52 shrink-0 h-48 sm:h-auto bg-[#F5F4F0]">
-        {card.photo ? (
-          <Image
-            src={card.photo}
-            alt={card.name}
-            fill
-            className="object-cover"
-            unoptimized
-          />
-        ) : (
-          <div className="w-full h-full flex items-center justify-center bg-[#ffffff]" />
-        )}
-        <div className="absolute top-2 left-2 w-7 h-7 rounded-full bg-[#B57F50] flex items-center justify-center text-[#1E2026] text-xs font-bold">
-          {card.rank}
-        </div>
-      </div>
-
-      {/* Info */}
-      <div className="flex flex-col flex-1 p-5 gap-2.5">
-        <div>
-          <h2 className="font-semibold text-[#1E2026] text-lg leading-snug mb-1">{card.name}</h2>
-          <div className="flex flex-wrap items-center gap-2">
-            <StarRating rating={card.rating} />
-            <span className="text-[#1E2026]/70 text-xs">{card.rating.toFixed(1)} ({card.reviewCount.toLocaleString()}+ reviews)</span>
-            <span className="text-[#1E2026]/20 text-xs">·</span>
-            {card.tags.map((tag) => (
-              <span key={tag} className="px-2 py-0.5 rounded-full bg-[#B57F50]/15 text-[#B57F50] text-xs font-medium">{tag}</span>
-            ))}
-          </div>
-        </div>
-
-        <p className="text-[#6B6862] text-sm leading-relaxed">{card.description}</p>
-
-        <div className="flex flex-col gap-1 text-xs text-[#6B6862]/70">
-          <span className="flex items-center gap-1.5">
-            <Phone className="w-3.5 h-3.5 text-[#B57F50] shrink-0" />
-            {card.phone}
-          </span>
-          <span className="flex items-center gap-1.5">
-            <MapPin className="w-3.5 h-3.5 text-[#B57F50] shrink-0" />
-            {card.address}
-          </span>
-        </div>
-
-        <div className="mt-auto pt-1">
-          <Link
-            href={`/${card.citySlug}/${card.stateSlug}/${card.slug}`}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#B57F50]/15 hover:bg-[#B57F50]/25 text-[#c8934f] text-xs font-semibold transition-colors border border-[#B57F50]/20"
-          >
-            View Listing <ChevronRight className="w-3.5 h-3.5" />
-          </Link>
-        </div>
-      </div>
-    </article>
-  )
-}
-
 export default async function BlogPostPage({ params }: Props) {
   const { slug } = await params
-  const post = getBlogPost(slug)
+  const post = getPublishedBlogPost(slug)
   if (!post) notFound()
 
-  // Enrich restaurant cards with lat/lng for map layout
-  const hasCards = post.restaurantCards && post.restaurantCards.length > 0
+  const headerImage = post.headerImage ?? pickStockPhoto(post.slug)
+  const { headings, html: tocHtml } = extractToc(rewriteBlogHtml(post.content))
+  const showToc = headings.length >= 3
+  const hasCards = Boolean(post.restaurantCards && post.restaurantCards.length > 0)
   const enrichedCards: MapCard[] = hasCards
     ? post.restaurantCards!.map((card) => {
         const r = getRestaurantBySlug(card.slug)
@@ -138,8 +73,8 @@ export default async function BlogPostPage({ params }: Props) {
           description: card.description,
           photo: card.photo,
           tags: card.tags,
-          lat: r?.latitude ?? null,
-          lng: r?.longitude ?? null,
+          lat: r?.latitude ?? card.lat ?? null,
+          lng: r?.longitude ?? card.lng ?? null,
           perfectFor: r ? getPerfectFor(r) : undefined,
         }
       })
@@ -151,6 +86,7 @@ export default async function BlogPostPage({ params }: Props) {
     headline: post.title,
     description: post.description,
     datePublished: post.date,
+    ...(post.lastModified ? { dateModified: post.lastModified } : {}),
     author: {
       '@type': 'Organization',
       name: 'RamenNearYou',
@@ -165,7 +101,7 @@ export default async function BlogPostPage({ params }: Props) {
       '@type': 'WebPage',
       '@id': `https://www.ramennearyou.com/blog/${post.slug}`,
     },
-    ...(post.headerImage ? { image: post.headerImage.startsWith('http') ? post.headerImage : `https://www.ramennearyou.com${post.headerImage}` } : {}),
+    image: headerImage.startsWith('http') ? headerImage : `https://www.ramennearyou.com${headerImage}`,
   }
 
   const breadcrumbSchema = {
@@ -178,121 +114,166 @@ export default async function BlogPostPage({ params }: Props) {
     ],
   }
 
+  const bodyHtml = splitLongParagraphs(tocHtml)
+  const articleChunks = hasCards ? [bodyHtml] : splitEveryParagraphs(bodyHtml, 4, 3)
+  const outroHtml = post.outroContent ? splitLongParagraphs(rewriteBlogHtml(post.outroContent)) : null
+
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(articleSchema) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }} />
       {post.additionalSchema && (
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(post.additionalSchema) }} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(rewriteBlogSchema(post.additionalSchema)) }} />
       )}
-      <Navbar />
-      <main className="min-h-screen bg-[#ECEAE4] pt-24 pb-20 px-4 sm:px-6 lg:px-8">
-        <div className={hasCards ? 'max-w-7xl mx-auto' : 'max-w-2xl mx-auto'}>
-          {/* Breadcrumb */}
-          <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-xs text-[#6B6862] mb-6 flex-wrap pt-2">
-            <Link href="/" className="hover:text-[#1E2026] transition-colors">Home</Link>
-            <ChevronRight className="w-3 h-3" />
-            <Link href="/blog" className="hover:text-[#1E2026] transition-colors">Blog</Link>
-            <ChevronRight className="w-3 h-3" />
-            <span className="text-[#1E2026]">{post.h1 ?? post.title}</span>
-          </nav>
+      <SiteHeader />
+      <main className="min-h-screen bg-page pt-10 pb-20 px-4 sm:px-6 lg:px-8">
+        <AdLayout className={hasCards ? 'max-w-7xl lg:max-w-ad-page-6xl mx-auto' : 'max-w-7xl mx-auto'} wide={hasCards}>
+          <div className={hasCards ? '' : 'max-w-2xl'}>
+            <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-xs text-ink-soft mb-6 flex-wrap pt-2">
+              <Link href="/" className="hover:text-ink transition-colors">Home</Link>
+              <ChevronRight className="w-3 h-3" />
+              <Link href="/blog" className="hover:text-ink transition-colors">Blog</Link>
+              <ChevronRight className="w-3 h-3" />
+              <span className="text-ink">{post.h1 ?? post.title}</span>
+            </nav>
 
-          <article className="mt-4">
-            <header className="mb-8">
-              <div className="flex items-center gap-3 mb-4">
-                <span className="text-xs font-medium px-2.5 py-1 rounded-full bg-[#B57F50]/20 text-[#B57F50]">
-                  {post.category}
-                </span>
-                <span className="text-xs text-[#6B6862]/60">{post.date}</span>
-                <span className="text-xs text-[#6B6862]/60">·</span>
-                <span className="text-xs text-[#6B6862]/60">{post.readTime}</span>
-              </div>
-              <h1 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-bold text-[#1E2026] leading-tight mb-4">
-                {post.h1 ?? post.title}
-              </h1>
-              <p className="text-[#6B6862] text-lg leading-relaxed mb-5">{post.description}</p>
-              {post.author && (
-                <Link
-                  href={`/authors/${slugifyAuthor(post.author.name)}`}
-                  className="inline-flex items-center gap-2.5 group"
-                >
-                  <Image
-                    src={post.author.avatar}
-                    alt={post.author.name}
-                    width={36}
-                    height={36}
-                    className="rounded-full border border-black/8"
-                    unoptimized
-                  />
-                  <div>
-                    <p className="text-sm font-medium text-[#1E2026] group-hover:text-[#B57F50] transition-colors">{post.author.name}</p>
-                    <p className="text-xs text-[#6B6862]/60">Contributor profile →</p>
+            <article className="mt-4">
+              <header className="mb-8">
+                <div className="flex items-center gap-3 mb-4">
+                  <span className="text-xs font-medium px-2.5 py-1 rounded-full bg-brand/20 text-brand-ink">
+                    {post.category}
+                  </span>
+                  <span className="text-xs text-ink-soft/60">{post.lastModified ? `Updated ${post.lastModified}` : post.date}</span>
+                  <span className="text-xs text-ink-soft/60">·</span>
+                  <span className="text-xs text-ink-soft/60">{post.readTime}</span>
+                </div>
+
+                {post.imageFirst && (
+                  <div className="relative w-full h-56 sm:h-72 rounded-xl overflow-hidden mb-6">
+                    <Image
+                      src={headerImage}
+                      alt={post.headerImageAlt ?? post.title}
+                      fill
+                      className="object-cover"
+                      priority
+                      unoptimized={!post.headerImage}
+                    />
                   </div>
-                </Link>
+                )}
+
+                <h1 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-bold text-ink leading-tight mb-4">
+                  {post.h1 ?? post.title}
+                </h1>
+
+                <p className="text-ink-soft text-lg leading-relaxed mb-5">{post.description}</p>
+                {post.author && (
+                  <Link href="/about" className="inline-flex items-center gap-2.5 group">
+                    <Image
+                      src={post.author.avatar}
+                      alt={post.author.name}
+                      width={36}
+                      height={36}
+                      className="rounded-full border border-line/8"
+                      unoptimized
+                    />
+                    <div>
+                      <p className="text-sm font-medium text-ink group-hover:text-brand-ink transition-colors">{post.author.name}</p>
+                      <p className="text-xs text-ink-soft/60">About RamenNearYou →</p>
+                    </div>
+                  </Link>
+                )}
+              </header>
+
+              {!post.imageFirst && (
+                <div className="relative w-full h-56 sm:h-72 rounded-xl overflow-hidden mb-8">
+                  <Image
+                    src={headerImage}
+                    alt={post.headerImageAlt ?? post.title}
+                    fill
+                    className="object-cover"
+                    priority
+                    unoptimized={!post.headerImage}
+                  />
+                </div>
               )}
-            </header>
 
-            {post.headerImage && (
-              <div className="relative w-full h-56 sm:h-72 rounded-xl overflow-hidden mb-8">
-                <Image
-                  src={post.headerImage}
-                  alt={post.headerImageAlt ?? post.title}
-                  fill
-                  className="object-cover"
-                  priority
-                />
-              </div>
-            )}
+              {showToc && (
+                <nav
+                  aria-label="Table of contents"
+                  className="mb-8 rounded-xl border border-brand/25 bg-sunken p-5"
+                >
+                  <p className="text-[10px] font-bold uppercase tracking-widest text-brand-ink mb-3">
+                    Table of Contents
+                  </p>
+                  <ol className="space-y-1.5">
+                    {headings.map((h, i) => (
+                      <li key={h.id} className="flex gap-2.5 text-[15px] leading-snug">
+                        <span className="text-brand-ink font-semibold tabular-nums shrink-0">{i + 1}.</span>
+                        <a href={`#${h.id}`} className="text-ink hover:text-brand-ink hover:underline">
+                          {h.text}
+                        </a>
+                      </li>
+                    ))}
+                  </ol>
+                </nav>
+              )}
 
-            <div
-              className="prose-ramen"
-              dangerouslySetInnerHTML={{ __html: post.content }}
-            />
+              {hasCards ? (
+                <div className="prose-ramen" dangerouslySetInnerHTML={{ __html: articleChunks[0] }} />
+              ) : (
+                articleChunks.map((chunk, i) => (
+                  <Fragment key={i}>
+                    {i > 0 ? <AdUnit placement="content" /> : null}
+                    <div
+                      id={i === 0 ? 'page-list-view' : undefined}
+                      className="prose-ramen"
+                      dangerouslySetInnerHTML={{ __html: chunk }}
+                    />
+                  </Fragment>
+                ))
+              )}
 
-            {hasCards && (
-              <section className="mt-10 mb-6 bg-[#F5F4F0] border border-black/5 rounded-2xl p-6 sm:p-8">
-                <h2 className="font-serif text-2xl font-bold text-[#1E2026] mb-3">
-                  How we ranked these restaurants
+              {hasCards && (
+                <section className="mt-10 mb-6 bg-sunken border border-line/5 rounded-2xl p-6 sm:p-8">
+                  <h2 className="font-serif text-2xl font-bold text-ink mb-3">
+                    How we ranked these restaurants
+                  </h2>
+                  <p className="text-ink-soft text-sm leading-relaxed">
+                    {post.rankingNote ?? `These ${enrichedCards.length} listings are ordered using the public Google rating and review count stored in the directory. RamenNearYou does not read or rewrite the review text behind that score.`}
+                  </p>
+                </section>
+              )}
+
+              {hasCards && (
+                <BlogScrollMapWrapper adList cards={enrichedCards} listHeading={post.listHeading} />
+              )}
+
+              {!hasCards && post.listHeading && (
+                <h2 className="font-serif text-2xl sm:text-3xl font-bold text-ink mt-10 mb-6">
+                  {post.listHeading}
                 </h2>
-                <p className="text-[#6B6862] text-sm leading-relaxed">
-                  We ranked these {enrichedCards.length} spots by analyzing the sentiment of their
-                  Google reviews — reading what real diners said about the broth, noodles, service,
-                  and overall experience, not just star averages. Restaurants that consistently drew
-                  praise for ramen quality across hundreds of reviews ranked highest. Review count,
-                  recency, and recurring criticism (long waits, watery broth, inconsistent service)
-                  were all factored in to surface the spots locals actually keep coming back to.
-                </p>
-              </section>
-            )}
+              )}
 
-            {hasCards && (
-              <BlogScrollMapWrapper cards={enrichedCards} listHeading={post.listHeading} />
-            )}
+              {outroHtml && (
+                <div
+                  className="prose-ramen mt-10"
+                  dangerouslySetInnerHTML={{ __html: outroHtml }}
+                />
+              )}
+            </article>
 
-            {!hasCards && post.listHeading && (
-              <h2 className="font-serif text-2xl sm:text-3xl font-bold text-[#1E2026] mt-10 mb-6">
-                {post.listHeading}
-              </h2>
-            )}
-
-            {post.outroContent && (
-              <div
-                className="prose-ramen mt-10"
-                dangerouslySetInnerHTML={{ __html: post.outroContent }}
-              />
-            )}
-          </article>
-
-          <div className="mt-16 pt-8 border-t border-black/8">
-            <p className="text-[#6B6862] text-sm mb-4">Looking for great ramen near you?</p>
-            <Link
-              href="/cities"
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-[#B57F50] text-white font-medium text-sm hover:bg-[#c8934f] transition-colors"
-            >
-              Browse Ramen Restaurants →
-            </Link>
+            <div className="mt-16 pt-8 border-t border-line/8">
+              <p className="text-ink-soft text-sm mb-4">Looking for great ramen near you?</p>
+              <Link
+                href="/"
+                className="inline-flex items-center gap-2 px-6 py-3 rounded-none bg-brand text-white font-medium text-sm hover:bg-brand-hi transition-colors"
+              >
+                Find ramen →
+              </Link>
+            </div>
+            <SupportTip className="mt-8" />
           </div>
-        </div>
+        </AdLayout>
       </main>
       <Footer />
     </>
