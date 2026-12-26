@@ -70,6 +70,9 @@ export default function HomePage() {
       <main className="bg-surface min-h-screen overflow-x-clip">
         <Finder total={spots.length} />
         <HomeRamenGallery />
+        <div className="max-w-6xl mx-auto px-4">
+          <AdUnit placement="content" slotKey="home-after-gallery" />
+        </div>
         <StateTopRamen />
         <section className="max-w-3xl mx-auto px-4 pt-4 pb-8" aria-label="Popular ramen">
           <h2 className="font-serif text-2xl font-bold text-ink">Popular bowls</h2>
@@ -91,9 +94,6 @@ export default function HomePage() {
             ))}
           </ul>
         </section>
-        <div className="max-w-3xl mx-auto px-4">
-          <AdUnit placement="content" />
-        </div>
         <section className="max-w-3xl mx-auto px-4 py-12 border-t border-line/10">
           <h2 className="font-serif text-2xl font-bold text-ink">How the finder works</h2>
           <p className="mt-3 text-ink-soft leading-relaxed">
@@ -115,6 +115,9 @@ export default function HomePage() {
             ))}
           </ol>
         </section>
+        <div className="max-w-3xl mx-auto px-4">
+          <AdUnit placement="content" slotKey="home-before-faq" />
+        </div>
         <section id="faq" className="max-w-3xl mx-auto px-4 py-12 sm:py-16 border-t border-line/10" aria-labelledby="homepage-faq-heading">
           <h2 id="homepage-faq-heading" className="font-serif text-2xl sm:text-3xl font-bold text-ink">
             Ramen near me FAQ

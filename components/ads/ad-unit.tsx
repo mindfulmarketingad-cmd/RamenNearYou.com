@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { usePathname } from 'next/navigation'
 
 declare global {
@@ -65,18 +65,19 @@ function slotHasWidth(ins: HTMLElement, box: HTMLElement): boolean {
  * - sidebar — desktop column only (Vertical unit)
  * - banner — short horizontal unit just above or below a search bar
  *
+ * The <ins> is rendered in the static HTML so crawlers and first paint
+ * already contain data-ad-slot. After mount, hidden units unmount their
+ * <ins> so they cannot intercept a later push() meant for a visible slot.
+ *
  * App Router client navigations reuse this component when the next
  * page renders <AdUnit> in the same tree position (for example
- * /find/dallas-tx → /find/houston-tx). Keying the <ins> by pathname
- * remounts a fresh slot so adsbygoogle.push() runs once per page view
- * without pushing an already-filled unit.
+ * /blog → /blog/[slug]). Keying the <ins> by pathname remounts a fresh
+ * slot so adsbygoogle.push() runs once per page view without pushing an
+ * already-filled unit.
  *
  * The finder results page is `/nearme`. Pass `slotKey` so a results-view
  * mount gets a fresh <ins>, while filter keystrokes keep the same key
  * and do not refresh the ad.
- *
- * Hidden units unmount their <ins> so they cannot intercept a later
- * push() meant for a visible slot.
  *
  * adsbygoogle.push({}) runs only once per mounted <ins>, and only after
  * the container is near the viewport with a non-zero width. That avoids
@@ -97,14 +98,15 @@ export default function AdUnit({
 }) {
   const wrapRef = useRef<HTMLDivElement>(null)
   const insRef = useRef<HTMLModElement>(null)
+  const pushedIns = useRef<HTMLModElement | null>(null)
   const pathname = usePathname() ?? ''
   const resolvedSlot = slot ?? slotForPlacement(placement)
   const insKey = `${pathname}:${slotKey ?? placement}:${resolvedSlot}`
-  // Start inactive so the first client paint does not leave hidden <ins>
-  // nodes in the document for adsbygoogle.push() to consume.
-  const [slotActive, setSlotActive] = useState(false)
+  // Start active so the static HTML includes <ins class="adsbygoogle">.
+  // Hidden units drop the <ins> in useLayoutEffect before any push().
+  const [slotActive, setSlotActive] = useState(true)
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const box = wrapRef.current
     if (!box) return
     const update = () => setSlotActive(!unitIsHidden(box))
@@ -114,13 +116,16 @@ export default function AdUnit({
   }, [pathname, placement, slotKey])
 
   useEffect(() => {
+    pushedIns.current = null
+  }, [insKey])
+
+  useEffect(() => {
     if (!slotActive) return
     const ins = insRef.current
     const box = wrapRef.current
     if (!ins || !box) return
 
     let cancelled = false
-    let pushed = false
     let raf = 0
     let tries = 0
 
@@ -131,25 +136,32 @@ export default function AdUnit({
       if (unitIsHidden(wrap)) return false
       if (!slotHasWidth(el, wrap)) return false
       if (slotAlreadyFilled(el)) return false
+      if (pushedIns.current === el) return false
       return true
     }
 
     const push = () => {
-      if (cancelled || pushed) return
-      if (!canPush()) return
-      pushed = true
+      if (cancelled) return
+      const el = insRef.current
+      if (!el || !canPush()) return
+      pushedIns.current = el
       try {
         ;(window.adsbygoogle = window.adsbygoogle || []).push({})
       } catch {
         // Script not ready, or this <ins> was already filled.
-        pushed = false
+        if (pushedIns.current === el) pushedIns.current = null
       }
     }
 
     const attempt = () => {
-      if (cancelled || pushed) return
+      if (cancelled) return
       if (canPush()) {
         push()
+        io.disconnect()
+        ro.disconnect()
+        return
+      }
+      if (insRef.current && (slotAlreadyFilled(insRef.current) || pushedIns.current === insRef.current)) {
         io.disconnect()
         ro.disconnect()
         return
@@ -161,7 +173,7 @@ export default function AdUnit({
     }
 
     const schedule = () => {
-      if (cancelled || pushed) return
+      if (cancelled) return
       tries = 0
       cancelAnimationFrame(raf)
       raf = requestAnimationFrame(attempt)
@@ -180,7 +192,7 @@ export default function AdUnit({
     io.observe(box)
 
     const ro = new ResizeObserver(() => {
-      if (!pushed) schedule()
+      if (pushedIns.current !== insRef.current) schedule()
     })
     ro.observe(box)
 
@@ -207,8 +219,8 @@ export default function AdUnit({
           style={{ display: 'block' }}
           data-ad-client={AD_CLIENT}
           data-ad-slot={resolvedSlot}
-          data-ad-format={placement === 'banner' ? 'horizontal' : 'auto'}
-          data-full-width-responsive={placement === 'banner' ? 'false' : 'true'}
+          data-ad-format="auto"
+          data-full-width-responsive="true"
         />
       )}
     </div>

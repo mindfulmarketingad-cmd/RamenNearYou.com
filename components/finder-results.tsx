@@ -266,6 +266,9 @@ export default function FinderResults() {
           <h1 className="font-serif font-bold text-ink text-3xl sm:text-4xl">Nearby ramen</h1>
           <FinderSlurpLoader locating={locating || !hydrated} />
         </div>
+        <div className="max-w-3xl mx-auto mt-10">
+          <AdUnit placement="content" slotKey="nearme-loading" />
+        </div>
       </section>
     )
   }
@@ -322,6 +325,9 @@ export default function FinderResults() {
           <p className="mt-6">
             <Link href="/" className="text-sm text-ink-soft hover:text-ink">Back to Find Ramen Near Me</Link>
           </p>
+          <div className="mt-10 text-left">
+            <AdUnit placement="content" slotKey="nearme-empty" />
+          </div>
         </div>
       </section>
     )
