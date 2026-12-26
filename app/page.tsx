@@ -2,7 +2,10 @@ import type { Metadata } from 'next'
 import AdUnit from '@/components/ads/ad-unit'
 import Finder from '@/components/finder'
 import Footer from '@/components/footer'
+import HomeRamenGallery from '@/components/home-ramen-gallery'
 import SiteHeader from '@/components/site-header'
+import StateTopRamen from '@/components/state-top-ramen'
+import { HOME_FAQS } from '@/lib/home-faq'
 import { buildFinderIndex, curateHome } from '@/lib/finder-index'
 import { getSiteStats } from '@/lib/restaurants'
 
@@ -21,29 +24,6 @@ export const metadata: Metadata = {
     type: 'website',
   },
 }
-
-const faqs = [
-  {
-    q: 'How do I find ramen near me?',
-    a: 'Tap Find Ramen and the closest ramen shops appear first, with the distance in miles on every card. I’m Feeling Lucky picks one nearby shop at random. If location is blocked or unavailable, a ZIP code or city box appears so you can still search.',
-  },
-  {
-    q: 'Does Find Ramen store where I am?',
-    a: 'No. The browser calculates distance on your device. Coordinates are not sent to RamenNearYou and are not saved on our servers.',
-  },
-  {
-    q: 'Where do ratings, photos, and hours come from?',
-    a: 'Listings are scraped public business information, including Google ratings, review counts, photos, and posted hours. Hours change, so confirm with the restaurant before you go.',
-  },
-  {
-    q: 'Why is there only one search page?',
-    a: 'City, state, and individual restaurant URLs now redirect to this homepage. Nearby results open on a separate results page. The details you need — rating, address, hours, directions, website, and phone — are on the result itself.',
-  },
-  {
-    q: 'How do I fix a wrong listing?',
-    a: 'Email hello@ramennearyououtreach.com or use the contact page. Include the restaurant name, city, and what should change.',
-  },
-]
 
 export default function HomePage() {
   const spots = buildFinderIndex()
@@ -74,7 +54,7 @@ export default function HomePage() {
   const faq = {
     '@context': 'https://schema.org',
     '@type': 'FAQPage',
-    mainEntity: faqs.map((item) => ({
+    mainEntity: HOME_FAQS.map((item) => ({
       '@type': 'Question',
       name: item.q,
       acceptedAnswer: { '@type': 'Answer', text: item.a },
@@ -89,6 +69,8 @@ export default function HomePage() {
       <SiteHeader />
       <main className="bg-surface min-h-screen overflow-x-clip">
         <Finder total={spots.length} />
+        <HomeRamenGallery />
+        <StateTopRamen />
         <section className="max-w-3xl mx-auto px-4 pt-4 pb-8" aria-label="Popular ramen">
           <h2 className="font-serif text-2xl font-bold text-ink">Popular bowls</h2>
           <p className="mt-2 text-sm text-ink-soft">A few highly rated shops from the directory. Use your location above to sort the full list by distance.</p>
@@ -133,13 +115,18 @@ export default function HomePage() {
             ))}
           </ol>
         </section>
-        <section id="faq" className="max-w-3xl mx-auto px-4 pb-16">
-          <h2 className="font-serif text-2xl font-bold text-ink">Questions</h2>
-          <div className="mt-4 divide-y divide-line/10 border-y border-line/10">
-            {faqs.map((item) => (
-              <details key={item.q} className="group py-4">
+        <section id="faq" className="max-w-3xl mx-auto px-4 py-12 sm:py-16 border-t border-line/10" aria-labelledby="homepage-faq-heading">
+          <h2 id="homepage-faq-heading" className="font-serif text-2xl sm:text-3xl font-bold text-ink">
+            Ramen near me FAQ
+          </h2>
+          <p className="mt-3 text-ink-soft leading-relaxed">
+            Straight answers about finding ramen near you, reading a bowl, and using the state lists on this page.
+          </p>
+          <div className="mt-6 divide-y divide-line/10 border-y border-line/10">
+            {HOME_FAQS.map((item, index) => (
+              <details key={item.q} className="group py-4" open={index < 3}>
                 <summary className="cursor-pointer font-medium text-ink list-none flex justify-between gap-4">
-                  {item.q}
+                  <h3 className="font-medium text-ink text-base">{item.q}</h3>
                   <span className="text-ink-faint group-open:rotate-45 transition-transform" aria-hidden="true">+</span>
                 </summary>
                 <p className="mt-2 text-sm text-ink-soft leading-relaxed">{item.a}</p>
