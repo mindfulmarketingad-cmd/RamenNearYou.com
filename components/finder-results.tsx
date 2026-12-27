@@ -2,7 +2,7 @@
 
 import { lazy, Suspense, useEffect, useId, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
-import { LocateFixed, Search, X } from 'lucide-react'
+import { ChevronDown, ChevronUp, LocateFixed, Search, X } from 'lucide-react'
 import AdUnit from '@/components/ads/ad-unit'
 import { finderListAdSlot } from '@/components/ads/should-place-list-ad'
 import { FinderCompareBar, FinderCompareModal } from '@/components/finder-compare'
@@ -10,6 +10,14 @@ import FinderDetailDrawer from '@/components/finder-detail-drawer'
 import FinderSlurpLoader from '@/components/finder-slurp-loader'
 import FinderSpotCard, { prettyMiles as formatPrettyMiles } from '@/components/finder-spot-card'
 import type { FinderPlace } from '@/lib/finder-index'
+import {
+  FINDER_FILTERS_HIDDEN_KEY,
+  FINDER_FILTERS_PANEL_ID,
+  countActiveFinderFilters,
+  finderFiltersToggleLabel,
+  readFinderFiltersHidden,
+  writeFinderFiltersHidden,
+} from '@/lib/finder-filters-ui'
 import { placeKey } from '@/lib/finder-spot'
 import {
   luckyPlaceKey,
@@ -92,6 +100,7 @@ export default function FinderResults() {
   const [resultsView, setResultsView] = useState<ResultsView>('list')
   const [compareKeys, setCompareKeys] = useState<string[]>([])
   const [compareOpen, setCompareOpen] = useState(false)
+  const [filtersHidden, setFiltersHidden] = useState(false)
   const luckySeen = useRef<Set<string>>(new Set())
   const luckyLast = useRef<string | null>(null)
   useEffect(() => {
@@ -120,6 +129,11 @@ export default function FinderResults() {
     if (!urlCoords && stored?.lat != null && stored.lng != null && !q) {
       setOrigin({ lat: stored.lat, lng: stored.lng })
       setSort('distance')
+    }
+    try {
+      setFiltersHidden(readFinderFiltersHidden(sessionStorage.getItem(FINDER_FILTERS_HIDDEN_KEY)))
+    } catch {
+      /* Private mode can block sessionStorage. */
     }
     setMounted(true)
     setHydrated(true)
@@ -202,7 +216,7 @@ export default function FinderResults() {
       minRating: Math.max(filterRead.minRating ?? 0, placeRead.minRating ?? 0, chipsOn.includes('rating-45') ? 4.5 : 0) || null,
       unknownZip: filterRead.unknownZip ?? placeRead.unknownZip,
     }
-    return { placeFixed, filterFixed, read: merged }
+    return { placeFixed, filterFixed, read: merged, filterNameWords: filterRead.nameWords }
   }, [geo, active, placeQuery, filterQuery, chipsOn, origin])
 
   useEffect(() => {
@@ -235,6 +249,13 @@ export default function FinderResults() {
   if (failed && active) notes.push('The full list did not load. Refresh the page and try again.')
 
   const luckyCenter = origin ?? run?.center ?? null
+  const activeFilterCount = countActiveFinderFilters({
+    chipsOn,
+    appliedFilters: read?.read.filters ?? [],
+    minRating: read?.read.minRating ?? null,
+    filterQuery,
+    filterNameWords: read?.filterNameWords ?? [],
+  })
 
   function spinLucky() {
     if (!places || !luckyCenter) return
@@ -258,6 +279,20 @@ export default function FinderResults() {
 
   function toggleChip(key: string) {
     setChipsOn((list) => (list.includes(key) ? list.filter((k) => k !== key) : [...list, key]))
+  }
+
+  function setFiltersHiddenPersist(hidden: boolean) {
+    setFiltersHidden(hidden)
+    try {
+      sessionStorage.setItem(FINDER_FILTERS_HIDDEN_KEY, writeFinderFiltersHidden(hidden))
+    } catch {
+      /* Private mode can block sessionStorage. */
+    }
+  }
+
+  function clearFinderFilters() {
+    setChipsOn([])
+    setFilterQuery('')
   }
 
   function toggleCompare(key: string) {
@@ -415,42 +450,65 @@ export default function FinderResults() {
 
       {mode !== 'lucky' && (
         <section id="nearby-list" className={`max-w-7xl mx-auto px-4 pt-2 scroll-mt-16 ${compareKeys.length ? 'pb-28' : 'pb-8'}`} aria-live="polite">
-          <div className="sticky top-14 z-30 -mx-4 px-4 py-3 bg-surface/95 backdrop-blur border-b border-line/10">
-            <form role="search" onSubmit={(e) => e.preventDefault()} className="flex items-center h-12 px-4 gap-2 rounded-full bg-white border border-line/15">
-              <Search className="w-4 h-4 text-ink-faint shrink-0" aria-hidden="true" />
-              <label htmlFor={filterId} className="sr-only">Filter nearby ramen</label>
-              <input
-                id={filterId}
-                value={filterQuery}
-                onChange={(e) => setFilterQuery(e.target.value)}
-                placeholder="Filter: spicy, tonkotsu, vegan, open now"
-                autoComplete="off"
-                className="flex-1 min-w-0 bg-transparent outline-none text-ink text-base placeholder:text-ink-faint"
-              />
-              {filterQuery && (
-                <button type="button" aria-label="Clear filter" onClick={() => setFilterQuery('')} className="w-10 h-10 grid place-items-center rounded-full text-ink-faint">
-                  <X className="w-4 h-4" />
+          <div className={`sticky top-14 z-30 -mx-4 px-4 bg-surface/95 backdrop-blur border-b border-line/10 ${filtersHidden ? 'py-2' : 'py-3'}`}>
+            <div className="flex items-center justify-between gap-2">
+              <button
+                type="button"
+                aria-expanded={!filtersHidden}
+                aria-controls={FINDER_FILTERS_PANEL_ID}
+                onClick={() => setFiltersHiddenPersist(!filtersHidden)}
+                className="h-9 px-3 rounded-full text-sm font-semibold border border-line/15 bg-white text-ink inline-flex items-center gap-1.5 hover:bg-sunken"
+              >
+                {filtersHidden ? <ChevronDown className="w-4 h-4" aria-hidden="true" /> : <ChevronUp className="w-4 h-4" aria-hidden="true" />}
+                {finderFiltersToggleLabel(filtersHidden, activeFilterCount)}
+              </button>
+              {filtersHidden && activeFilterCount > 0 && (
+                <button
+                  type="button"
+                  onClick={clearFinderFilters}
+                  className="h-9 px-3 rounded-full text-sm font-semibold text-ink-soft hover:text-ink"
+                >
+                  Clear
                 </button>
               )}
-            </form>
-            <div className="mt-2 flex flex-wrap gap-2">
-              {FILTERS.map((item) => {
-                const on = chipsOn.includes(item.key) || Boolean(read?.read.filters.includes(item.key))
-                return (
-                  <button
-                    key={item.key}
-                    type="button"
-                    aria-pressed={on}
-                    onClick={() => toggleChip(item.key)}
-                    className={`h-9 px-3 rounded-full text-sm border shrink-0 ${on ? 'bg-ink text-white border-ink' : 'bg-white text-ink border-line/15'}`}
-                  >
-                    {item.label}
+            </div>
+            <div id={FINDER_FILTERS_PANEL_ID} hidden={filtersHidden} className={filtersHidden ? undefined : 'mt-2'}>
+              <form role="search" onSubmit={(e) => e.preventDefault()} className="flex items-center h-12 px-4 gap-2 rounded-full bg-white border border-line/15">
+                <Search className="w-4 h-4 text-ink-faint shrink-0" aria-hidden="true" />
+                <label htmlFor={filterId} className="sr-only">Filter nearby ramen</label>
+                <input
+                  id={filterId}
+                  value={filterQuery}
+                  onChange={(e) => setFilterQuery(e.target.value)}
+                  placeholder="Filter: spicy, tonkotsu, vegan, open now"
+                  autoComplete="off"
+                  className="flex-1 min-w-0 bg-transparent outline-none text-ink text-base placeholder:text-ink-faint"
+                />
+                {filterQuery && (
+                  <button type="button" aria-label="Clear filter" onClick={() => setFilterQuery('')} className="w-10 h-10 grid place-items-center rounded-full text-ink-faint">
+                    <X className="w-4 h-4" />
                   </button>
-                )
-              })}
-              <button type="button" onClick={startOver} className="h-9 px-3 rounded-full text-sm text-ink-soft shrink-0">
-                Start over
-              </button>
+                )}
+              </form>
+              <div className="mt-2 flex flex-wrap gap-2">
+                {FILTERS.map((item) => {
+                  const on = chipsOn.includes(item.key) || Boolean(read?.read.filters.includes(item.key))
+                  return (
+                    <button
+                      key={item.key}
+                      type="button"
+                      aria-pressed={on}
+                      onClick={() => toggleChip(item.key)}
+                      className={`h-9 px-3 rounded-full text-sm border shrink-0 ${on ? 'bg-ink text-white border-ink' : 'bg-white text-ink border-line/15'}`}
+                    >
+                      {item.label}
+                    </button>
+                  )
+                })}
+                <button type="button" onClick={startOver} className="h-9 px-3 rounded-full text-sm text-ink-soft shrink-0">
+                  Start over
+                </button>
+              </div>
             </div>
           </div>
 
