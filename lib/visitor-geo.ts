@@ -96,6 +96,13 @@ export function visitorPlaceLabel(city: string, region: string | null): string {
   return region ? `${city}, ${region}` : city
 }
 
-export function visitorNearmeHref(city: string, region: string | null): string {
-  return nearmeHref({ q: visitorPlaceLabel(city, region) })
+export function visitorNearmeHref(
+  city: string,
+  region: string | null,
+  lat: number | null = null,
+  lng: number | null = null,
+): string {
+  const label = visitorPlaceLabel(city, region)
+  if (lat != null && lng != null) return nearmeHref({ lat, lng, label })
+  return nearmeHref({ q: label })
 }

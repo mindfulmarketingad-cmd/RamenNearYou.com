@@ -39,7 +39,7 @@ export default function HomeCityNudge() {
         <p className="inline-flex max-w-full flex-wrap items-center justify-center gap-x-2 gap-y-1 rounded-full border border-line/15 bg-white px-4 py-2 text-sm text-ink-soft">
           <span>Looking for ramen in {label}?</span>
           <a
-            href={visitorNearmeHref(place.city, place.region)}
+            href={visitorNearmeHref(place.city, place.region, place.lat, place.lng)}
             className="font-semibold text-brand-ink hover:underline"
           >
             See spots near {place.city} →

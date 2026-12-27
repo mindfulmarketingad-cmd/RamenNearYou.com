@@ -120,6 +120,10 @@ describe('homepage city personalization', () => {
     assert.equal(visitorPlaceLabel('Austin', 'TX'), 'Austin, TX')
     assert.equal(visitorNearmeHref('Austin', 'TX'), '/nearme?q=Austin%2C+TX')
     assert.equal(visitorNearmeHref('Austin', null), '/nearme?q=Austin')
+    assert.equal(
+      visitorNearmeHref('Ashburn', 'VA', 39.04372, -77.48749),
+      '/nearme?lat=39.04372&lng=-77.48749&label=Ashburn%2C+VA',
+    )
   })
 
   it('reads a successful /api/geo payload and ignores a miss', () => {
