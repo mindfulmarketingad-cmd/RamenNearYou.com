@@ -31,6 +31,7 @@ import {
   goNearme,
   isNearmeMode,
   nearmeHref,
+  parseNearmeCoords,
   readNearmeSession,
   type NearmeMode,
 } from '@/lib/nearme-session'
@@ -84,6 +85,8 @@ export default function FinderResults() {
   const [filterQuery, setFilterQuery] = useState('')
   const [chipsOn, setChipsOn] = useState<string[]>([])
   const [origin, setOrigin] = useState<{ lat: number; lng: number } | null>(null)
+  const [originLabel, setOriginLabel] = useState('')
+  const [originFromUrl, setOriginFromUrl] = useState(false)
   const [locating, setLocating] = useState(false)
   const [locError, setLocError] = useState('')
   const [sort, setSort] = useState<SortKey | null>(null)
@@ -104,18 +107,26 @@ export default function FinderResults() {
     const params = new URLSearchParams(window.location.search)
     const q = params.get('q')?.trim() ?? ''
     const urlMode = params.get('mode')
+    const urlCoords = parseNearmeCoords(params.get('lat'), params.get('lng'))
+    const urlLabel = params.get('label')?.trim() ?? ''
     const stored = readNearmeSession()
     const nextMode: NearmeMode = isNearmeMode(urlMode) ? urlMode : stored?.mode ?? 'list'
     setMode(nextMode)
     setPendingMode(nextMode)
-    if (q) {
+    if (urlCoords) {
+      setOrigin(urlCoords)
+      setOriginLabel(urlLabel)
+      setOriginFromUrl(true)
+      setSort('distance')
+      if (urlLabel) setPlaceDraft(urlLabel)
+    } else if (q) {
       setPlaceQuery(q)
       setPlaceDraft(q)
     } else if (stored?.q) {
       setPlaceQuery(stored.q)
       setPlaceDraft(stored.q)
     }
-    if (stored?.lat != null && stored.lng != null && !q) {
+    if (!urlCoords && stored?.lat != null && stored.lng != null && !q) {
       setOrigin({ lat: stored.lat, lng: stored.lng })
       setSort('distance')
     }
@@ -150,10 +161,12 @@ export default function FinderResults() {
 
   useEffect(() => {
     if (!hydrated) return
-    const next = nearmeHref({ q: placeQuery, mode })
+    const next = originFromUrl && origin
+      ? nearmeHref({ lat: origin.lat, lng: origin.lng, label: originLabel, mode })
+      : nearmeHref({ q: placeQuery, mode })
     const current = `${window.location.pathname}${window.location.search}`
     if (current !== next) window.history.replaceState(null, '', next)
-  }, [placeQuery, mode, hydrated])
+  }, [placeQuery, mode, hydrated, originFromUrl, origin, originLabel])
 
   function resetLucky() {
     luckySeen.current = new Set()
@@ -507,7 +520,7 @@ export default function FinderResults() {
 
           <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
             <p className="text-sm text-ink-soft">
-              {`${ranked.length.toLocaleString()} spots · closest first${run?.where ? ` · ${run.where}` : ''}`}
+              {`${ranked.length.toLocaleString()} spots · closest first${originLabel || run?.where ? ` · ${originLabel || run?.where}` : ''}`}
             </p>
             <div className="inline-flex rounded-full border border-line/15 bg-white p-1" role="group" aria-label="Results view">
               <button

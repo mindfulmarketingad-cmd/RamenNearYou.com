@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useState } from 'react'
 import { LocateFixed } from 'lucide-react'
+import HomeCityNudge from '@/components/home-city-nudge'
 import { goNearme, type NearmeMode } from '@/lib/nearme-session'
 
 export default function Finder({ total }: { total: number }) {
@@ -76,6 +77,7 @@ export default function Finder({ total }: { total: number }) {
           >
             {locating && pendingMode === 'lucky' ? 'Picking a nearby shop…' : "I'm Feeling Lucky"}
           </button>
+          <HomeCityNudge />
           {locError && <p className="mt-3 text-sm text-ink-soft" role="status">{locError}</p>}
           {needPlace && (
             <form

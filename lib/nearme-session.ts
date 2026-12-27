@@ -20,10 +20,35 @@ export function isNearmeMode(value: unknown): value is NearmeMode {
   return value === 'list' || value === 'lucky'
 }
 
-export function nearmeHref(opts: { q?: string; mode?: NearmeMode } = {}): string {
+function coordValue(raw: unknown): number | null {
+  if (typeof raw === 'number') return Number.isFinite(raw) ? raw : null
+  if (typeof raw !== 'string') return null
+  const trimmed = raw.trim()
+  if (!trimmed) return null
+  const n = Number(trimmed)
+  return Number.isFinite(n) ? n : null
+}
+
+export function parseNearmeCoords(latRaw: unknown, lngRaw: unknown): { lat: number; lng: number } | null {
+  const lat = coordValue(latRaw)
+  const lng = coordValue(lngRaw)
+  if (lat == null || lng == null) return null
+  if (lat < -90 || lat > 90 || lng < -180 || lng > 180) return null
+  return { lat, lng }
+}
+
+export function nearmeHref(opts: { q?: string; mode?: NearmeMode; lat?: number; lng?: number; label?: string } = {}): string {
   const params = new URLSearchParams()
   const q = opts.q?.trim()
-  if (q) params.set('q', q)
+  const coords = parseNearmeCoords(opts.lat, opts.lng)
+  if (coords) {
+    params.set('lat', String(coords.lat))
+    params.set('lng', String(coords.lng))
+    const label = opts.label?.trim()
+    if (label) params.set('label', label)
+  } else if (q) {
+    params.set('q', q)
+  }
   if (opts.mode === 'lucky') params.set('mode', 'lucky')
   const qs = params.toString()
   return qs ? `/nearme?${qs}` : '/nearme'
