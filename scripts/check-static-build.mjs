@@ -2,7 +2,7 @@
 // (see CLAUDE.md): ISR writes on Vercel are what forced listings to be cut in
 // the first place, so anything that would make Vercel cache an ISR page or
 // revalidate on demand fails the build instead of shipping. The only allowed
-// function is GET /api/geo (api/geo.ts) for the homepage city line.
+// function is GET /api/geo (api/geo.js) for the homepage city line.
 //
 //   node scripts/check-static-build.mjs --source   (before `next build`)
 //   node scripts/check-static-build.mjs --output   (after the export, on out/)
@@ -51,9 +51,9 @@ function checkSource() {
     if (exists(f)) fail(`${f}: middleware/proxy runs as a function on Vercel`)
   if (exists('api')) {
     const apiFiles = walk(path.join(ROOT, 'api')).map((f) => rel(f).replace(/\\/g, '/'))
-    if (!apiFiles.includes('api/geo.ts')) fail('api/: only api/geo.ts is allowed (visitor city lookup)')
+    if (!apiFiles.includes('api/geo.js')) fail('api/: only api/geo.js is allowed (visitor city lookup)')
     for (const f of apiFiles)
-      if (f !== 'api/geo.ts') fail(`${f}: only api/geo.ts is allowed (visitor city lookup)`)
+      if (f !== 'api/geo.js') fail(`${f}: only api/geo.js is allowed (visitor city lookup)`)
   }
   for (const d of ['pages/api', 'src/pages/api', 'app/api', 'src/app/api'])
     if (exists(d)) fail(`${d}/: files here become serverless functions on Vercel`)

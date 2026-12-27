@@ -1,5 +1,6 @@
 import { describe, it } from 'node:test'
 import assert from 'node:assert/strict'
+import { createRequire } from 'node:module'
 import {
   decodeGeoHeader,
   geoJsonResponse,
@@ -8,6 +9,16 @@ import {
   visitorNearmeHref,
   visitorPlaceLabel,
 } from './visitor-geo'
+
+const geoHandler = createRequire(import.meta.url)('../api/geo.js') as {
+  (req: { headers: Record<string, string> }, res: {
+    statusCode: number
+    setHeader(name: string, value: string): void
+    end(body: string): void
+  }): void
+  visitorGeoFromHeaders: typeof visitorGeoFromHeaders
+  decodeGeoHeader: typeof decodeGeoHeader
+}
 
 function headers(map: Record<string, string>) {
   return {
@@ -124,5 +135,56 @@ describe('homepage city personalization', () => {
     )
     assert.equal(parseVisitorGeoResponse({ city: null }), null)
     assert.equal(parseVisitorGeoResponse({ city: 'Toronto', country: 'CA' }), null)
+  })
+})
+
+describe('api/geo CommonJS handler', () => {
+  it('decodes Vercel city headers the same way as the shared parser', () => {
+    assert.equal(geoHandler.decodeGeoHeader('New%20York'), 'New York')
+    const reqHeaders = {
+      get(name: string) {
+        const map: Record<string, string> = {
+          'x-vercel-ip-city': 'Los%20Angeles',
+          'x-vercel-ip-country-region': 'CA',
+          'x-vercel-ip-country': 'US',
+          'x-vercel-ip-latitude': '34.0522',
+          'x-vercel-ip-longitude': '-118.2437',
+        }
+        return map[name] ?? null
+      },
+    }
+    assert.deepEqual(geoHandler.visitorGeoFromHeaders(reqHeaders), visitorGeoFromHeaders(reqHeaders))
+  })
+
+  it('writes private no-store JSON for a Node request', () => {
+    const headersOut: Record<string, string> = {}
+    let body = ''
+    const res = {
+      statusCode: 0,
+      setHeader(name: string, value: string) {
+        headersOut[name.toLowerCase()] = value
+      },
+      end(chunk: string) {
+        body = chunk
+      },
+    }
+    geoHandler({
+      headers: {
+        'x-vercel-ip-city': 'Austin',
+        'x-vercel-ip-country-region': 'TX',
+        'x-vercel-ip-country': 'US',
+        'x-vercel-ip-latitude': '30.2672',
+        'x-vercel-ip-longitude': '-97.7431',
+      },
+    }, res)
+    assert.equal(res.statusCode, 200)
+    assert.equal(headersOut['cache-control'], 'private, no-store')
+    assert.deepEqual(JSON.parse(body), {
+      city: 'Austin',
+      region: 'TX',
+      country: 'US',
+      lat: 30.2672,
+      lng: -97.7431,
+    })
   })
 })
