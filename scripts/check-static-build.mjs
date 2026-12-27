@@ -1,7 +1,8 @@
-// Zero-ISR / zero-functions guard. The site must stay a plain static export
+// Zero-ISR / static-export guard. The site must stay a plain static export
 // (see CLAUDE.md): ISR writes on Vercel are what forced listings to be cut in
-// the first place, so anything that would make Vercel run a function, cache
-// an ISR page or revalidate on demand fails the build instead of shipping.
+// the first place, so anything that would make Vercel cache an ISR page or
+// revalidate on demand fails the build instead of shipping. The only allowed
+// function is GET /api/geo (api/geo.ts) for the homepage city line.
 //
 //   node scripts/check-static-build.mjs --source   (before `next build`)
 //   node scripts/check-static-build.mjs --output   (after the export, on out/)
@@ -44,9 +45,17 @@ function checkSource() {
   }
 
   // 2. No middleware/proxy, no Vercel functions directories, no pages router API.
+  //    The single exception is GET /api/geo: a request-time city lookup for the
+  //    homepage. Pages stay a static export; app/api stays forbidden.
   for (const f of ['middleware.ts', 'middleware.js', 'proxy.ts', 'proxy.js', 'src/middleware.ts', 'src/proxy.ts'])
     if (exists(f)) fail(`${f}: middleware/proxy runs as a function on Vercel`)
-  for (const d of ['api', 'pages/api', 'src/pages/api', 'app/api', 'src/app/api'])
+  if (exists('api')) {
+    const apiFiles = walk(path.join(ROOT, 'api')).map((f) => rel(f).replace(/\\/g, '/'))
+    if (!apiFiles.includes('api/geo.ts')) fail('api/: only api/geo.ts is allowed (visitor city lookup)')
+    for (const f of apiFiles)
+      if (f !== 'api/geo.ts') fail(`${f}: only api/geo.ts is allowed (visitor city lookup)`)
+  }
+  for (const d of ['pages/api', 'src/pages/api', 'app/api', 'src/app/api'])
     if (exists(d)) fail(`${d}/: files here become serverless functions on Vercel`)
   if (exists('.vercel/output')) fail('.vercel/output: a prebuilt Build Output directory could ship functions; delete it')
 

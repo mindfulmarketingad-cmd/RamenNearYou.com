@@ -53,8 +53,11 @@ live in the footer bottom bar).
 
 The site is a Next.js **static export** (`output: 'export'` in `next.config.mjs`),
 deployed the same way as pumpkinpatchesnearme.com: `npm run build` writes plain
-HTML/JSON into `out/` and Vercel serves those files. There are no API routes, no
-middleware/proxy, no server actions, no ISR, and no logins. Keep it that way:
+HTML/JSON into `out/` and Vercel serves those files. There are no Next API
+routes, no middleware/proxy, no server actions, no ISR, and no logins. Keep it
+that way. The one request-time exception is `GET /api/geo` (`api/geo.ts`), a
+Vercel Function that reads IP city headers for the homepage city line. The
+homepage itself stays static HTML; the city line hydrates in the browser:
 
 - Anything that needs request-time data runs in the browser: analytics insert
   straight into Supabase with the anon key (`lib/analytics-client.ts`), the
@@ -67,7 +70,8 @@ middleware/proxy, no server actions, no ISR, and no logins. Keep it that way:
   before `next build` (source: `output: 'export'`, no `revalidate`,
   `dynamic = 'force-dynamic'`, `dynamicParams = true`, `runtime`, server
   actions, next/cache revalidation, cookies()/headers(), middleware/proxy,
-  `api/` dirs, non-`force-static` or non-GET route handlers, vercel.json
+  `app/api/` dirs, any `/api` file other than `api/geo.ts`, non-`force-static`
+  or non-GET route handlers, vercel.json
   `functions`/`crons`/`rewrites`/`routes`) and after it (prerender manifest has
   no revalidating or fallback routes, no functions in out/, no redirect shadows
   a built page, every retired redirect lands on a built page). A failure fails
