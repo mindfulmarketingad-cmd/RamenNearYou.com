@@ -2,9 +2,17 @@ import Link from 'next/link'
 import { Clock, ExternalLink, Globe, MapPin, Phone, Star } from 'lucide-react'
 import AdUnit from '@/components/ads/ad-unit'
 import Footer from '@/components/footer'
+import ListingMinimap from '@/components/listing-minimap'
 import ListingPhoto from '@/components/listing-photo'
 import SiteHeader from '@/components/site-header'
+import WhereToStay from '@/components/where-to-stay'
 import { jsonLdString } from '@/lib/json-ld'
+import {
+  googleMapsEmbedUrl,
+  hasListingCoords,
+  listingHasMapLocation,
+  listingMapLabel,
+} from '@/lib/listing-location'
 import {
   firstHttpUrl,
   listingCanonical,
@@ -93,6 +101,8 @@ export default function RestaurantListing({ r }: { r: Restaurant }) {
   const nearby = nearbyListingPages(r)
   const amenities = amenityLabels(r)
   const description = r.description?.replace(/\s+/g, ' ').trim() ?? ''
+  const showMap = listingHasMapLocation(r)
+  const mapHasCoords = hasListingCoords(r.latitude, r.longitude)
 
   return (
     <>
@@ -126,6 +136,21 @@ export default function RestaurantListing({ r }: { r: Restaurant }) {
               <span>{r.address}</span>
             </p>
           )}
+
+          {showMap ? (
+            <ListingMinimap
+              name={r.name}
+              city={r.city}
+              stateCode={r.stateCode}
+              address={r.address}
+              lat={r.latitude}
+              lng={r.longitude}
+              directionsUrl={directions}
+              embedUrl={googleMapsEmbedUrl(r)}
+              label={listingMapLabel(r)}
+              hasCoords={mapHasCoords}
+            />
+          ) : null}
 
           <div className="mt-5 flex flex-wrap gap-2">
             {orderUrl ? (
@@ -250,6 +275,8 @@ export default function RestaurantListing({ r }: { r: Restaurant }) {
           <div className="mt-10">
             <AdUnit placement="content" slot="6149087205" slotKey="listing-before-end" />
           </div>
+
+          <WhereToStay r={r} />
         </article>
         <Footer />
       </main>
