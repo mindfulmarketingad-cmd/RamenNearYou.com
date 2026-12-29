@@ -838,6 +838,44 @@ html.dark .leaflet-container a.leaflet-popup-close-button:focus {
   border-radius: 1rem;
   z-index: 0;
 }
+.rny-map-pin,
+.rny-map-hub {
+  background: transparent;
+  border: 0;
+}
+.rny-map-pin-dot,
+.rny-map-hub-dot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  background: #B57F50;
+  color: #fff;
+  font-size: 10px;
+  font-weight: 700;
+  border: 2px solid #fff;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.35);
+}
+.rny-map-hub-dot {
+  width: 30px;
+  height: 30px;
+  font-size: 10px;
+}
+.rny-map-popup {
+  font-size: 13px;
+  line-height: 1.4;
+}
+.rny-map-popup a {
+  color: #96602F;
+  font-weight: 600;
+}
+.leaflet-container {
+  height: 100%;
+  width: 100%;
+  z-index: 0;
+}
 .finder-compare-bar {
   box-shadow: 0 -8px 24px rgba(30, 32, 38, 0.08);
 }
