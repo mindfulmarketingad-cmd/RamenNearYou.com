@@ -1,5 +1,6 @@
-// Writes vercel.json for the static export. Old directory, listing, city,
-// and state URLs 301 to /. Legal pages, the blog, /api, and extensioned files
+// Writes vercel.json for the static export. Old directory, city, and state
+// URLs 301 to /. Individual listing pages at /{city}/{state}/{slug} stay live.
+// Legal pages, the blog, /api, and extensioned files
 // (ads.txt, robots.txt, sitemap.xml, images, /data/*.json) are not caught.
 // Generated /blog/best-ramen-restaurants-* and /blog/best-pho-restaurants-*
 // listicles were directory pages, so those still 301 to /.

@@ -283,7 +283,13 @@ export default function BlogScrollMap({
                 <div>
                   <div className="flex flex-wrap items-center gap-2 mb-1">
                     <h2 className="font-semibold text-lg leading-snug text-ink">
-                      {card.name}
+                      {card.citySlug && card.stateSlug && card.slug ? (
+                        <Link href={`/${card.citySlug}/${card.stateSlug}/${card.slug}`} className="hover:text-brand-ink hover:underline">
+                          {card.name}
+                        </Link>
+                      ) : (
+                        card.name
+                      )}
                     </h2>
                     {card.featured && (
                       <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-brand/15 border border-brand/40 text-brand-ink text-xs font-semibold shrink-0">
@@ -328,12 +334,21 @@ export default function BlogScrollMap({
                 </div>
 
                 <div className="mt-auto pt-1 flex flex-wrap gap-2">
-                  <Link
-                    href="/"
-                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-brand/15 hover:bg-brand/25 text-brand-hi text-xs font-semibold transition-colors border border-brand/20"
-                  >
-                    Find ramen <ChevronRight className="w-3.5 h-3.5" />
-                  </Link>
+                  {card.citySlug && card.stateSlug && card.slug ? (
+                    <Link
+                      href={`/${card.citySlug}/${card.stateSlug}/${card.slug}`}
+                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-brand/15 hover:bg-brand/25 text-brand-hi text-xs font-semibold transition-colors border border-brand/20"
+                    >
+                      View details <ChevronRight className="w-3.5 h-3.5" />
+                    </Link>
+                  ) : (
+                    <Link
+                      href="/"
+                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-brand/15 hover:bg-brand/25 text-brand-hi text-xs font-semibold transition-colors border border-brand/20"
+                    >
+                      Find ramen <ChevronRight className="w-3.5 h-3.5" />
+                    </Link>
+                  )}
                 </div>
               </div>
             </article>

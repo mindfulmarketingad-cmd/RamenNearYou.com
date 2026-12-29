@@ -16,6 +16,7 @@ import { pickStockPhoto } from '@/lib/stock-photos'
 import { splitLongParagraphs, splitAfterParagraphs } from '@/lib/split-paragraphs'
 import SupportTip from '@/components/support-tip'
 import { getPublishedBlogPost, publishedBlogPosts, rewriteBlogHtml, rewriteBlogSchema } from '@/lib/blog'
+import { listingHrefForRestaurant } from '@/lib/listing-pages'
 
 interface Props {
   params: Promise<{ slug: string }>
@@ -62,8 +63,8 @@ export default async function BlogPostPage({ params }: Props) {
         return {
           rank: card.rank,
           slug: card.slug,
-          citySlug: r?.citySlug ?? card.citySlug,
-          stateSlug: r?.stateSlug ?? card.stateSlug,
+          citySlug: listingHrefForRestaurant(r) ? (r?.citySlug ?? card.citySlug) : '',
+          stateSlug: listingHrefForRestaurant(r) ? (r?.stateSlug ?? card.stateSlug) : '',
           name: card.name,
           rating: card.rating,
           reviewCount: card.reviewCount,

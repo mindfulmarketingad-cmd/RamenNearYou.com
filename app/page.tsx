@@ -86,7 +86,11 @@ export default function HomePage() {
                   <div className="w-[72px] h-[72px] rounded-xl bg-sunken shrink-0" />
                 )}
                 <div className="min-w-0">
-                  <p className="font-semibold text-ink leading-snug">{place.n}</p>
+                  {place.h && place.h !== '/' ? (
+                    <a href={place.h} className="font-semibold text-ink leading-snug hover:text-brand-ink hover:underline">{place.n}</a>
+                  ) : (
+                    <p className="font-semibold text-ink leading-snug">{place.n}</p>
+                  )}
                   <p className="text-sm text-ink-soft mt-1">{place.c}, {place.s}</p>
                   {place.r != null && <p className="text-sm text-ink mt-1">{place.r.toFixed(1)} · {place.rc.toLocaleString()} reviews</p>}
                 </div>

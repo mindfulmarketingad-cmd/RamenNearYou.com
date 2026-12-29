@@ -1,4 +1,5 @@
 import { blogPosts, type BlogPost } from './blog-posts'
+import { isListingPagePath } from './listing-pages'
 
 const LIVE_PAGES = new Set([
   '/',
@@ -44,6 +45,7 @@ function livePath(href: string): string | null {
     return absolute ? `${SITE_ORIGIN}/about` : '/about'
   }
   if (LIVE_PAGES.has(bare)) return href
+  if (isListingPagePath(bare)) return href
   if (bare.startsWith('/blog/')) {
     const slug = bare.slice('/blog/'.length).replace(/\/$/, '')
     if (publishedSlugs.has(slug)) return href
@@ -71,6 +73,7 @@ export function rewriteBlogHtml(html: string): string {
     const hrefMatch = /\bhref=(["'])([^"']+)\1/i.exec(attrs)
     if (!hrefMatch) return match
     const href = hrefMatch[2]
+    if (isListingPagePath(pathOf(href))) return match
     if (isRemovedListingPath(href)) return inner
     const next = livePath(href)
     if (next == null || next === href) return match

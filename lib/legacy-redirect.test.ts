@@ -13,11 +13,10 @@ function redirected(path: string): boolean {
 }
 
 describe('legacy directory redirects', () => {
-  it('sends old listing, city, state, and find URLs home', () => {
+  it('sends old city, state, and find URLs home', () => {
     for (const path of [
       '/georgia',
       '/atlanta/georgia',
-      '/atlanta/georgia/okiboru-tsukemen-ramen',
       '/find/tonkotsu-ramen',
       '/find/chicago-il',
       '/blog/best-ramen-restaurants-atlanta-ga',
@@ -31,7 +30,7 @@ describe('legacy directory redirects', () => {
     }
   })
 
-  it('leaves the homepage, legal pages, data, ads, and assets alone', () => {
+  it('leaves restored listing URLs, the homepage, legal pages, data, ads, and assets alone', () => {
     for (const path of [
       '/',
       '/about',
@@ -48,12 +47,17 @@ describe('legacy directory redirects', () => {
       '/ads.txt',
       '/robots.txt',
       '/sitemap.xml',
+      '/sitemap-pages.xml',
+      '/sitemap-listings.xml',
       '/llms.txt',
       '/data/finder.json',
       '/images/hero-ramen.jpg',
       '/ramen-bowl.svg',
       '/_next/static/chunks/app.js',
       '/api/contact',
+      '/atlanta/georgia/okiboru-tsukemen-ramen',
+      '/denver/colorado/jinya-ramen-bar-union-station',
+      '/los-angeles/california/redwhite-boneless-ramen',
     ]) {
       assert.equal(redirected(path), false, path)
     }

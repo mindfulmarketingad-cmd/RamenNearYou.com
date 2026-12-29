@@ -149,10 +149,13 @@ function checkOutput() {
   const vj = JSON.parse(read(path.join(ROOT, 'vercel.json')))
   const retired = JSON.parse(read(path.join(ROOT, 'lib', 'retired-pages.json'))).redirects
   let shadow = 0
-  // Directory URLs are not built. vercel.json 301s them to /, so a retired
-  // entry's old target does not need to be a page.
+  // Directory URLs other than restored listing pages are not built.
+  // vercel.json 301s those leftover directory URLs to /. Restored listing
+  // pages at /{city}/{state}/{slug} are live even if they appear in the old
+  // retired-pages map from the pre-finder directory.
+  const listingPath = /^\/[^/]+\/[^/]+\/[^/]+$/
   for (const from of Object.keys(retired)) {
-    if (built.has(from)) { if (shadow++ < 10) fail(`retired page is built (its redirect would hide it): ${from}`) }
+    if (built.has(from) && !listingPath.test(from)) { if (shadow++ < 10) fail(`retired page is built (its redirect would hide it): ${from}`) }
   }
   if (shadow > 10) fail(`...${shadow - 10} more built pages in the retired list`)
   // Every vercel.json redirect, tested against every built page (Vercel runs

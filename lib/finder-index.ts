@@ -2,6 +2,7 @@
 // searches in the browser (lib/search-places.ts).
 
 import { restaurants, type Restaurant } from './restaurants'
+import { listingHrefForRestaurant } from './listing-pages'
 import { staticFilterKeys } from './restaurant-filters'
 import { ramenTier } from './ramen-relevance'
 import { isOpenPastTen } from './hours'
@@ -102,7 +103,7 @@ export function buildFinderIndex(): FinderPlace[] {
     if (r.priceRange === '$') keys.add('budget')
     const row: FinderPlace = {
       n: r.name,
-      h: '/',
+      h: listingHrefForRestaurant(r) ?? '/',
       c: r.city,
       s: r.stateCode,
       la: Math.round(r.latitude * 1e5) / 1e5,
