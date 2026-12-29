@@ -1,6 +1,7 @@
 import { restaurants, type Restaurant } from './restaurants'
 import { ramenTier, weightedRating } from './ramen-relevance'
 import { STATE_CODE_TO_NAME, STATE_CODE_TO_SLUG } from './state-lookups'
+import { listingHrefForRestaurant } from './listing-pages'
 
 export const STATE_TOP_LIMIT = 10
 
@@ -16,6 +17,7 @@ export type StateTopShop = {
   city: string
   rating: number
   reviewCount: number
+  href: string | null
 }
 
 export type StateTopGroup = {
@@ -67,6 +69,7 @@ export function rankStateShops(list: Restaurant[], limit = STATE_TOP_LIMIT): Sta
       city: r.city,
       rating: r.rating as number,
       reviewCount: r.reviewCount ?? 0,
+      href: listingHrefForRestaurant(r),
     }))
 }
 

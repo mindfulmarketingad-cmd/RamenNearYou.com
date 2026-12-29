@@ -151,9 +151,15 @@ export default function FinderSpotCard({
             {place.tel}
           </a>
         )}
-        <button type="button" onClick={onOpen} className="h-11 px-4 rounded-full border border-line/15 text-sm font-semibold text-ink">
-          Details
-        </button>
+        {place.h && place.h !== '/' ? (
+          <a href={place.h} className="h-11 px-4 inline-flex items-center rounded-full border border-line/15 text-sm font-semibold text-ink">
+            View details
+          </a>
+        ) : (
+          <button type="button" onClick={onOpen} className="h-11 px-4 rounded-full border border-line/15 text-sm font-semibold text-ink">
+            Details
+          </button>
+        )}
         <button
           type="button"
           aria-pressed={compareOn}

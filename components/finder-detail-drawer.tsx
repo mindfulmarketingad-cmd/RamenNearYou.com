@@ -130,6 +130,7 @@ export default function FinderDetailDrawer({
             )}
             {place.w && <Action href={place.w}>Website</Action>}
             {place.menu && <Action href={place.menu}>Menu</Action>}
+            {place.h && place.h !== '/' ? <Action href={place.h}>View details</Action> : null}
             <Action href={googleReviewsUrl(place)}>Read Google Reviews</Action>
             <FinderShareButton place={place} className="h-11 px-4 inline-flex items-center gap-2 rounded-full border border-line/15 text-sm font-semibold text-ink" />
           </div>

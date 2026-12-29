@@ -1,4 +1,5 @@
 import { Fragment } from 'react'
+import Link from 'next/link'
 import AdUnit from '@/components/ads/ad-unit'
 import { isTopRatedHighlight } from '@/lib/top-rated'
 import {
@@ -27,7 +28,13 @@ function StateCard({ state }: { state: StateTopGroup }) {
             <li key={`${shop.name}|${shop.city}|${index}`} className="flex gap-2 min-w-0 text-sm leading-snug">
               <span className="w-4 shrink-0 tabular-nums text-ink-faint">{index + 1}.</span>
               <span className="min-w-0">
-                <span className="font-semibold text-ink">{shop.name}</span>
+                {shop.href ? (
+                  <Link href={shop.href} className="font-semibold text-ink hover:text-brand-ink hover:underline">
+                    {shop.name}
+                  </Link>
+                ) : (
+                  <span className="font-semibold text-ink">{shop.name}</span>
+                )}
                 <span className="block text-ink-soft">
                   {shop.city}
                   {' · '}
