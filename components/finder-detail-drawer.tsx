@@ -3,12 +3,12 @@
 import { useEffect, useRef, useState } from 'react'
 import { MapPin, Phone, X } from 'lucide-react'
 import FinderShareButton from '@/components/finder-share-button'
+import DirectionsLink from '@/components/directions-link'
 import { Action, SpotPhoto } from '@/components/finder-spot-card'
 import { getOpenStatusAt, todayNameAt } from '@/lib/hours'
 import type { FinderPlace } from '@/lib/finder-index'
 import {
   copyText,
-  directionsUrl,
   googleReviewsUrl,
   shopAddress,
 } from '@/lib/finder-spot'
@@ -121,7 +121,15 @@ export default function FinderDetailDrawer({
             </table>
           )}
           <div className="mt-5 flex flex-wrap gap-2">
-            <Action href={directionsUrl(place)}>Directions</Action>
+            <DirectionsLink
+              lat={place.la}
+              lng={place.lo}
+              address={shopAddress(place)}
+              name={place.n}
+              className="h-11 px-4 inline-flex items-center rounded-full bg-ink text-white text-sm font-semibold"
+            >
+              Directions
+            </DirectionsLink>
             {place.tel && (
               <a href={`tel:${place.tel.replace(/[^\d+]/g, '')}`} className="h-11 px-4 inline-flex items-center gap-2 rounded-full border border-line/15 text-sm font-semibold text-ink">
                 <Phone className="w-4 h-4" aria-hidden="true" />

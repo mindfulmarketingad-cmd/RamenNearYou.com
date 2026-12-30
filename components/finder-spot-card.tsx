@@ -5,7 +5,8 @@ import { Phone, Star } from 'lucide-react'
 import FinderShareButton from '@/components/finder-share-button'
 import { getOpenStatusAt, getTodayHoursLabelAt } from '@/lib/hours'
 import type { FinderPlace } from '@/lib/finder-index'
-import { directionsUrl } from '@/lib/finder-spot'
+import DirectionsLink from '@/components/directions-link'
+import { shopAddress } from '@/lib/finder-spot'
 import { isTopRatedHighlight } from '@/lib/top-rated'
 import { filterLabel, type SearchPlace } from '@/lib/search-places'
 
@@ -143,7 +144,15 @@ export default function FinderSpotCard({
         </p>
       )}
       <div className="mt-auto pt-3 flex flex-wrap gap-2">
-        <Action href={directionsUrl(place)}>Directions</Action>
+        <DirectionsLink
+          lat={place.la}
+          lng={place.lo}
+          address={shopAddress(place)}
+          name={place.n}
+          className="h-11 px-4 inline-flex items-center rounded-full bg-ink text-white text-sm font-semibold"
+        >
+          Directions
+        </DirectionsLink>
         {place.w && <Action href={place.w}>Website</Action>}
         {place.tel && (
           <a href={`tel:${place.tel.replace(/[^\d+]/g, '')}`} className="h-11 px-4 inline-flex items-center gap-2 rounded-full border border-line/15 text-sm font-semibold text-ink">

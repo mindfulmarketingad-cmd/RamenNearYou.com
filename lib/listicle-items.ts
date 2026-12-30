@@ -11,6 +11,7 @@ import { STATE_CODE_TO_SLUG } from './state-lookups'
 import { getReviewSlug, hasReviewPage } from './reviews'
 import { isRetiredPage } from './retired-pages'
 import { ownerClaimHref } from './owner-links'
+import { googleDirectionsUrl } from './directions'
 
 // City/state/neighborhood listicles are naturally bounded (California's 319
 // is the kind of number these top out at) and render in full. The nationwide
@@ -112,7 +113,8 @@ export function restaurantsToListicleItems(
   opts: { verifiedSlugs?: Set<string>; featuredSlugs?: Set<string> } = {},
 ): ListicleItem[] {
   return restaurants.map((r, i) => {
-    const directionsUrl = r.googleMapsLink || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${r.name} ${r.city} ${r.stateCode}`)}`
+    const directionsUrl = googleDirectionsUrl({ lat: r.latitude, lng: r.longitude, address: r.address, name: r.name })
+      || `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(`${r.name} ${r.city} ${r.stateCode}`)}`
     const listingPath = `/${r.citySlug}/${r.stateSlug}/${r.slug}`
     const reviewPath = `/reviews/${getReviewSlug(r)}`
     return {
@@ -154,7 +156,8 @@ export function placesToListicleItems(
   listings: (PlacesRestaurant & { slug: string; citySlug: string; stateSlug: string; city: string; stateCode: string })[],
 ): ListicleItem[] {
   return listings.map((r, i) => {
-    const directionsUrl = r.googleMapsUrl || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${r.name} ${r.city} ${r.stateCode}`)}`
+    const directionsUrl = googleDirectionsUrl({ lat: r.latitude, lng: r.longitude, address: r.address, name: r.name })
+      || `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(`${r.name} ${r.city} ${r.stateCode}`)}`
     const listingPath = `/${r.citySlug}/${r.stateSlug}/${r.slug}`
     return {
       key: r.placeId,
@@ -187,7 +190,8 @@ export function placesToListicleItems(
 export function phoToListicleItems(listings: PhoRestaurant[]): ListicleItem[] {
   return listings.map((p, i) => {
     const stateSlug = STATE_CODE_TO_SLUG[p.stateCode] ?? p.stateCode.toLowerCase()
-    const directionsUrl = p.googleMapsLink || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${p.name} ${p.city} ${p.stateCode}`)}`
+    const directionsUrl = googleDirectionsUrl({ lat: p.latitude, lng: p.longitude, address: p.address, name: p.name })
+      || `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(`${p.name} ${p.city} ${p.stateCode}`)}`
     const partnerPath = `/partners/${p.slug}`
     return {
       key: p.slug,

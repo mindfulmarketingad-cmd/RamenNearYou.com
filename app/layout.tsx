@@ -153,6 +153,7 @@ export default function RootLayout({
         <Toaster position="bottom-center" />
         {process.env.NODE_ENV === 'production' && <Analytics />}
         </ThemeProvider>
+        <script src="/directions.js" defer />
       </body>
     </html>
   )

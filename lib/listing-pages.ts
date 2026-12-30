@@ -1,4 +1,5 @@
 import { restaurants, getRestaurantsByCity, getRestaurantsByState, type Restaurant } from './restaurants'
+import { googleDirectionsUrl } from './directions'
 
 export const LISTING_SITE_ORIGIN = 'https://www.ramennearyou.com'
 export const LISTING_TITLE_MAX = 60
@@ -185,11 +186,12 @@ export function firstHttpUrl(raw: unknown): string {
 }
 
 export function listingDirectionsUrl(r: Restaurant): string {
-  if (r.googleMapsLink?.trim()) return r.googleMapsLink.trim()
-  if (r.latitude != null && r.longitude != null) {
-    return `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(`${r.latitude},${r.longitude}`)}`
-  }
-  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${r.name} ${r.address}`)}`
+  return googleDirectionsUrl({
+    lat: r.latitude,
+    lng: r.longitude,
+    address: r.address,
+    name: r.name,
+  }) ?? `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(`${r.name} ${r.city} ${r.stateCode}`)}`
 }
 
 export function listingMapUrl(r: Restaurant): string {
