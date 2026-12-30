@@ -21,6 +21,11 @@ function StateCard({ state }: { state: StateTopGroup }) {
       <h3 className="font-serif text-lg font-bold text-ink leading-snug">
         {stateTopHeading(state.name, state.shops.length)}
       </h3>
+      <p className="mt-1">
+        <Link href={`/map/${state.slug}`} className="text-xs font-semibold text-brand-ink hover:underline">
+          Map of Ramen Restaurants in {state.name}
+        </Link>
+      </p>
       <ol className="mt-3 space-y-2">
         {state.shops.map((shop, index) => {
           const topRated = isTopRatedHighlight(shop.rating)
@@ -74,6 +79,10 @@ export default function StateTopRamen() {
         </p>
         <p className="mt-2 text-sm text-ink-faint">
           {shopCount.toLocaleString('en-US')} shops across {states.length} states.
+          {' '}
+          <Link href="/map" className="font-semibold text-brand-ink hover:underline">
+            Open the ramen restaurant map
+          </Link>
         </p>
 
         <nav className="mt-6" aria-label="Jump to a state">

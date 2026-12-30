@@ -7,7 +7,7 @@
     "build": "node scripts/check-static-build.mjs --source && next build && node scripts/resolve-dead-links.mjs && node scripts/check-static-build.mjs --output && node scripts/sync-listing-directory.mjs",
     "start": "next start",
     "lint": "eslint .",
-    "test": "tsx --test lib/finder.test.ts lib/search-nl.test.ts lib/legacy-redirect.test.ts lib/listing-pages.test.ts lib/stay22.test.ts lib/directions.test.ts lib/top-rated.test.ts lib/lucky-pick.test.ts lib/hours-local.test.ts lib/finder-index.test.ts lib/nearme-session.test.ts lib/state-top-ramen.test.ts lib/finder-filters-ui.test.ts lib/visitor-geo.test.ts components/ads/finder-list-ad.test.ts components/home-city-nudge.test.tsx",
+    "test": "tsx --test lib/finder.test.ts lib/search-nl.test.ts lib/legacy-redirect.test.ts lib/listing-pages.test.ts lib/stay22.test.ts lib/directions.test.ts lib/top-rated.test.ts lib/lucky-pick.test.ts lib/hours-local.test.ts lib/finder-index.test.ts lib/nearme-session.test.ts lib/state-top-ramen.test.ts lib/finder-filters-ui.test.ts lib/visitor-geo.test.ts lib/map-pages.test.ts components/ads/finder-list-ad.test.ts components/home-city-nudge.test.tsx",
     "typecheck": "tsc --noEmit --pretty false"
   },
   "dependencies": {
@@ -51,6 +51,7 @@
     "embla-carousel-react": "8.6.0",
     "input-otp": "1.4.2",
     "leaflet": "^1.9.4",
+    "leaflet.markercluster": "^2.0.0",
     "lucide-react": "^0.564.0",
     "next": "16.2.6",
     "next-themes": "^0.4.6",
@@ -72,6 +73,7 @@
   "devDependencies": {
     "@tailwindcss/postcss": "^4.2.0",
     "@types/leaflet": "^1.9.21",
+    "@types/leaflet.markercluster": "^1.5.6",
     "@types/node": "^22",
     "@types/qrcode": "^1.5.6",
     "@types/react": "19.2.14",

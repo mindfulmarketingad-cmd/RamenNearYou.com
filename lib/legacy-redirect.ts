@@ -17,6 +17,7 @@ export const KEPT_PAGES = [
   'disclaimer',
   'nearme',
   'blog',
+  'map',
   '404',
   '_not-found',
 ] as const
@@ -27,5 +28,5 @@ export function listingPagePattern(): string {
 
 export function legacyRedirectSource(): string {
   const kept = KEPT_PAGES.join('|')
-  return `/:path((?!(?:${kept})$)(?!${listingPagePattern()}$)(?!blog/(?!best-ramen-restaurants-|best-pho-restaurants-)[^/]+$)(?!(?:api|_next|data|images)(?:/|$))(?!.*\\.).+)`
+  return `/:path((?!(?:${kept})$)(?!map/[^/]+$)(?!${listingPagePattern()}$)(?!blog/(?!best-ramen-restaurants-|best-pho-restaurants-)[^/]+$)(?!(?:api|_next|data|images)(?:/|$))(?!.*\\.).+)`
 }
