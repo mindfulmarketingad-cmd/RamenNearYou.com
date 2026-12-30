@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { Playfair_Display, DM_Sans } from 'next/font/google'
 import { Analytics } from '@vercel/analytics/next'
 import Script from 'next/script'
+import { DIRECTIONS_HANDOFF_SCRIPT } from '@/lib/directions'
 import { Toaster } from '@/components/ui/sonner'
 import PassGateHost from '@/components/pass/pass-gate-host'
 import AnalyticsTracker from '@/components/analytics-tracker'
@@ -131,6 +132,7 @@ export default function RootLayout({
           gtag('js', new Date());
           gtag('config', 'AW-18266125976');
         `}</Script>
+        <Script id="directions-handoff" strategy="afterInteractive">{DIRECTIONS_HANDOFF_SCRIPT}</Script>
         {/* Google AdSense Auto ads. Raw <script> so it is in the static HTML. */}
         <meta name="google-adsense-account" content="ca-pub-9332749804326149" />
         <script

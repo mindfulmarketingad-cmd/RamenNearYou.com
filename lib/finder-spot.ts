@@ -1,3 +1,4 @@
+import { googleDirectionsUrl } from './directions'
 import type { FinderPlace } from './finder-index'
 
 export function placeKey(p: { n: string; c: string; s: string; z?: string; la: number }): string {
@@ -9,7 +10,12 @@ export function shopAddress(place: FinderPlace): string {
 }
 
 export function directionsUrl(place: FinderPlace): string {
-  return `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(`${place.la},${place.lo}`)}`
+  return googleDirectionsUrl({
+    lat: place.la,
+    lng: place.lo,
+    address: shopAddress(place),
+    name: place.n,
+  })
 }
 
 export function googleMapsUrl(place: FinderPlace): string {

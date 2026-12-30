@@ -4,6 +4,7 @@ import AdUnit from '@/components/ads/ad-unit'
 import Footer from '@/components/footer'
 import ListingPhoto from '@/components/listing-photo'
 import SiteHeader from '@/components/site-header'
+import { directionsDataAttrs } from '@/lib/directions'
 import { jsonLdString } from '@/lib/json-ld'
 import {
   firstHttpUrl,
@@ -133,7 +134,13 @@ export default function RestaurantListing({ r }: { r: Restaurant }) {
                 Order Now
               </a>
             ) : null}
-            <a href={directions} target="_blank" rel="noopener noreferrer" className="h-11 px-4 inline-flex items-center rounded-full bg-ink text-white text-sm font-semibold">
+            <a
+              href={directions}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="h-11 px-4 inline-flex items-center rounded-full bg-ink text-white text-sm font-semibold"
+              {...directionsDataAttrs({ lat: r.latitude, lng: r.longitude, address: r.address, name: r.name })}
+            >
               Directions
             </a>
             <a href={mapUrl} target="_blank" rel="noopener noreferrer" className="h-11 px-4 inline-flex items-center rounded-full border border-line/15 text-sm font-semibold text-ink">

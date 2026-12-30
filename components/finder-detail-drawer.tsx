@@ -121,7 +121,7 @@ export default function FinderDetailDrawer({
             </table>
           )}
           <div className="mt-5 flex flex-wrap gap-2">
-            <Action href={directionsUrl(place)}>Directions</Action>
+            <Action href={directionsUrl(place)} directions={{ lat: place.la, lng: place.lo, address: shopAddress(place), name: place.n }}>Directions</Action>
             {place.tel && (
               <a href={`tel:${place.tel.replace(/[^\d+]/g, '')}`} className="h-11 px-4 inline-flex items-center gap-2 rounded-full border border-line/15 text-sm font-semibold text-ink">
                 <Phone className="w-4 h-4" aria-hidden="true" />
