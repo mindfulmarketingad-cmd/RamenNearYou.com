@@ -19,6 +19,7 @@ const footerLinks = {
     { label: 'About', href: '/about' },
     { label: 'Contact', href: '/contact' },
     { label: 'Disclaimer', href: '/disclaimer' },
+    { label: 'Affiliate Disclosure', href: '/affiliate-disclosure' },
     { label: 'Privacy Policy', href: '/privacy-policy' },
     { label: 'Terms of Service', href: '/terms-of-service' },
   ],
@@ -125,6 +126,7 @@ export default function Footer() {
             <Link href="/about" className="hover:text-ink transition-colors">About</Link>
             <Link href="/contact" className="hover:text-ink transition-colors">Contact</Link>
             <Link href="/disclaimer" className="hover:text-ink transition-colors">Disclaimer</Link>
+            <Link href="/affiliate-disclosure" className="hover:text-ink transition-colors">Affiliate Disclosure</Link>
             <Link href="/privacy-policy" className="hover:text-ink transition-colors">Privacy</Link>
             <Link href="/terms-of-service" className="hover:text-ink transition-colors">Terms</Link>
             <a href="/sitemap.xml" className="hover:text-ink transition-colors">Sitemap</a>

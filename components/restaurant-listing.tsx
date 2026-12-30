@@ -3,6 +3,7 @@ import { Clock, ExternalLink, Globe, MapPin, Phone, Star } from 'lucide-react'
 import AdUnit from '@/components/ads/ad-unit'
 import DirectionsLink from '@/components/directions-link'
 import Footer from '@/components/footer'
+import GuidesBlock from '@/components/guides-block'
 import ListingMinimap from '@/components/listing-minimap'
 import ListingPhoto from '@/components/listing-photo'
 import SiteHeader from '@/components/site-header'
@@ -281,6 +282,7 @@ export default function RestaurantListing({ r }: { r: Restaurant }) {
           </div>
 
           <WhereToStay r={r} />
+          <GuidesBlock intro="If you want to cook a similar bowl at home, these guides cover tableware, instant noodles, and a starter pantry." />
         </article>
         <Footer />
       </main>

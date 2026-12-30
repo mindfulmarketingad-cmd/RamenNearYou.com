@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import AdUnit from '@/components/ads/ad-unit'
 import Finder from '@/components/finder'
 import Footer from '@/components/footer'
+import GuidesBlock from '@/components/guides-block'
 import HomeRamenGallery from '@/components/home-ramen-gallery'
 import SiteHeader from '@/components/site-header'
 import StateTopRamen from '@/components/state-top-ramen'
@@ -119,6 +120,9 @@ export default function HomePage() {
             ))}
           </ol>
         </section>
+        <div className="max-w-3xl mx-auto px-4">
+          <GuidesBlock />
+        </div>
         <div className="max-w-3xl mx-auto px-4">
           <AdUnit placement="content" slotKey="home-before-faq" />
         </div>
