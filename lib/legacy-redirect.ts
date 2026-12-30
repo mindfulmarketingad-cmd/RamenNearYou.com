@@ -15,6 +15,7 @@ export const KEPT_PAGES = [
   'privacy-policy',
   'terms-of-service',
   'disclaimer',
+  'affiliate-disclosure',
   'nearme',
   'blog',
   'map',

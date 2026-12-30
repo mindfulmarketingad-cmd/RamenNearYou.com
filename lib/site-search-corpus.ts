@@ -4,6 +4,7 @@
 // over this file — the same approach pumpkinpatchesnearme.com uses.
 import { restaurants, getCities } from './restaurants'
 import { phoRestaurants } from './pho'
+import { affiliateBlogPosts } from './affiliate-blog-posts'
 import { blogPosts } from './blog-posts'
 import { getReviewSlug, hasReviewPage } from './reviews'
 import { getAllRecipes } from './recipes'
@@ -64,7 +65,7 @@ export function buildSearchCorpus(): SearchCorpus {
       slug: p.slug, name: p.name, city: p.city, citySlug: p.citySlug, stateCode: p.stateCode,
       description: p.description, rating: p.rating, reviewCount: p.reviewCount, photo: p.photo || undefined,
     })),
-    blog: blogPosts
+    blog: [...blogPosts, ...affiliateBlogPosts]
       .filter((p) => !CITY_GUIDE_REDIRECTS[p.slug])
       .filter((p) => !claimsUnverifiedVisit(`${p.content} ${p.outroContent ?? ''} ${p.description}`, p.category))
       .map((p) => ({ slug: p.slug, title: p.h1 ?? p.title, description: p.description, category: p.category, readTime: p.readTime })),

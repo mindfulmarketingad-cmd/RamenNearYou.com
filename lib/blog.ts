@@ -1,3 +1,4 @@
+import { affiliateBlogPosts } from './affiliate-blog-posts'
 import { blogPosts, type BlogPost } from './blog-posts'
 import { isListingPagePath } from './listing-pages'
 
@@ -8,8 +9,10 @@ const LIVE_PAGES = new Set([
   '/privacy-policy',
   '/terms-of-service',
   '/disclaimer',
+  '/affiliate-disclosure',
   '/blog',
   '/nearme',
+  '/map',
 ])
 
 const SITE_ORIGIN = 'https://www.ramennearyou.com'
@@ -17,7 +20,7 @@ const SITE_ORIGIN = 'https://www.ramennearyou.com'
 /** Later entries win when the source file repeats a slug. */
 export const publishedBlogPosts: BlogPost[] = (() => {
   const bySlug = new Map<string, BlogPost>()
-  for (const post of blogPosts) bySlug.set(post.slug, post)
+  for (const post of [...blogPosts, ...affiliateBlogPosts]) bySlug.set(post.slug, post)
   return [...bySlug.values()]
 })()
 
@@ -45,6 +48,7 @@ function livePath(href: string): string | null {
     return absolute ? `${SITE_ORIGIN}/about` : '/about'
   }
   if (LIVE_PAGES.has(bare)) return href
+  if (bare === '/map' || bare.startsWith('/map/')) return href
   if (isListingPagePath(bare)) return href
   if (bare.startsWith('/blog/')) {
     const slug = bare.slice('/blog/'.length).replace(/\/$/, '')
@@ -64,7 +68,7 @@ function isRemovedListingPath(href: string): boolean {
   if (!bare.startsWith('/')) return false
   if (bare.startsWith('/reviews/')) return true
   const parts = bare.split('/').filter(Boolean)
-  return parts.length >= 2 && parts[0] !== 'blog'
+  return parts.length >= 2 && parts[0] !== 'blog' && parts[0] !== 'map'
 }
 
 /** Point in-article links at pages that still exist on the finder site. */

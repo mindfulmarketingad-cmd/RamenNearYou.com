@@ -20,6 +20,7 @@ export function GET() {
     { url: `${SITEMAP_BASE_URL}/privacy-policy`, lastModified: UPDATED, changeFrequency: 'yearly', priority: 0.3 },
     { url: `${SITEMAP_BASE_URL}/terms-of-service`, lastModified: UPDATED, changeFrequency: 'yearly', priority: 0.3 },
     { url: `${SITEMAP_BASE_URL}/disclaimer`, lastModified: UPDATED, changeFrequency: 'yearly', priority: 0.3 },
+    { url: `${SITEMAP_BASE_URL}/affiliate-disclosure`, lastModified: new Date('2026-12-30'), changeFrequency: 'yearly', priority: 0.3 },
   ]
   return xmlResponse(buildUrlsetXml(entries))
 }

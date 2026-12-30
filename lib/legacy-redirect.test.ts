@@ -45,6 +45,7 @@ describe('legacy directory redirects', () => {
       '/privacy-policy',
       '/terms-of-service',
       '/disclaimer',
+      '/affiliate-disclosure',
       '/404',
       '/_not-found',
       '/ads.txt',

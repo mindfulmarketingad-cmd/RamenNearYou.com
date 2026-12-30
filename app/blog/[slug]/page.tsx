@@ -34,12 +34,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!post) return {}
   const url = `https://www.ramennearyou.com/blog/${post.slug}`
   return {
-    title: post.title,
+    title: post.seoTitle ? { absolute: post.seoTitle } : post.title,
     description: post.description,
     robots: { index: true, follow: true },
     alternates: { canonical: url },
     openGraph: {
-      title: post.title,
+      title: post.seoTitle ?? post.title,
       description: post.description,
       type: 'article',
       url,
@@ -122,9 +122,9 @@ export default async function BlogPostPage({ params }: Props) {
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(articleSchema) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }} />
-      {post.additionalSchema && (
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(rewriteBlogSchema(post.additionalSchema)) }} />
-      )}
+      {post.additionalSchema && (Array.isArray(post.additionalSchema) ? post.additionalSchema : [post.additionalSchema]).map((schema, index) => (
+        <script key={index} type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(rewriteBlogSchema(schema)) }} />
+      ))}
       <SiteHeader />
       <main className="min-h-screen bg-page pt-10 pb-20 px-4 sm:px-6 lg:px-8">
         <AdLayout className={hasCards ? 'max-w-7xl lg:max-w-ad-page-6xl mx-auto' : 'max-w-7xl mx-auto'} wide={hasCards}>
@@ -166,6 +166,15 @@ export default async function BlogPostPage({ params }: Props) {
                 </h1>
 
                 <p className="text-ink-soft text-lg leading-relaxed mb-5">{post.description}</p>
+                {(post.content.includes('amazon.com') || post.outroContent?.includes('amazon.com')) && (
+                  <p className="text-sm text-ink-soft bg-sunken border border-line/10 rounded-xl px-4 py-3 mb-5">
+                    As an Amazon Associate we earn from qualifying purchases. Some links are affiliate links.{' '}
+                    <Link href="/affiliate-disclosure" className="text-brand-ink underline">
+                      Affiliate disclosure
+                    </Link>
+                    .
+                  </p>
+                )}
                 {post.author && (
                   <Link href="/about" className="inline-flex items-center gap-2.5 group">
                     <Image

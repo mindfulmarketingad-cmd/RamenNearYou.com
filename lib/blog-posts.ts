@@ -32,9 +32,10 @@ export interface BlogPost {
   headerImageAlt?: string
   author?: { name: string; avatar: string }
   listHeading?: string
-  additionalSchema?: object
+  additionalSchema?: object | object[]
   rankingNote?: string
   imageFirst?: boolean
+  seoTitle?: string
 }
 
 const atlantaTop10: RestaurantCard[] = [

@@ -69,7 +69,7 @@ export default function BlogPage() {
         </div>
         <h1 className="font-serif text-3xl font-bold text-ink mb-2">Ramen Blog</h1>
         <p className="text-ink-soft text-sm mb-8">
-          Recipes, city guides, cooking tips, health guides and everything else about ramen culture.
+          Recipes, city guides, cooking tips, buying guides, health guides and everything else about ramen culture.
         </p>
         <AdUnit placement="content" slotKey="blog-index" />
         <BlogSearch groups={groups} />

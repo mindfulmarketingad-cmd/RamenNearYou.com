@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation'
 import AdLayout from '@/components/ads/ad-layout'
 import AdUnit from '@/components/ads/ad-unit'
 import Footer from '@/components/footer'
+import GuidesBlock from '@/components/guides-block'
 import StateMapExplorer from '@/components/map/state-map-explorer'
 import SiteHeader from '@/components/site-header'
 import { jsonLdString } from '@/lib/json-ld'
@@ -139,6 +140,7 @@ export default async function StateMapPage({
             </ul>
           </section>
 
+          <GuidesBlock intro="Buying and cooking guides for ramen at home, linked from this state map." />
           <AdUnit placement="content" slotKey={`map-${record.slug}-before-faq`} />
 
           <section className="mt-10" aria-labelledby="state-map-faq-heading">

@@ -3,6 +3,7 @@ import Link from 'next/link'
 import AdLayout from '@/components/ads/ad-layout'
 import AdUnit from '@/components/ads/ad-unit'
 import Footer from '@/components/footer'
+import GuidesBlock from '@/components/guides-block'
 import MapFrame from '@/components/map/map-frame'
 import SiteHeader from '@/components/site-header'
 import { jsonLdString } from '@/lib/json-ld'
@@ -104,6 +105,7 @@ export default function MapHubPage() {
               ))}
             </ul>
           </section>
+          <GuidesBlock intro="Home cooking and buying guides if you want bowls, spoons, or instant ramen after you pick a shop." />
           <AdUnit placement="content" slotKey="map-hub-before-faq" />
           <section className="mt-10" aria-labelledby="map-hub-faq-heading">
             <h2 id="map-hub-faq-heading" className="font-serif text-2xl font-bold text-ink">
