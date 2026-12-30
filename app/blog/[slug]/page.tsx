@@ -5,6 +5,7 @@ import Image from 'next/image'
 import { ChevronRight } from 'lucide-react'
 import SiteHeader from '@/components/site-header'
 import Footer from '@/components/footer'
+import BlogHeaderImage from '@/components/blog-header-image'
 import AdLayout from '@/components/ads/ad-layout'
 import AdUnit from '@/components/ads/ad-unit'
 import { getRestaurantBySlug } from '@/lib/restaurants'
@@ -150,13 +151,9 @@ export default async function BlogPostPage({ params }: Props) {
 
                 {post.imageFirst && (
                   <div className="relative w-full h-56 sm:h-72 rounded-xl overflow-hidden mb-6">
-                    <Image
+                    <BlogHeaderImage
                       src={headerImage}
                       alt={post.headerImageAlt ?? post.title}
-                      fill
-                      className="object-cover"
-                      priority
-                      unoptimized={!post.headerImage}
                     />
                   </div>
                 )}
@@ -195,13 +192,9 @@ export default async function BlogPostPage({ params }: Props) {
 
               {!post.imageFirst && (
                 <div className="relative w-full h-56 sm:h-72 rounded-xl overflow-hidden mb-8">
-                  <Image
+                  <BlogHeaderImage
                     src={headerImage}
                     alt={post.headerImageAlt ?? post.title}
-                    fill
-                    className="object-cover"
-                    priority
-                    unoptimized={!post.headerImage}
                   />
                 </div>
               )}
