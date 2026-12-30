@@ -20,6 +20,7 @@ import { jsonLdString } from '@/lib/json-ld'
 import { getRelatedGroups, getNearbyCityLinks } from '@/lib/related-listings'
 import type { Restaurant } from '@/lib/restaurants'
 import { ownerClaimHref } from '@/lib/owner-links'
+import { listingDirectionsUrl, listingMapUrl } from '@/lib/listing-pages'
 import { CLAIM_CTA_LABEL, CLAIM_PLAN } from '@/lib/paid-listings'
 
 const DAY_ORDER = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
@@ -135,8 +136,7 @@ export default function RestaurantListingPage({ r, city, state, nearby, isVerifi
   const category = (r.subtypes?.split(',')[0] ?? 'Ramen restaurant').trim()
   const menuUrl = r.menuLink?.trim() ?? ''
   const orderUrl = firstUrl(r.orderLinks)
-  const directionsUrl = r.googleMapsLink
-    || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${r.name} ${r.city} ${r.stateCode}`)}`
+  const directionsUrl = listingDirectionsUrl(r)
   // Grouped onward links. Falls back to the flat `nearby` list the page was
   // already given when grouping finds nothing (e.g. a one-restaurant city).
   const groups = getRelatedGroups(r)
@@ -192,7 +192,7 @@ export default function RestaurantListingPage({ r, city, state, nearby, isVerifi
     ...(r.photo ? { image: r.photo } : {}),
     ...(r.latitude && r.longitude ? {
       geo: { '@type': 'GeoCoordinates', latitude: r.latitude, longitude: r.longitude },
-      hasMap: directionsUrl,
+      hasMap: listingMapUrl(r),
     } : {}),
     ...(r.phone ? { telephone: r.phone } : {}),
     ...(r.priceRange ? { priceRange: r.priceRange } : {}),
@@ -323,6 +323,9 @@ export default function RestaurantListingPage({ r, city, state, nearby, isVerifi
                 displayCity={r.city}
                 stateCode={r.stateCode}
                 directionsUrl={directionsUrl}
+                lat={r.latitude}
+                lng={r.longitude}
+                address={r.address}
                 website={r.website ?? ''}
                 phone={r.phone ?? ''}
                 menuUrl={menuUrl}

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import dynamic from 'next/dynamic'
+import DirectionsLink from '@/components/directions-link'
 
 const ListingMinimapLeaflet = dynamic(() => import('./listing-minimap-leaflet'), {
   ssr: false,
@@ -17,7 +18,6 @@ interface Props {
   address: string
   lat: number | null
   lng: number | null
-  directionsUrl: string
   embedUrl: string | null
   label: string
   hasCoords: boolean
@@ -28,7 +28,6 @@ export default function ListingMinimap({
   address,
   lat,
   lng,
-  directionsUrl,
   embedUrl,
   label,
   hasCoords,
@@ -97,14 +96,15 @@ export default function ListingMinimap({
           <p className="text-sm font-semibold text-ink truncate">{name}</p>
           {address ? <p className="text-xs text-ink-soft truncate">{address}</p> : null}
         </div>
-        <a
-          href={directionsUrl}
-          target="_blank"
-          rel="noopener noreferrer"
+        <DirectionsLink
+          lat={lat}
+          lng={lng}
+          address={address}
+          name={name}
           className="shrink-0 h-9 px-3 inline-flex items-center rounded-full bg-ink text-white text-sm font-semibold"
         >
           Get directions
-        </a>
+        </DirectionsLink>
       </div>
     </section>
   )

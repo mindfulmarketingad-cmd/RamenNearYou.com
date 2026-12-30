@@ -75,9 +75,10 @@ function toCard(r: NearbyResult): ListicleCardData {
     locationLabel: `${r.city}, ${r.stateCode}`,
     cityHref: `/${r.citySlug}/${r.stateSlug}`,
     address: r.address,
+    lat: r.lat,
+    lng: r.lng,
     directionsUrl:
-      r.googleMapsLink ||
-      `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${r.name} ${r.city} ${r.stateCode}`)}`,
+      `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(`${r.lat},${r.lng}`)}`,
     phone: r.phone,
     website: r.website,
     hoursLabel: r.openNow === null ? r.hoursLabel : r.openNow ? 'Open now' : 'Closed',

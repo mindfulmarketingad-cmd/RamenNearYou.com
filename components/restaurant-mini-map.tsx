@@ -3,6 +3,7 @@
 import { useEffect, useRef } from 'react'
 import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
+import DirectionsLink from '@/components/directions-link'
 
 const PIN_HTML = `
   <div style="
@@ -41,7 +42,7 @@ interface Props {
   directionsUrl: string
 }
 
-export default function RestaurantMiniMap({ lat, lng, name, address, directionsUrl }: Props) {
+export default function RestaurantMiniMap({ lat, lng, name, address }: Props) {
   const containerRef = useRef<HTMLDivElement>(null)
   const mapRef = useRef<L.Map | null>(null)
 
@@ -95,17 +96,18 @@ export default function RestaurantMiniMap({ lat, lng, name, address, directionsU
           <p className="text-ink text-xs font-semibold truncate">{name}</p>
           <p className="text-ink-soft text-xs truncate">{address}</p>
         </div>
-        <a
-          href={directionsUrl}
-          target="_blank"
-          rel="noopener noreferrer"
+        <DirectionsLink
+          lat={lat}
+          lng={lng}
+          address={address}
+          name={name}
           className="shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-none bg-brand text-white text-xs font-semibold hover:bg-brand-hi transition-colors whitespace-nowrap"
         >
           <svg viewBox="0 0 24 24" className="w-3.5 h-3.5 fill-current" aria-hidden>
             <path d="M21.71 11.29l-9-9a1 1 0 0 0-1.42 0l-9 9a1 1 0 0 0 0 1.42l9 9a1 1 0 0 0 1.42 0l9-9a1 1 0 0 0 0-1.42zM14 14.5V12h-4v3H8v-4a1 1 0 0 1 1-1h5V7.5l3.5 3.5-3.5 3.5z"/>
           </svg>
           Get Directions
-        </a>
+        </DirectionsLink>
       </div>
     </div>
   )

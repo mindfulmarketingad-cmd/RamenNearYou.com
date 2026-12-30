@@ -1,5 +1,6 @@
 'use client'
 
+import DirectionsLink from '@/components/directions-link'
 import HomeSearchBar from '@/components/home-search-bar'
 import { useState, useEffect, useMemo, useCallback, useRef, type ReactNode } from 'react'
 import dynamic from 'next/dynamic'
@@ -73,17 +74,6 @@ const RamenMap = dynamic(() => import('@/components/ramen-map'), {
 })
 
 function kmToMiles(km: number) { return km * 0.621371 }
-
-// Directions that start from the visitor's own location whenever we know
-// it, so "Get Directions" from the map pin doesn't force them to re-enter
-// an origin Google Maps could already infer.
-function buildDirectionsUrl(r: MapPoint, userPos: { lat: number; lng: number } | null) {
-  const destination = encodeURIComponent(`${r.name} ${r.city}, ${r.stateCode}`)
-  if (userPos) {
-    return `https://www.google.com/maps/dir/?api=1&origin=${userPos.lat},${userPos.lng}&destination=${destination}`
-  }
-  return `https://www.google.com/maps/search/?api=1&query=${destination}`
-}
 
 function haversineKm(lat1: number, lng1: number, lat2: number, lng2: number) {
   const R = 6371
@@ -1722,7 +1712,6 @@ export default function HomeMapHero({
           {mapOnly && selectedRestaurant && (() => {
             const r = selectedRestaurant
             const internalUrl = mapPointHref(r)
-            const directionsUrl = buildDirectionsUrl(r, userPos)
             const isSupp = !!r.supp
             const rSlugReview = mapPointReviewSlug(r)
             return (
@@ -1772,14 +1761,15 @@ export default function HomeMapHero({
                     <MatchedChips chips={listingChips(r)} />
 
                     <div className="flex flex-wrap gap-2 mt-4">
-                      <a
-                        href={directionsUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
+                      <DirectionsLink
+                        lat={r.latitude}
+                        lng={r.longitude}
+                        address={`${r.name} ${r.city}, ${r.stateCode}`}
+                        name={r.name}
                         className="flex items-center gap-1.5 px-3 py-2 rounded-full bg-brand text-white text-xs font-semibold hover:bg-brand-hi transition-colors"
                       >
                         <Navigation className="w-3.5 h-3.5" /> Get Directions
-                      </a>
+                      </DirectionsLink>
                       <Link
                         href={internalUrl}
                         className="flex items-center gap-1.5 px-3 py-2 rounded-full border border-line/12 text-ink text-xs font-semibold hover:border-brand hover:text-brand-ink transition-colors"

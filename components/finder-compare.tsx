@@ -4,7 +4,8 @@ import { useEffect } from 'react'
 import { X } from 'lucide-react'
 import { getOpenStatusAt, getTodayHoursLabelAt } from '@/lib/hours'
 import type { FinderPlace } from '@/lib/finder-index'
-import { directionsUrl } from '@/lib/finder-spot'
+import DirectionsLink from '@/components/directions-link'
+import { shopAddress } from '@/lib/finder-spot'
 
 type RankedPlace = FinderPlace & { d?: number | null }
 
@@ -113,9 +114,15 @@ export function FinderCompareModal({
                   <dd className="text-ink">{place.am?.slice(0, 6).join(', ') || '—'}</dd>
                 </div>
               </dl>
-              <a href={directionsUrl(place)} target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex h-11 px-4 items-center rounded-full bg-ink text-white text-sm font-semibold">
+              <DirectionsLink
+                lat={place.la}
+                lng={place.lo}
+                address={shopAddress(place)}
+                name={place.n}
+                className="mt-4 inline-flex h-11 px-4 items-center rounded-full bg-ink text-white text-sm font-semibold"
+              >
                 Directions
-              </a>
+              </DirectionsLink>
             </article>
           ))}
         </div>

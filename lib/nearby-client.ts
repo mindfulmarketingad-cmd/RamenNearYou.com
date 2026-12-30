@@ -8,7 +8,7 @@ import type { NearbyRow } from './nearby-data'
 
 export type SortKey = 'closest' | 'rating' | 'reviews'
 
-export type NearbyResult = Omit<NearbyRow, 'hours' | 'filterKeys' | 'lat' | 'lng'> & {
+export type NearbyResult = Omit<NearbyRow, 'hours' | 'filterKeys'> & {
   openNow: boolean | null
   hoursLabel: string | null
   distanceMiles: number
@@ -60,11 +60,11 @@ export async function fetchNearby(opts: {
 
   const nearby = rows
     .filter((r) => filters.every((k) => (k === 'open-now' ? isOpenNow(r.hours) === true : r.filterKeys.includes(k))))
-    .map(({ hours, filterKeys: _f, lat: rLat, lng: rLng, ...r }) => ({
+    .map(({ hours, filterKeys: _f, ...r }) => ({
       ...r,
       openNow: isOpenNow(hours),
       hoursLabel: hours ? getTodayHoursLabel(hours) : null,
-      distanceMiles: haversine(lat, lng, rLat, rLng),
+      distanceMiles: haversine(lat, lng, r.lat, r.lng),
     }))
     .filter((r) => r.distanceMiles <= radius)
     // Distance is the tiebreak for the other two sorts, so equally-rated spots

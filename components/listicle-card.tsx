@@ -2,6 +2,7 @@
 
 import Link from 'next/link'
 import { MapPin, Phone, Globe, Navigation } from 'lucide-react'
+import DirectionsLink from '@/components/directions-link'
 import RestaurantImage from '@/components/restaurant-image'
 import { trackEvent } from '@/lib/analytics-client'
 
@@ -31,6 +32,8 @@ export interface ListicleCardData {
   stateHref?: string | null
   address?: string | null
   directionsUrl?: string | null
+  lat?: number | null
+  lng?: number | null
   phone?: string | null
   website?: string | null
   hoursLabel?: string | null
@@ -230,16 +233,17 @@ export default function ListicleCard({ item: it, rank, distanceLabel, noun = 're
                 <MapPin className="w-3.5 h-3.5" />Show on map
               </button>
             )}
-            {it.directionsUrl && (
-              <a
-                href={it.directionsUrl}
-                target="_blank"
-                rel="noopener noreferrer"
+            {(it.directionsUrl || it.lat != null || it.address) && (
+              <DirectionsLink
+                lat={it.lat}
+                lng={it.lng}
+                address={it.address}
+                name={it.name}
                 onClick={() => track('directions_click')}
                 className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full border border-line/12 text-xs font-semibold text-ink-soft hover:border-brand/50 hover:text-brand-ink transition-colors"
               >
                 <Navigation className="w-3.5 h-3.5" />Directions
-              </a>
+              </DirectionsLink>
             )}
             {it.phone && (
               <a href={`tel:${it.phone}`} onClick={() => track('call_click')} className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full border border-line/12 text-xs font-semibold text-ink-soft hover:border-brand/50 hover:text-brand-ink transition-colors">
