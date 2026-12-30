@@ -5,8 +5,8 @@ import { Phone, Star } from 'lucide-react'
 import FinderShareButton from '@/components/finder-share-button'
 import { getOpenStatusAt, getTodayHoursLabelAt } from '@/lib/hours'
 import type { FinderPlace } from '@/lib/finder-index'
-import { directionsDataAttrs } from '@/lib/directions'
-import { directionsUrl, shopAddress } from '@/lib/finder-spot'
+import DirectionsLink from '@/components/directions-link'
+import { shopAddress } from '@/lib/finder-spot'
 import { isTopRatedHighlight } from '@/lib/top-rated'
 import { filterLabel, type SearchPlace } from '@/lib/search-places'
 
@@ -48,23 +48,10 @@ export function SpotPhoto({ place, className, eager }: { place: FinderPlace; cla
   )
 }
 
-export function Action({
-  href,
-  children,
-  directions,
-}: {
-  href: string
-  children: string
-  directions?: { lat?: number | null; lng?: number | null; address?: string | null; name?: string | null }
-}) {
+export function Action({ href, children }: { href: string; children: string }) {
   const external = href.startsWith('http')
   return (
-    <a
-      href={href}
-      {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-      {...(directions ? directionsDataAttrs(directions) : {})}
-      className="h-11 px-4 inline-flex items-center rounded-full bg-ink text-white text-sm font-semibold"
-    >
+    <a href={href} {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})} className="h-11 px-4 inline-flex items-center rounded-full bg-ink text-white text-sm font-semibold">
       {children}
     </a>
   )
@@ -157,7 +144,15 @@ export default function FinderSpotCard({
         </p>
       )}
       <div className="mt-auto pt-3 flex flex-wrap gap-2">
-        <Action href={directionsUrl(place)} directions={{ lat: place.la, lng: place.lo, address: shopAddress(place), name: place.n }}>Directions</Action>
+        <DirectionsLink
+          lat={place.la}
+          lng={place.lo}
+          address={shopAddress(place)}
+          name={place.n}
+          className="h-11 px-4 inline-flex items-center rounded-full bg-ink text-white text-sm font-semibold"
+        >
+          Directions
+        </DirectionsLink>
         {place.w && <Action href={place.w}>Website</Action>}
         {place.tel && (
           <a href={`tel:${place.tel.replace(/[^\d+]/g, '')}`} className="h-11 px-4 inline-flex items-center gap-2 rounded-full border border-line/15 text-sm font-semibold text-ink">

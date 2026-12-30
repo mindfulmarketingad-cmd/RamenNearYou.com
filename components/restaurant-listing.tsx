@@ -1,15 +1,22 @@
 import Link from 'next/link'
 import { Clock, ExternalLink, Globe, MapPin, Phone, Star } from 'lucide-react'
 import AdUnit from '@/components/ads/ad-unit'
+import DirectionsLink from '@/components/directions-link'
 import Footer from '@/components/footer'
+import ListingMinimap from '@/components/listing-minimap'
 import ListingPhoto from '@/components/listing-photo'
 import SiteHeader from '@/components/site-header'
-import { directionsDataAttrs } from '@/lib/directions'
+import WhereToStay from '@/components/where-to-stay'
 import { jsonLdString } from '@/lib/json-ld'
+import {
+  googleMapsEmbedUrl,
+  hasListingCoords,
+  listingHasMapLocation,
+  listingMapLabel,
+} from '@/lib/listing-location'
 import {
   firstHttpUrl,
   listingCanonical,
-  listingDirectionsUrl,
   listingH1,
   listingMapUrl,
   listingPath,
@@ -87,13 +94,14 @@ function breadcrumbSchema(r: Restaurant) {
 
 export default function RestaurantListing({ r }: { r: Restaurant }) {
   const h1 = listingH1(r)
-  const directions = listingDirectionsUrl(r)
   const mapUrl = listingMapUrl(r)
   const orderUrl = firstHttpUrl(r.orderLinks)
   const menuUrl = r.menuLink?.trim() ?? ''
   const nearby = nearbyListingPages(r)
   const amenities = amenityLabels(r)
   const description = r.description?.replace(/\s+/g, ' ').trim() ?? ''
+  const showMap = listingHasMapLocation(r)
+  const mapHasCoords = hasListingCoords(r.latitude, r.longitude)
 
   return (
     <>
@@ -128,21 +136,35 @@ export default function RestaurantListing({ r }: { r: Restaurant }) {
             </p>
           )}
 
+          {showMap ? (
+            <ListingMinimap
+              name={r.name}
+              city={r.city}
+              stateCode={r.stateCode}
+              address={r.address}
+              lat={r.latitude}
+              lng={r.longitude}
+              embedUrl={googleMapsEmbedUrl(r)}
+              label={listingMapLabel(r)}
+              hasCoords={mapHasCoords}
+            />
+          ) : null}
+
           <div className="mt-5 flex flex-wrap gap-2">
             {orderUrl ? (
               <a href={orderUrl} target="_blank" rel="noopener noreferrer" className="h-11 px-4 inline-flex items-center rounded-full bg-ink text-white text-sm font-semibold">
                 Order Now
               </a>
             ) : null}
-            <a
-              href={directions}
-              target="_blank"
-              rel="noopener noreferrer"
+            <DirectionsLink
+              lat={r.latitude}
+              lng={r.longitude}
+              address={r.address}
+              name={r.name}
               className="h-11 px-4 inline-flex items-center rounded-full bg-ink text-white text-sm font-semibold"
-              {...directionsDataAttrs({ lat: r.latitude, lng: r.longitude, address: r.address, name: r.name })}
             >
               Directions
-            </a>
+            </DirectionsLink>
             <a href={mapUrl} target="_blank" rel="noopener noreferrer" className="h-11 px-4 inline-flex items-center rounded-full border border-line/15 text-sm font-semibold text-ink">
               Map
             </a>
@@ -257,6 +279,8 @@ export default function RestaurantListing({ r }: { r: Restaurant }) {
           <div className="mt-10">
             <AdUnit placement="content" slot="6149087205" slotKey="listing-before-end" />
           </div>
+
+          <WhereToStay r={r} />
         </article>
         <Footer />
       </main>
