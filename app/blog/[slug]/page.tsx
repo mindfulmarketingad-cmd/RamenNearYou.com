@@ -18,6 +18,8 @@ import { splitLongParagraphs, splitAfterParagraphs } from '@/lib/split-paragraph
 import SupportTip from '@/components/support-tip'
 import { getPublishedBlogPost, publishedBlogPosts, rewriteBlogHtml, rewriteBlogSchema } from '@/lib/blog'
 import { listingHrefForRestaurant } from '@/lib/listing-pages'
+import CityRamenGuide from '@/components/city-ramen-guide'
+import { cityGuideDescription, cityGuideTitle, getCityGuide, getCityGuides } from '@/lib/restored-city-guides'
 
 interface Props {
   params: Promise<{ slug: string }>
@@ -26,11 +28,24 @@ interface Props {
 export const dynamicParams = false
 
 export async function generateStaticParams() {
-  return publishedBlogPosts.map((post) => ({ slug: post.slug }))
+  return [...publishedBlogPosts.map((post) => ({ slug: post.slug })), ...getCityGuides().map((city) => ({ slug: city.slug }))]
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params
+  const city = getCityGuide(slug)
+  if (city) {
+    const title = cityGuideTitle(city)
+    const description = cityGuideDescription(city)
+    const url = 'https://www.ramennearyou.com/blog/' + city.slug
+    return {
+      title: { absolute: title },
+      description,
+      robots: { index: true, follow: true },
+      alternates: { canonical: url },
+      openGraph: { title, description, type: 'article', url },
+    }
+  }
   const post = getPublishedBlogPost(slug)
   if (!post) return {}
   const url = `https://www.ramennearyou.com/blog/${post.slug}`
@@ -51,6 +66,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function BlogPostPage({ params }: Props) {
   const { slug } = await params
+  const city = getCityGuide(slug)
+  if (city) return <CityRamenGuide city={city} />
   const post = getPublishedBlogPost(slug)
   if (!post) notFound()
 

@@ -1,6 +1,7 @@
 import { affiliateBlogPosts } from './affiliate-blog-posts'
 import { blogPosts, type BlogPost } from './blog-posts'
 import { isListingPagePath } from './listing-pages'
+import { isCityGuidePath } from './restored-city-guides'
 
 const LIVE_PAGES = new Set([
   '/',
@@ -50,6 +51,7 @@ function livePath(href: string): string | null {
   if (LIVE_PAGES.has(bare)) return href
   if (bare === '/map' || bare.startsWith('/map/')) return href
   if (isListingPagePath(bare)) return href
+  if (isCityGuidePath(bare)) return href
   if (bare.startsWith('/blog/')) {
     const slug = bare.slice('/blog/'.length).replace(/\/$/, '')
     if (publishedSlugs.has(slug)) return href
