@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { Phone, Star } from 'lucide-react'
 import FinderShareButton from '@/components/finder-share-button'
+import SpotActions from '@/components/plus/spot-actions'
 import { getOpenStatusAt, getTodayHoursLabelAt } from '@/lib/hours'
 import type { FinderPlace } from '@/lib/finder-index'
 import DirectionsLink from '@/components/directions-link'
@@ -179,6 +180,15 @@ export default function FinderSpotCard({
           {compareOn ? 'Comparing' : 'Compare'}
         </button>
         <FinderShareButton place={place} />
+        <SpotActions
+          name={place.n}
+          href={place.h}
+          city={place.c}
+          stateCode={place.s}
+          lat={place.la}
+          lng={place.lo}
+          compact
+        />
       </div>
     </article>
   )

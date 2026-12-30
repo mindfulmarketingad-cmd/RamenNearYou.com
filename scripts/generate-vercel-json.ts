@@ -77,6 +77,18 @@ const config = {
       source: '/nearme',
       headers: [{ key: 'X-Robots-Tag', value: 'noindex, follow' }],
     },
+    {
+      source: '/plus/unlock',
+      headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }],
+    },
+    {
+      source: '/plus/my-list',
+      headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }],
+    },
+    {
+      source: '/plus/passport',
+      headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }],
+    },
   ],
   redirects,
 }

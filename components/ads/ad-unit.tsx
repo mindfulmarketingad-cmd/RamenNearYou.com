@@ -26,7 +26,7 @@ export function slotForPlacement(placement: AdPlacement): string {
 
 function unitIsHidden(box: HTMLElement): boolean {
   const root = document.documentElement
-  if (root.classList.contains('rny-pass') || root.classList.contains('rny-listing-adfree')) {
+  if (root.classList.contains('rny-pass') || root.classList.contains('rny-listing-adfree') || root.classList.contains('rny-plus')) {
     return true
   }
   if (window.getComputedStyle(box).display === 'none') return true

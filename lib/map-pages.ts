@@ -21,12 +21,17 @@ export type MapPin = {
   href: string
   city: string
   citySlug: string
+  stateCode: string
   lat: number
   lng: number
   rating: number | null
   reviewCount: number
   hours: Record<string, string[]> | null
   vegan: boolean
+  priceRange?: string
+  phone?: string
+  website?: string
+  text?: string
 }
 
 export type MapCityCount = { city: string; citySlug: string; count: number }
@@ -83,12 +88,17 @@ function toPin(r: Restaurant): MapPin | null {
     href: listingPath(r),
     city: r.city,
     citySlug: r.citySlug,
+    stateCode: r.stateCode,
     lat: r.latitude,
     lng: r.longitude,
     rating: r.rating,
     reviewCount: r.reviewCount ?? 0,
     hours: r.hours,
     vegan: Boolean(r.amenities?.veganOptions),
+    priceRange: r.priceRange || undefined,
+    phone: r.phone || undefined,
+    website: r.website || undefined,
+    text: `${r.name} ${r.description ?? ''} ${r.subtypes ?? ''}`,
   }
 }
 

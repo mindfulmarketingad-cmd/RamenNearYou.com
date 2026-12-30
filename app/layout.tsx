@@ -4,6 +4,7 @@ import { Analytics } from '@vercel/analytics/next'
 import Script from 'next/script'
 import { Toaster } from '@/components/ui/sonner'
 import PassGateHost from '@/components/pass/pass-gate-host'
+import { PlusProvider } from '@/components/plus/plus-provider'
 import AnalyticsTracker from '@/components/analytics-tracker'
 import { ThemeProvider } from '@/components/theme-provider'
 import './globals.css'
@@ -131,13 +132,21 @@ export default function RootLayout({
           gtag('js', new Date());
           gtag('config', 'AW-18266125976');
         `}</Script>
-        {/* Google AdSense Auto ads. Raw <script> so it is in the static HTML. */}
+        {/* Google AdSense Auto ads. Free visitors load the same script URL as before.
+            Plus visitors skip the script after the local unlock token is present. */}
         <meta name="google-adsense-account" content="ca-pub-9332749804326149" />
         <script
-          async
-          src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9332749804326149"
-          crossOrigin="anonymous"
-        ></script>
+          dangerouslySetInnerHTML={{
+            __html: `(function(){try{if(localStorage.getItem('rny-plus-token')){document.documentElement.classList.add('rny-plus');return;}}catch(e){}var s=document.createElement('script');s.async=true;s.src='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9332749804326149';s.crossOrigin='anonymous';document.head.appendChild(s);})();`,
+          }}
+        />
+        <noscript>
+          <script
+            async
+            src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9332749804326149"
+            crossOrigin="anonymous"
+          ></script>
+        </noscript>
       </head>
       <body className="font-sans text-base antialiased bg-surface text-ink">
         <ThemeProvider attribute="class" defaultTheme="light" enableSystem disableTransitionOnChange>
@@ -148,8 +157,10 @@ export default function RootLayout({
         >
           Skip to main content
         </a>
+        <PlusProvider>
         <div id="main-content">{children}</div>
         <PassGateHost />
+        </PlusProvider>
         <Toaster position="bottom-center" />
         {process.env.NODE_ENV === 'production' && <Analytics />}
         </ThemeProvider>

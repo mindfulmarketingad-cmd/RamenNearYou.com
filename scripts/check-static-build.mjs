@@ -1,8 +1,9 @@
 // Zero-ISR / static-export guard. The site must stay a plain static export
 // (see CLAUDE.md): ISR writes on Vercel are what forced listings to be cut in
 // the first place, so anything that would make Vercel cache an ISR page or
-// revalidate on demand fails the build instead of shipping. The only allowed
-// function is GET /api/geo (api/geo.js) for the homepage city line.
+// revalidate on demand fails the build instead of shipping. Allowed functions:
+// GET /api/geo (api/geo.js) for the homepage city line, plus /api/plus/* for
+// Plus signup, checkout verification, and restore.
 //
 //   node scripts/check-static-build.mjs --source   (before `next build`)
 //   node scripts/check-static-build.mjs --output   (after the export, on out/)
@@ -45,15 +46,16 @@ function checkSource() {
   }
 
   // 2. No middleware/proxy, no Vercel functions directories, no pages router API.
-  //    The single exception is GET /api/geo: a request-time city lookup for the
-  //    homepage. Pages stay a static export; app/api stays forbidden.
+  //    Exceptions: GET /api/geo for the homepage city line, and /api/plus/*
+  //    for Plus signup, verification, and restore. Pages stay a static export.
   for (const f of ['middleware.ts', 'middleware.js', 'proxy.ts', 'proxy.js', 'src/middleware.ts', 'src/proxy.ts'])
     if (exists(f)) fail(`${f}: middleware/proxy runs as a function on Vercel`)
   if (exists('api')) {
     const apiFiles = walk(path.join(ROOT, 'api')).map((f) => rel(f).replace(/\\/g, '/'))
-    if (!apiFiles.includes('api/geo.js')) fail('api/: only api/geo.js is allowed (visitor city lookup)')
+    const allowedApi = new Set(['api/geo.js', 'api/plus/lib.js', 'api/plus/verify.js', 'api/plus/restore.js', 'api/plus/signup.js'])
+    if (!apiFiles.includes('api/geo.js')) fail('api/: api/geo.js is required (visitor city lookup)')
     for (const f of apiFiles)
-      if (f !== 'api/geo.js') fail(`${f}: only api/geo.js is allowed (visitor city lookup)`)
+      if (!allowedApi.has(f)) fail(`${f}: only api/geo.js and api/plus/* Plus endpoints are allowed`)
   }
   for (const d of ['pages/api', 'src/pages/api', 'app/api', 'src/app/api'])
     if (exists(d)) fail(`${d}/: files here become serverless functions on Vercel`)

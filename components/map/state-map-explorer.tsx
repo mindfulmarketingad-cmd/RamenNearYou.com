@@ -2,7 +2,11 @@
 
 import Link from 'next/link'
 import { useMemo, useState } from 'react'
-import { isOpenNowAt } from '@/lib/hours'
+import { Lock } from 'lucide-react'
+import PlusFilterBar from '@/components/plus/plus-filter-bar'
+import SpotActions from '@/components/plus/spot-actions'
+import { usePlus } from '@/components/plus/plus-provider'
+import { listingMatchesPlusFilters, type PlusFilterId } from '@/lib/plus-filters'
 import type { MapCityCount, MapPin } from '@/lib/map-pages'
 import MapFrame from './map-frame'
 
@@ -17,19 +21,31 @@ export default function StateMapExplorer({
   cities: MapCityCount[]
   hoursAvailable: boolean
 }) {
+  const { plus, requirePlus } = usePlus()
   const [city, setCity] = useState('all')
-  const [openNow, setOpenNow] = useState(false)
+  const [selected, setSelected] = useState<PlusFilterId[]>([])
 
   const visible = useMemo(() => {
     return pins.filter((pin) => {
       if (city !== 'all' && pin.citySlug !== city) return false
-      if (openNow) {
-        const open = isOpenNowAt(pin.hours, pin.lat, pin.lng)
-        if (open !== true) return false
-      }
-      return true
+      return listingMatchesPlusFilters(
+        {
+          name: pin.name,
+          text: pin.text,
+          rating: pin.rating,
+          reviewCount: pin.reviewCount,
+          priceRange: pin.priceRange,
+          phone: pin.phone,
+          website: pin.website,
+          hours: pin.hours,
+          veganOptions: pin.vegan,
+          lat: pin.lat,
+          lng: pin.lng,
+        },
+        selected,
+      )
     })
-  }, [pins, city, openNow])
+  }, [pins, city, selected])
 
   return (
     <div>
@@ -38,7 +54,10 @@ export default function StateMapExplorer({
           <span className="block font-semibold mb-1">Filter by city</span>
           <select
             value={city}
-            onChange={(event) => setCity(event.target.value)}
+            onChange={(event) => {
+              if (!requirePlus()) return
+              setCity(event.target.value)
+            }}
             className="w-full h-11 rounded-xl border border-line/15 bg-white px-3 text-ink"
           >
             <option value="all">All cities ({pins.length})</option>
@@ -50,15 +69,24 @@ export default function StateMapExplorer({
           </select>
         </label>
         {hoursAvailable ? (
-          <label className="inline-flex items-center gap-2 h-11 px-3 rounded-xl border border-line/15 bg-white text-sm text-ink">
-            <input
-              type="checkbox"
-              checked={openNow}
-              onChange={(event) => setOpenNow(event.target.checked)}
-            />
+          <button
+            type="button"
+            onClick={() => {
+              if (!requirePlus()) return
+              setSelected((rows) => (rows.includes('open-now') ? rows.filter((id) => id !== 'open-now') : [...rows, 'open-now']))
+            }}
+            className="inline-flex items-center gap-2 h-11 px-3 rounded-xl border border-line/15 bg-white text-sm text-ink"
+          >
+            {!plus && <Lock className="w-3.5 h-3.5" aria-hidden="true" />}
             Open now
-          </label>
+          </button>
         ) : null}
+      </div>
+      <div className="mb-4">
+        <PlusFilterBar
+          selected={selected}
+          onChange={setSelected}
+        />
       </div>
       <p className="text-sm text-ink-soft mb-3">
         Showing {visible.length} of {pins.length} mapped shops in {stateName}.
@@ -88,6 +116,17 @@ export default function StateMapExplorer({
                 {listing.rating != null ? ` · ${listing.rating.toFixed(1)}` : ''}
                 {listing.reviewCount > 0 ? ` · ${listing.reviewCount.toLocaleString('en-US')} reviews` : ''}
               </p>
+              <div className="mt-2">
+                <SpotActions
+                  name={listing.name}
+                  href={listing.href}
+                  city={listing.city}
+                  stateCode={listing.stateCode}
+                  lat={listing.lat}
+                  lng={listing.lng}
+                  compact
+                />
+              </div>
             </li>
           ))}
         </ol>

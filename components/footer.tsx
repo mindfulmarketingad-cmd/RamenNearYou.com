@@ -15,6 +15,7 @@ const footerLinks = {
   'This site': [
     { label: 'Find ramen', href: '/' },
     { label: 'Ramen map', href: '/map' },
+    { label: 'Plus', href: '/plus' },
     { label: 'Blog', href: '/blog' },
     { label: 'About', href: '/about' },
     { label: 'Contact', href: '/contact' },
@@ -122,6 +123,7 @@ export default function Footer() {
           <div className="flex flex-wrap items-center justify-center gap-4">
             <Link href="/" className="hover:text-ink transition-colors">Home</Link>
             <Link href="/map" className="hover:text-ink transition-colors">Map</Link>
+            <Link href="/plus" className="hover:text-ink transition-colors">Plus</Link>
             <Link href="/blog" className="hover:text-ink transition-colors">Blog</Link>
             <Link href="/about" className="hover:text-ink transition-colors">About</Link>
             <Link href="/contact" className="hover:text-ink transition-colors">Contact</Link>

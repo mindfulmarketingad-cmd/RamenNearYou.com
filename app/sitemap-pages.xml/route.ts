@@ -22,6 +22,7 @@ export function GET() {
       changeFrequency: 'monthly' as const,
       priority: 0.7,
     })),
+    { url: `${SITEMAP_BASE_URL}/plus`, lastModified: new Date('2026-12-30'), changeFrequency: 'monthly', priority: 0.6 },
     { url: `${SITEMAP_BASE_URL}/about`, lastModified: UPDATED, changeFrequency: 'yearly', priority: 0.4 },
     { url: `${SITEMAP_BASE_URL}/contact`, lastModified: UPDATED, changeFrequency: 'yearly', priority: 0.4 },
     { url: `${SITEMAP_BASE_URL}/privacy-policy`, lastModified: UPDATED, changeFrequency: 'yearly', priority: 0.3 },
