@@ -7,6 +7,8 @@ import RestaurantImage from '@/components/restaurant-image'
 import { pickStockPhoto } from '@/lib/stock-photos'
 import BlogSearch from './blog-search'
 import { publishedBlogPosts } from '@/lib/blog'
+import { cityGuidesByState } from '@/lib/restored-city-guides'
+import Link from 'next/link'
 
 export const metadata: Metadata = {
   title: 'Ramen Blog — Recipes, Tips & Guides',
@@ -59,6 +61,7 @@ function getGroups() {
 
 export default function BlogPage() {
   const groups = getGroups()
+  const cityGroups = cityGuidesByState()
 
   return (
     <main className="min-h-screen bg-sunken">
@@ -73,6 +76,26 @@ export default function BlogPage() {
         </p>
         <AdUnit placement="content" slotKey="blog-index" />
         <BlogSearch groups={groups} />
+        <section id="ramen-by-city" className="scroll-mt-24 mt-12">
+          <h2 className="font-serif text-2xl font-bold text-ink mb-2">Best Ramen by City</h2>
+          <p className="text-ink-soft text-sm mb-6">Compare top-rated ramen restaurants, addresses, and hours in each city.</p>
+          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {cityGroups.map((group) => (
+              <div key={group.state}>
+                <h3 className="text-xs font-semibold tracking-widest uppercase text-ink-soft mb-3">{group.state}</h3>
+                <ul className="space-y-1">
+                  {group.guides.map((city) => (
+                    <li key={city.slug}>
+                      <Link prefetch={false} href={city.href} className="block text-sm text-ink hover:text-brand-ink hover:underline py-1 transition-colors">
+                        {city.h1}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        </section>
       </AdLayout>
       <Footer />
     </main>

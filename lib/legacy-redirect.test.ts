@@ -33,6 +33,9 @@ describe('legacy directory redirects', () => {
   it('leaves restored listing URLs, the homepage, legal pages, data, ads, and assets alone', () => {
     for (const path of [
       '/',
+      '/blog/best-ramen-restaurants-st-charles-il',
+      '/blog/best-ramen-restaurants-ypsilanti-mi',
+      '/blog/best-ramen-restaurants-topeka-ks',
       '/about',
       '/contact',
       '/blog',

@@ -3,8 +3,8 @@
 // /map and /map/{state} stay live. Legal pages, the blog, /api, and
 // extensioned files (ads.txt, robots.txt, sitemap.xml, images, /data/*.json)
 // are not caught.
-// Generated /blog/best-ramen-restaurants-* and /blog/best-pho-restaurants-*
-// listicles were directory pages, so those still 301 to /.
+// Restored /blog/best-ramen-restaurants-* city listicles stay live. Other city
+// listicles and /blog/best-pho-restaurants-* still 301 to /.
 //
 //   npx tsx --tsconfig tsconfig.json scripts/generate-vercel-json.ts
 import fs from 'fs'
