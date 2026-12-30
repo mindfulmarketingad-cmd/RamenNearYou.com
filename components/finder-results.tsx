@@ -2,8 +2,11 @@
 
 import { lazy, Suspense, useEffect, useId, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
-import { ChevronDown, ChevronUp, LocateFixed, Search, X } from 'lucide-react'
+import { ChevronDown, ChevronUp, LocateFixed, Lock, Search, X } from 'lucide-react'
 import AdUnit from '@/components/ads/ad-unit'
+import PlusFilterBar from '@/components/plus/plus-filter-bar'
+import { usePlus } from '@/components/plus/plus-provider'
+import { listingMatchesPlusFilters, type PlusFilterId } from '@/lib/plus-filters'
 import { finderListAdSlot } from '@/components/ads/should-place-list-ad'
 import { FinderCompareBar, FinderCompareModal } from '@/components/finder-compare'
 import FinderDetailDrawer from '@/components/finder-detail-drawer'
@@ -101,6 +104,8 @@ export default function FinderResults() {
   const [compareKeys, setCompareKeys] = useState<string[]>([])
   const [compareOpen, setCompareOpen] = useState(false)
   const [filtersHidden, setFiltersHidden] = useState(false)
+  const [plusFilters, setPlusFilters] = useState<PlusFilterId[]>([])
+  const { plus, requirePlus } = usePlus()
   const luckySeen = useRef<Set<string>>(new Set())
   const luckyLast = useRef<string | null>(null)
   useEffect(() => {
@@ -231,7 +236,22 @@ export default function FinderResults() {
     return runSearch(places, read.read, { filters: read.read.filters, sort: sortKey, user: origin })
   }, [active, places, read, sort, origin])
 
-  const ranked = (run?.results ?? []) as Array<FinderPlace & { d: number | null; score: number }>
+  const rankedAll = (run?.results ?? []) as Array<FinderPlace & { d: number | null; score: number }>
+  const ranked = plus
+    ? rankedAll.filter((place) => listingMatchesPlusFilters({
+        name: place.n,
+        text: `${place.n} ${place.blurb ?? ''} ${place.q ?? ''} ${place.t ?? ''}`,
+        rating: place.r,
+        reviewCount: place.rc,
+        priceRange: place.p,
+        phone: place.tel,
+        website: place.w,
+        hours: place.hr,
+        veganOptions: place.k.includes('vegan'),
+        lat: place.la,
+        lng: place.lo,
+      }, plusFilters))
+    : rankedAll
   const visible = ranked.slice(0, shown)
   const selected = openKey == null
     ? null
@@ -278,6 +298,7 @@ export default function FinderResults() {
   }, [mode, waiting, places, luckyCenter, luckyPick])
 
   function toggleChip(key: string) {
+    if (!requirePlus()) return
     setChipsOn((list) => (list.includes(key) ? list.filter((k) => k !== key) : [...list, key]))
   }
 
@@ -292,6 +313,7 @@ export default function FinderResults() {
 
   function clearFinderFilters() {
     setChipsOn([])
+    setPlusFilters([])
     setFilterQuery('')
   }
 
@@ -479,7 +501,13 @@ export default function FinderResults() {
                 <input
                   id={filterId}
                   value={filterQuery}
-                  onChange={(e) => setFilterQuery(e.target.value)}
+                  onFocus={() => {
+                    if (!plus) requirePlus()
+                  }}
+                  onChange={(e) => {
+                    if (!requirePlus()) return
+                    setFilterQuery(e.target.value)
+                  }}
                   placeholder="Filter: spicy, tonkotsu, vegan, open now"
                   autoComplete="off"
                   className="flex-1 min-w-0 bg-transparent outline-none text-ink text-base placeholder:text-ink-faint"
@@ -499,12 +527,18 @@ export default function FinderResults() {
                       type="button"
                       aria-pressed={on}
                       onClick={() => toggleChip(item.key)}
-                      className={`h-9 px-3 rounded-full text-sm border shrink-0 ${on ? 'bg-ink text-white border-ink' : 'bg-white text-ink border-line/15'}`}
+                      className={`h-9 px-3 rounded-full text-sm border shrink-0 inline-flex items-center gap-1.5 ${on ? 'bg-ink text-white border-ink' : 'bg-white text-ink border-line/15'}`}
                     >
+                      {!plus && <Lock className="w-3 h-3" aria-hidden="true" />}
                       {item.label}
                     </button>
                   )
                 })}
+                <PlusFilterBar
+                  selected={plusFilters}
+                  onChange={setPlusFilters}
+                  ids={['rating-40', 'price-1', 'price-3', 'reviews-100', 'reviews-200', 'has-website', 'has-phone', 'shio']}
+                />
                 <button type="button" onClick={startOver} className="h-9 px-3 rounded-full text-sm text-ink-soft shrink-0">
                   Start over
                 </button>

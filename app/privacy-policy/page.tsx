@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 }
 
 export default function PrivacyPolicyPage() {
-  const lastUpdated = 'May 19, 2026'
+  const lastUpdated = 'December 30, 2026'
 
   return (
     <main className="min-h-screen bg-surface">
@@ -44,6 +44,7 @@ export default function PrivacyPolicyPage() {
                 <li><strong className="text-ink">Account registration:</strong> email address and password when you create an account.</li>
                 <li><strong className="text-ink">Restaurant listings:</strong> business name, address, phone, and other details when you submit or claim a restaurant listing.</li>
                 <li><strong className="text-ink">Catering inquiries:</strong> contact details and event information submitted through our catering form.</li>
+                <li><strong className="text-ink">Plus account and purchase:</strong> the email address you enter to create a free Plus account, restore a purchase, or complete checkout. Stripe processes the payment and stores the customer email for that purchase.</li>
               </ul>
 
               <h3 className="text-ink text-base font-medium mt-4 mb-2">Information Collected Automatically</h3>
@@ -61,6 +62,7 @@ export default function PrivacyPolicyPage() {
                 <li>Respond to contact inquiries and catering requests.</li>
                 <li>Provide, operate, and improve the restaurant directory.</li>
                 <li>Create and manage user accounts.</li>
+                <li>Create a Plus account, verify a Plus purchase, and restore Plus by email.</li>
                 <li>Process and review restaurant listing submissions and claims.</li>
                 <li>Analyze site traffic and user behavior to improve our services (via Google Analytics).</li>
                 <li>Display relevant advertisements on the Site (via Google AdSense).</li>
@@ -145,7 +147,7 @@ export default function PrivacyPolicyPage() {
                 </div>
                 <div className="flex gap-3">
                   <span className="text-ink font-medium min-w-[140px]">Stripe</span>
-                  <span>Payment processing for featured listings. <a href="https://stripe.com/privacy" target="_blank" rel="noopener noreferrer" className="text-brand-ink hover:underline">Privacy Policy</a></span>
+                  <span>Payment processing for featured listings and Ramen Near You Plus. Stripe receives the buyer email to create a customer record and complete checkout. <a href="https://stripe.com/privacy" target="_blank" rel="noopener noreferrer" className="text-brand-ink hover:underline">Privacy Policy</a></span>
                 </div>
                 <div className="flex gap-3">
                   <span className="text-ink font-medium min-w-[140px]">Vercel</span>

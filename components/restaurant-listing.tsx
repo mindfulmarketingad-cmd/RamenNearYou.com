@@ -7,6 +7,7 @@ import GuidesBlock from '@/components/guides-block'
 import ListingMinimap from '@/components/listing-minimap'
 import ListingPhoto from '@/components/listing-photo'
 import SiteHeader from '@/components/site-header'
+import SpotActions from '@/components/plus/spot-actions'
 import WhereToStay from '@/components/where-to-stay'
 import { jsonLdString } from '@/lib/json-ld'
 import {
@@ -150,6 +151,17 @@ export default function RestaurantListing({ r }: { r: Restaurant }) {
               hasCoords={mapHasCoords}
             />
           ) : null}
+
+          <div className="mt-5">
+            <SpotActions
+              name={r.name}
+              href={listingPath(r)}
+              city={r.city}
+              stateCode={r.stateCode}
+              lat={r.latitude}
+              lng={r.longitude}
+            />
+          </div>
 
           <div className="mt-5 flex flex-wrap gap-2">
             {orderUrl ? (

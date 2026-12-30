@@ -3,6 +3,7 @@ import SiteHeader from '@/components/site-header'
 import Footer from '@/components/footer'
 import AdLayout from '@/components/ads/ad-layout'
 import AdUnit from '@/components/ads/ad-unit'
+import CityGuideListings, { type CityGuideListing } from '@/components/plus/city-guide-listings'
 import { cityGuideMapHref, relatedCityGuides, type CityGuide } from '@/lib/restored-city-guides'
 import { firstHttpUrl, listingHrefForRestaurant } from '@/lib/listing-pages'
 import { isThinSourceDescription } from '@/lib/expand-description'
@@ -133,44 +134,39 @@ export default function CityRamenGuide({ city }: { city: CityGuide }) {
     })),
   }
 
-  const card = (r: Restaurant, i: number) => {
+  const toListing = (r: Restaurant): CityGuideListing => {
     const href = listingHrefForRestaurant(r)
     const website = firstHttpUrl(r.website)
-    const perks = features(r)
-    const hours = hourGroups(r)
     const desc = clean(r.description)
-    return (
-      <section key={r.slug} id={r.slug} className="scroll-mt-24 rounded-2xl border border-line/10 bg-surface p-5 sm:p-6">
-        <h2 className="font-serif text-2xl font-bold text-ink mb-2">{i + 1}. {clean(r.name)}</h2>
-        <p className="text-sm text-ink-soft mb-3">
-          {ratingText(r)}
-          {r.priceRange && r.priceRange !== 'None' ? ` · ${clean(r.priceRange)}` : ''}
-          {r.businessStatus === 'CLOSED_TEMPORARILY' ? ' · Temporarily closed' : ''}
-        </p>
-        <p className="text-ink-soft leading-relaxed mb-3">
-          {clean(r.name)} is at {clean(r.address) || local}.
-          {desc && !isThinSourceDescription(desc) ? ` ${desc}` : ''}
-        </p>
-        {perks.length > 0 && (
-          <p className="text-ink-soft leading-relaxed mb-3">Listed features: {joinList(perks)}.</p>
-        )}
-        {hours.length > 0 && (
-          <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm text-ink-soft mb-3">
-            {hours.map((h) => (
-              <div key={h.days} className="contents">
-                <dt className="font-medium text-ink">{h.days}</dt>
-                <dd>{h.value}</dd>
-              </div>
-            ))}
-          </dl>
-        )}
-        {r.phone && <p className="text-sm text-ink-soft mb-3">Phone: {clean(r.phone)}</p>}
-        <p className="text-sm flex flex-wrap gap-x-5 gap-y-2">
-          {href && <Link prefetch={false} href={href} className="font-medium text-brand-ink underline underline-offset-2">{clean(r.name)} details and directions</Link>}
-          {website && <a href={website} target="_blank" rel="noopener noreferrer" className="text-ink-soft underline underline-offset-2">Official website</a>}
-        </p>
-      </section>
-    )
+    const ratingBits = [
+      ratingText(r),
+      r.priceRange && r.priceRange !== 'None' ? clean(r.priceRange) : '',
+      r.businessStatus === 'CLOSED_TEMPORARILY' ? 'Temporarily closed' : '',
+    ].filter(Boolean)
+    return {
+      slug: r.slug,
+      href,
+      name: clean(r.name),
+      description: desc,
+      subtypes: r.subtypes,
+      text: `${r.name} ${r.description ?? ''} ${r.subtypes ?? ''}`,
+      rating: r.rating,
+      reviewCount: r.reviewCount,
+      priceRange: r.priceRange,
+      phone: clean(r.phone),
+      website,
+      hourGroups: hourGroups(r),
+      hours: r.hours,
+      veganOptions: Boolean(r.amenities?.veganOptions),
+      lat: r.latitude,
+      lng: r.longitude,
+      city: r.city,
+      stateCode: r.stateCode,
+      address: clean(r.address),
+      ratingLabel: ratingBits.join(' · '),
+      body: `${clean(r.name)} is at ${clean(r.address) || local}.${desc && !isThinSourceDescription(desc) ? ` ${desc}` : ''}`,
+      features: features(r),
+    }
   }
 
   return (
@@ -225,32 +221,14 @@ export default function CityRamenGuide({ city }: { city: CityGuide }) {
                 </div>
               </section>
 
-              <div id="page-list-view" className="space-y-6">
-                {top5.slice(0, 2).map((r, i) => card(r, i))}
-                <div className="py-6">
-                  <AdUnit placement="content" slotKey={`city-guide-${city.slug}`} />
-                </div>
-                {top5.slice(2).map((r, i) => card(r, i + 2))}
+              <div className="py-6">
+                <AdUnit placement="content" slotKey={`city-guide-${city.slug}`} />
               </div>
-
-              {more.length > 0 && (
-                <section className="mt-10">
-                  <h2 className="font-serif text-2xl font-bold text-ink mb-3">More ramen restaurants in {local}</h2>
-                  <ul className="space-y-3">
-                    {more.map((r) => {
-                      const href = listingHrefForRestaurant(r)
-                      return (
-                        <li key={r.slug} className="text-sm text-ink-soft leading-relaxed">
-                          {href
-                            ? <Link prefetch={false} href={href} className="font-medium text-brand-ink underline underline-offset-2">{clean(r.name)}</Link>
-                            : <span className="font-medium text-ink">{clean(r.name)}</span>}
-                          {' — '}{ratingText(r)}{r.address ? ` · ${clean(r.address)}` : ''}
-                        </li>
-                      )
-                    })}
-                  </ul>
-                </section>
-              )}
+              <CityGuideListings
+                top={top5.map(toListing)}
+                more={more.map(toListing)}
+                cityName={local}
+              />
 
               <section className="mt-10">
                 <h2 className="font-serif text-2xl font-bold text-ink mb-4">Ramen in {cityName}: frequently asked questions</h2>

@@ -736,7 +736,12 @@ html.dark .leaflet-container a.leaflet-popup-close-button:focus {
 .rny-listing-adfree .adsbygoogle-noablate,
 .rny-listing-adfree .ad-sidebar,
 .rny-pass .rny-ad,
-.rny-listing-adfree .rny-ad { display: none !important; }
+.rny-listing-adfree .rny-ad,
+.rny-plus ins.adsbygoogle,
+.rny-plus .google-auto-placed,
+.rny-plus .adsbygoogle-noablate,
+.rny-plus .ad-sidebar,
+.rny-plus .rny-ad { display: none !important; }
 
 /* Dark map tiles: OpenStreetMap darkened in the browser (CARTO dark tiles need a key). */
 .leaflet-tile-pane .rny-tiles-dark,
